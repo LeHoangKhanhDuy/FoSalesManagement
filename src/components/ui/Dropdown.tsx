@@ -128,6 +128,11 @@ export function Dropdown({ trigger, children, align = 'end', side = 'bottom', wi
   const positioned = position !== null
   useEffect(() => {
     if (!positioned) return
+    const search = contentRef.current?.querySelector<HTMLInputElement>('input[data-menu-search]')
+    if (search) {
+      search.focus()
+      return
+    }
     const first = contentRef.current?.querySelector<HTMLElement>(ITEM_SELECTOR)
     if (focusFirstRef.current && first) first.focus()
     else contentRef.current?.focus()

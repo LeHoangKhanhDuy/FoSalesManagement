@@ -10,10 +10,11 @@ import { useStockDetail } from '@/modules/inventory/hooks/useStockDetail'
 import { useStockList } from '@/modules/inventory/hooks/useStockList'
 import { inventoryService } from '@/modules/inventory/services/inventory.service'
 import type { InventoryItem, InventoryStats } from '@/modules/inventory/types/inventory.types'
+import { useGoodsReceipts } from '@/modules/purchasing/hooks/useGoodsReceipts'
 import { usePurchaseOrders } from '@/modules/purchasing/hooks/usePurchaseOrders'
 import type { Category } from '@/modules/sales/types/sales.types'
 
-export type InventoryTab = 'stock' | 'purchasing' | 'history'
+export type InventoryTab = 'stock' | 'purchasing' | 'receipts' | 'history'
 
 interface InventoryNavState {
   tab?: InventoryTab
@@ -35,6 +36,7 @@ export function useInventoryPage() {
   const stats = useQuery(fetchStats, null, { errorText: 'Không tải được thống kê tồn kho' })
   const categories = useQuery(fetchCategories, null, { errorText: 'Không tải được danh mục' })
   const detail = useStockDetail(detailId)
+  const receipts = useGoodsReceipts(tab === 'receipts')
   const history = useMovementHistory(tab === 'history')
 
   const { reload: reloadStats } = stats
@@ -99,6 +101,7 @@ export function useInventoryPage() {
     reloadStats()
     categories.reload()
     if (tab === 'history') history.reload()
+    else if (tab === 'receipts') receipts.reload()
     else reloadStock()
   }
 
@@ -111,6 +114,7 @@ export function useInventoryPage() {
     stock,
     history,
     purchasing,
+    receipts,
     detail: detailItem,
     detailSeries: detail.detail?.series ?? [],
     detailMovements: detail.detail?.recent ?? [],
@@ -121,6 +125,6 @@ export function useInventoryPage() {
     saveMinStock,
     viewHistoryOf,
     reload,
-    reloading: stats.loading || stock.refreshing || history.refreshing,
+    reloading: stats.loading || (tab === 'receipts' && receipts.loading) || stock.refreshing || history.refreshing,
   }
 }
