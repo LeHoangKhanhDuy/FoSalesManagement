@@ -76,8 +76,8 @@ export default function InventoryPage() {
                 )}
               >
                 <Icon className="size-4" /> {label}
-                {value === 'purchasing' && purchasing.counts.open > 0 && (
-                  <span className="rounded-full bg-amber-100 px-2 text-[11px] leading-5 text-amber-700">{purchasing.counts.open}</span>
+                {value === 'purchasing' && (purchasing.summary?.open ?? 0) > 0 && (
+                  <span className="rounded-full bg-amber-100 px-2 text-[11px] leading-5 text-amber-700">{(purchasing.summary?.open ?? 0)}</span>
                 )}
                 {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary-600" />}
               </button>

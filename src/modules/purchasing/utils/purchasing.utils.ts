@@ -1,5 +1,5 @@
 import type { BadgeProps } from '@/components/ui/Badge'
-import type { PurchaseOrder, PurchaseOrderItem, PurchaseOrderStatus } from '@/modules/purchasing/types/purchasing.types'
+import type { PurchaseOrder, PurchaseOrderItem, PurchaseOrderStatus, PurchaseTab } from '@/modules/purchasing/types/purchasing.types'
 import type { Product } from '@/modules/sales/types/sales.types'
 import { LOW_STOCK_THRESHOLD } from '@/modules/sales/utils/constants'
 
@@ -15,7 +15,7 @@ export const PO_STATUS: Record<PurchaseOrderStatus, { label: string; tone: NonNu
   cancelled: { label: 'Đã hủy', tone: 'danger' },
 }
 
-export const PO_STATUS_TABS: { value: PurchaseOrderStatus | 'all' | 'open'; label: string }[] = [
+export const PO_STATUS_TABS: { value: PurchaseTab; label: string }[] = [
   { value: 'open', label: 'Cần xử lý' },
   { value: 'all', label: 'Tất cả' },
   { value: 'draft', label: 'Nháp' },
@@ -59,11 +59,6 @@ export const receivedValue = (order: PurchaseOrder) => order.receipts.reduce((s,
 
 export const isOverdue = (order: PurchaseOrder, now = new Date()) =>
   (order.status === 'ordered' || order.status === 'partial') && new Date(order.expectedDate) < new Date(now.getFullYear(), now.getMonth(), now.getDate())
-
-export const generateCode = (prefix: string, date = new Date()) => {
-  const ymd = `${String(date.getFullYear()).slice(-2)}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`
-  return `${prefix}${ymd}-${Math.floor(Math.random() * 9000 + 1000)}`
-}
 
 export const formatPack = (qty: number, packSize: number, unit: string) => {
   if (packSize <= 1 || qty < packSize) return `${qty} ${unit.toLowerCase()}`

@@ -1,50 +1,63 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useDebounce } from '@/hooks/useDebounce'
-import { removeAccents } from '@/lib/format'
+import { useQuery } from '@/hooks/useQuery'
+import { errorMessage } from '@/lib/http'
+import { productsService } from '@/modules/products/services/products.service'
+import { suppliersService } from '@/modules/suppliers/services/suppliers.service'
 import { purchasingService } from '@/modules/purchasing/services/purchasing.service'
-import type { PurchaseOrder, PurchaseOrderFormValues, PurchaseOrderStatus} from '@/modules/purchasing/types/purchasing.types'
-import type { Supplier } from '@/modules/suppliers/types/suppliers.types'
-import { OPEN_STATUSES, PO_PAGE_SIZE, PO_STATUS_TABS } from '@/modules/purchasing/utils/purchasing.utils'
-import type { Product } from '@/modules/sales/types/sales.types'
-import { catalogService } from '@/modules/categories/services/catalog.service'
+import type { PurchaseOrder, PurchaseOrderFormValues, PurchaseOrderItem, PurchaseOrderRow, PurchaseTab } from '@/modules/purchasing/types/purchasing.types'
+import { PO_PAGE_SIZE } from '@/modules/purchasing/utils/purchasing.utils'
 
-export type PoTab = PurchaseOrderStatus | 'all' | 'open'
-export type PoFormState = { mode: 'create'; preset?: 'low-stock'; supplierId?: string } | { mode: 'edit'; order: PurchaseOrder } | null
-
-const matchTab = (o: PurchaseOrder, tab: PoTab) =>
-  tab === 'all' || (tab === 'open' ? OPEN_STATUSES.includes(o.status) : tab === 'ordered' ? o.status === 'ordered' || o.status === 'receiving' : o.status === tab)
+export type PoFormState = { mode: 'create'; items?: PurchaseOrderItem[]; supplierId?: string } | { mode: 'edit'; order: PurchaseOrder } | null
 
 export function usePurchaseOrders(onStockChanged: () => void) {
-  const [orders, setOrders] = useState<PurchaseOrder[]>([])
-  const [suppliers, setSuppliers] = useState<Supplier[]>([])
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
-  const [tab, setTabState] = useState<PoTab>('open')
+  const [tab, setTabState] = useState<PurchaseTab>('open')
   const [keyword, setKeywordState] = useState('')
   const [page, setPage] = useState(1)
   const [form, setForm] = useState<PoFormState>(null)
   const [saving, setSaving] = useState(false)
-  const [detailId, setDetailId] = useState<string | null>(null)
-  const [cancelTarget, setCancelTarget] = useState<PurchaseOrder | null>(null)
-  const [receivingId, setReceivingId] = useState<string | null>(null)
+  const [detail, setDetail] = useState<PurchaseOrder | null>(null)
+  const [cancelTarget, setCancelTarget] = useState<PurchaseOrderRow | null>(null)
+  const [receivingOrder, setReceivingOrder] = useState<PurchaseOrder | null>(null)
   const debounced = useDebounce(keyword, 250)
 
-  const load = useCallback(() => {
-    setLoading(true)
-    Promise.all([purchasingService.getPurchaseOrders(), purchasingService.getSuppliers(), catalogService.getProducts()])
-      .then(([o, s, p]) => {
-        setOrders(o)
-        setSuppliers(s)
-        setProducts(p)
-      })
-      .catch(() => toast.error('Không tải được đơn nhập hàng'))
-      .finally(() => setLoading(false))
+  const selection = useRef(0)
+  const [overdue, setOverdue] = useState(false)
+  const [from, setFrom] = useState<Date>()
+  const [to, setTo] = useState<Date>()
+  const end = to ? new Date(to) : null
+  if (end) end.setDate(end.getDate() + 1)
+  const list = useQuery(purchasingService.list, { page, pageSize: PO_PAGE_SIZE, keyword: debounced, tab, overdue: overdue || undefined,
+    from: from?.toISOString(), to: end?.toISOString() })
+  const summary = useQuery(purchasingService.summary, null)
+  const suppliers = useQuery(() => suppliersService.options({ status: 'active' }), null)
+  const products = useQuery(() => productsService.listAll(), null, { enabled: !!form || !!receivingOrder })
+  const reload = () => { list.reload(); summary.reload() }
+  useEffect(() => {
+    if (list.data?.page === page && !list.loading) {
+      const last = Math.max(1, Math.ceil(list.data.total / PO_PAGE_SIZE))
+      if (page > last) setPage(last)
+    }
+  }, [page, list.data, list.loading])
+  const openOrder = async (row: PurchaseOrderRow, mode: 'detail' | 'edit' | 'receive') => {
+    const request = ++selection.current
+    try {
+      const order = await purchasingService.detail(row.id)
+      if (request !== selection.current) return
+      setDetail(mode === 'detail' ? order : null)
+      if (mode === 'edit') setForm({ mode, order })
+      if (mode === 'receive') setReceivingOrder(order)
+    } catch (e) { toast.error(errorMessage(e)) }
+  }
+  const openCreate = useCallback(async (preset?: 'low-stock', supplierId?: string) => {
+    const request = ++selection.current
+    try {
+      const items = preset ? await purchasingService.suggestions(supplierId) : []
+      if (request === selection.current) setForm({ mode: 'create', supplierId, items })
+    } catch (e) { toast.error(errorMessage(e)) }
   }, [])
-
-  useEffect(load, [load])
-
-  const setTab = useCallback((t: PoTab) => {
+  const setTab = useCallback((t: PurchaseTab) => {
     setTabState(t)
     setPage(1)
   }, [])
@@ -53,50 +66,43 @@ export function usePurchaseOrders(onStockChanged: () => void) {
     setPage(1)
   }, [])
 
-  const searched = useMemo(() => {
-    const k = removeAccents(debounced.trim())
-    return orders.filter((o) => !k || o.code.toLowerCase().includes(k) || removeAccents(o.supplierName).includes(k) || o.items.some((i) => removeAccents(i.name).includes(k)))
-  }, [orders, debounced])
-
-  const counts = useMemo(() => Object.fromEntries(PO_STATUS_TABS.map((t) => [t.value, searched.filter((o) => matchTab(o, t.value)).length])) as Record<PoTab, number>, [searched])
-  const filtered = useMemo(() => searched.filter((o) => matchTab(o, tab)), [searched, tab])
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PO_PAGE_SIZE))
-  const currentPage = Math.min(page, totalPages)
-  const paged = useMemo(() => filtered.slice((currentPage - 1) * PO_PAGE_SIZE, currentPage * PO_PAGE_SIZE), [filtered, currentPage])
-
-  const replace = (order: PurchaseOrder) => setOrders((list) => (list.some((o) => o.id === order.id) ? list.map((o) => (o.id === order.id ? order : o)) : [order, ...list]))
-
-  const detail = useMemo(() => orders.find((o) => o.id === detailId) ?? null, [orders, detailId])
-  const receivingOrder = useMemo(() => orders.find((o) => o.id === receivingId) ?? null, [orders, receivingId])
-
   const submitForm = async (values: PurchaseOrderFormValues, place: boolean) => {
     if (!form) return
     setSaving(true)
     try {
       const saved = await purchasingService.savePurchaseOrder(form.mode === 'edit' ? form.order.id : null, values, place)
-      replace(saved)
+      reload()
+      if (place && form.mode === 'edit') {
+        setForm({ mode: 'edit', order: saved })
+        await purchasingService.placeOrder(saved.id)
+        reload()
+      }
       toast.success(place ? `Đã gửi đơn ${saved.code} cho nhà cung cấp` : `Đã lưu nháp ${saved.code}`)
       setForm(null)
-    } catch {
-      toast.error('Lưu đơn đặt hàng thất bại')
+    } catch (e) {
+      toast.error(errorMessage(e))
     } finally {
       setSaving(false)
     }
   }
 
-  const placeOrder = useCallback(async (order: PurchaseOrder) => {
+  const placeOrder = async (order: PurchaseOrderRow) => {
     try {
-      replace(await purchasingService.placeOrder(order.id))
+      const updated = await purchasingService.placeOrder(order.id)
+      setDetail((d) => d?.id === updated.id ? updated : d)
+      reload()
       toast.success(`Đã gửi đơn ${order.code} cho nhà cung cấp`)
     } catch {
       toast.error('Gửi đơn thất bại')
     }
-  }, [])
+  }
 
   const confirmCancel = async (reason: string) => {
     if (!cancelTarget) return
     try {
-      replace(await purchasingService.cancelOrder(cancelTarget.id, reason))
+      await purchasingService.cancelOrder(cancelTarget.id, reason)
+      setDetail(null)
+      reload()
       toast.success(`Đã hủy đơn ${cancelTarget.code}`)
       setCancelTarget(null)
     } catch {
@@ -104,54 +110,21 @@ export function usePurchaseOrders(onStockChanged: () => void) {
     }
   }
 
-  const startReceiving = useCallback((order: PurchaseOrder) => {
-    setDetailId(null)
-    setReceivingId(order.id)
-  }, [])
-
-  const onReceivingUpdate = useCallback(
-    (order: PurchaseOrder, stockChanged = false) => {
-      replace(order)
-      if (stockChanged) {
-        catalogService.getProducts().then(setProducts)
-        onStockChanged()
-      }
-    },
-    [onStockChanged],
-  )
-
   return {
-    orders,
-    suppliers,
-    products,
-    loading,
-    reload: load,
-    tab,
-    setTab,
-    keyword,
-    setKeyword,
-    counts,
-    filtered,
-    paged,
-    page: currentPage,
-    setPage,
-    form,
-    openCreate: useCallback((preset?: 'low-stock', supplierId?: string) => setForm({ mode: 'create', preset, supplierId }), []),
-    openEdit: useCallback((order: PurchaseOrder) => setForm({ mode: 'edit', order }), []),
-    closeForm: useCallback(() => !saving && setForm(null), [saving]),
-    submitForm,
-    saving,
-    detail,
-    openDetail: useCallback((order: PurchaseOrder) => setDetailId(order.id), []),
-    closeDetail: useCallback(() => setDetailId(null), []),
-    placeOrder,
-    cancelTarget,
-    requestCancel: useCallback((order: PurchaseOrder) => setCancelTarget(order), []),
-    closeCancel: useCallback(() => setCancelTarget(null), []),
-    confirmCancel,
-    receivingOrder,
-    startReceiving,
-    closeReceiving: useCallback(() => setReceivingId(null), []),
-    onReceivingUpdate,
+    summary: summary.data, counts: list.data?.tabCounts ?? { open: 0, all: 0, draft: 0, partial: 0, ordered: 0, completed: 0, cancelled: 0 },
+    paged: list.data?.items ?? [], total: list.data?.total ?? 0, loading: list.loading, error: list.error ?? summary.error ?? suppliers.error ?? products.error,
+    page, setPage, tab, setTab, keyword, setKeyword, reload, suppliers: suppliers.data ?? [], products: products.data ?? [],
+    overdue, from, to,
+    setOverdue: (v: boolean) => { setOverdue(v); setPage(1) },
+    setFrom: (v?: Date) => { setFrom(v); setPage(1) }, setTo: (v?: Date) => { setTo(v); setPage(1) },
+    form, openCreate, openEdit: (o: PurchaseOrderRow) => openOrder(o, 'edit'), closeForm: () => !saving && setForm(null), submitForm, saving,
+    detail, openDetail: (o: PurchaseOrderRow) => openOrder(o, 'detail'), closeDetail: () => { selection.current++; setDetail(null) },
+    placeOrder, cancelTarget, requestCancel: setCancelTarget, closeCancel: () => setCancelTarget(null), confirmCancel,
+    receivingOrder, startReceiving: (o: PurchaseOrderRow) => openOrder(o, 'receive'), closeReceiving: () => setReceivingOrder(null),
+    onReceivingUpdate: (order: PurchaseOrder, stockChanged = false) => {
+      setReceivingOrder(order)
+      reload()
+      if (stockChanged) onStockChanged()
+    },
   }
 }

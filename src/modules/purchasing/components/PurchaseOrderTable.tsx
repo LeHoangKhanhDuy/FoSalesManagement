@@ -5,17 +5,17 @@ import { Dropdown, DropdownItem, DropdownSeparator } from '@/components/ui/Dropd
 import { EmptyState } from '@/components/ui/EmptyState'
 import { cn } from '@/lib/cn'
 import { formatCurrency } from '@/lib/format'
-import type { PurchaseOrder } from '@/modules/purchasing/types/purchasing.types'
-import { calcPoTotals, isOverdue, PO_STATUS } from '@/modules/purchasing/utils/purchasing.utils'
+import type { PurchaseOrderRow } from '@/modules/purchasing/types/purchasing.types'
+import { PO_STATUS } from '@/modules/purchasing/utils/purchasing.utils'
 
 interface PurchaseOrderTableProps {
-  orders: PurchaseOrder[]
+  orders: PurchaseOrderRow[]
   loading: boolean
-  onView: (o: PurchaseOrder) => void
-  onEdit: (o: PurchaseOrder) => void
-  onPlace: (o: PurchaseOrder) => void
-  onReceive: (o: PurchaseOrder) => void
-  onCancel: (o: PurchaseOrder) => void
+  onView: (o: PurchaseOrderRow) => void
+  onEdit: (o: PurchaseOrderRow) => void
+  onPlace: (o: PurchaseOrderRow) => void
+  onReceive: (o: PurchaseOrderRow) => void
+  onCancel: (o: PurchaseOrderRow) => void
 }
 
 const COLUMNS = ['Mã đơn', 'Nhà cung cấp', 'Mặt hàng', 'Tiến độ nhận', 'Giá trị', 'Ngày giao', 'Trạng thái', '']
@@ -24,7 +24,7 @@ const Td = ({ children, className }: { children: ReactNode; className?: string }
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
 
-function PrimaryAction({ order, onPlace, onReceive }: Pick<PurchaseOrderTableProps, 'onPlace' | 'onReceive'> & { order: PurchaseOrder }) {
+function PrimaryAction({ order, onPlace, onReceive }: Pick<PurchaseOrderTableProps, 'onPlace' | 'onReceive'> & { order: PurchaseOrderRow }) {
   const base = 'flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition'
   if (order.status === 'draft')
     return (
@@ -66,10 +66,10 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
                 </tr>
               ))
             : orders.map((o) => {
-                const totals = calcPoTotals(o.items, o.discount)
+                const totals = o.totals
                 const progress = totals.orderedQty ? Math.min(100, (totals.receivedQty / totals.orderedQty) * 100) : 0
                 const status = PO_STATUS[o.status]
-                const overdue = isOverdue(o)
+                const overdue = o.overdue
                 return (
                   <tr key={o.id} onClick={() => onView(o)} className="group cursor-pointer transition hover:bg-slate-50/80">
                     <Td>

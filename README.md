@@ -24,7 +24,6 @@ Copy `.env.example` → `.env.local` khi kết nối BE:
 
 ```
 VITE_API_BASE_URL=https://api.fosales.vn
-VITE_USE_MOCK=false
 ```
 
 ## Cấu trúc thư mục
@@ -43,9 +42,8 @@ src/
 │   └── sales/       # Module Bán hàng (POS)
 │       ├── components/
 │       ├── hooks/      # useProducts, useInvoices, useSalesStats
-│       ├── mocks/      # data mẫu trước khi kết nối BE
 │       ├── pages/      # SalesPage
-│       ├── services/   # salesService (tự chuyển mock ↔ API qua VITE_USE_MOCK)
+│       ├── services/   # salesService (gọi Backend API)
 │       ├── types/
 │       └── utils/
 ├── routes/          # router.tsx + paths.ts
