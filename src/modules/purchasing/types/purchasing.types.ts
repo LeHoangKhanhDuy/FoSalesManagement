@@ -61,6 +61,7 @@ export interface ReceivingScan {
 }
 
 export interface ReceivingDraft {
+  receiptKey?: string
   step: 'check-in' | 'count' | 'review'
   checkIn: ReceivingCheckIn
   lines: ReceivingLine[]
@@ -88,18 +89,27 @@ export interface PurchaseOrderEvent {
   by: string
 }
 
-export interface PurchaseOrder {
+export type PurchaseTab = Exclude<PurchaseOrderStatus, 'receiving'> | 'all' | 'open'
+
+export interface PurchaseOrderRow {
+  totals: { subtotal: number; total: number; orderedQty: number; receivedQty: number; lines: number; receivedValue: number }
+  overdue: boolean
+  receivingBy?: string | null
   id: string
   code: string
   supplierId: string
   supplierName: string
   status: PurchaseOrderStatus
-  items: PurchaseOrderItem[]
   discount: number
   note: string
   expectedDate: string
   createdAt: string
   createdBy: string
+}
+
+export interface PurchaseOrder extends PurchaseOrderRow {
+  draftVersion?: number | null
+  items: PurchaseOrderItem[]
   history: PurchaseOrderEvent[]
   receipts: GoodsReceipt[]
   draftReceipt?: ReceivingDraft

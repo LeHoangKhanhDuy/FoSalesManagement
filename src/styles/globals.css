@@ -132,3 +132,26 @@
   & .head { display: flex; justify-content: space-between; margin-bottom: 2px; border-bottom: 1px solid #000; padding-bottom: 2px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
   & .barcode { display: block; margin: 4px auto 0; height: 34px; }
 }
+
+.goods-receipt-print {
+  display: none;
+}
+
+@page goods-receipt {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  body:has(> .goods-receipt-print) {
+    overflow: visible !important;
+    background: white;
+  }
+  body:has(> .goods-receipt-print) > :not(.goods-receipt-print) {
+    display: none !important;
+  }
+  .goods-receipt-print {
+    display: block;
+    page: goods-receipt;
+  }
+}

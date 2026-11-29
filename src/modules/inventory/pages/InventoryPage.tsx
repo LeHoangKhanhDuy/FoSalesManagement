@@ -1,4 +1,4 @@
-import { Boxes, History, RefreshCw, Truck, type LucideIcon } from 'lucide-react'
+import { Boxes, FileText, History, RefreshCw, Truck, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { cn } from '@/lib/cn'
@@ -9,11 +9,13 @@ import { StockDetailDrawer } from '@/modules/inventory/components/StockDetailDra
 import { StockFilters } from '@/modules/inventory/components/StockFilters'
 import { StockTable } from '@/modules/inventory/components/StockTable'
 import { useInventoryPage, type InventoryTab } from '@/modules/inventory/hooks/useInventoryPage'
+import { GoodsReceiptsPanel } from '@/modules/purchasing/components/GoodsReceiptsPanel'
 import { PurchaseOrdersPanel } from '@/modules/purchasing/components/PurchaseOrdersPanel'
 
 const TABS: { value: InventoryTab; label: string; icon: LucideIcon }[] = [
   { value: 'stock', label: 'Tồn kho hiện tại', icon: Boxes },
   { value: 'purchasing', label: 'Nhập hàng', icon: Truck },
+  { value: 'receipts', label: 'Phiếu nhập kho', icon: FileText },
   { value: 'history', label: 'Lịch sử xuất nhập', icon: History },
 ]
 
@@ -27,6 +29,7 @@ export default function InventoryPage() {
     stock,
     history,
     purchasing,
+    receipts,
     detail,
     detailSeries,
     detailMovements,
@@ -63,7 +66,7 @@ export default function InventoryPage() {
       />
 
       <Card className="overflow-hidden">
-        <div className="flex gap-1 border-b border-slate-100 px-4">
+        <div className="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-100 px-4">
           {TABS.map(({ value, label, icon: Icon }) => {
             const active = tab === value
             return (
@@ -76,8 +79,8 @@ export default function InventoryPage() {
                 )}
               >
                 <Icon className="size-4" /> {label}
-                {value === 'purchasing' && purchasing.counts.open > 0 && (
-                  <span className="rounded-full bg-amber-100 px-2 text-[11px] leading-5 text-amber-700">{purchasing.counts.open}</span>
+                {value === 'purchasing' && (purchasing.summary?.open ?? 0) > 0 && (
+                  <span className="rounded-full bg-amber-100 px-2 text-[11px] leading-5 text-amber-700">{(purchasing.summary?.open ?? 0)}</span>
                 )}
                 {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary-600" />}
               </button>
@@ -111,6 +114,8 @@ export default function InventoryPage() {
           </>
         ) : tab === 'purchasing' ? (
           <PurchaseOrdersPanel po={purchasing} />
+        ) : tab === 'receipts' ? (
+          <GoodsReceiptsPanel receipts={receipts} suppliers={purchasing.suppliers} />
         ) : (
           <MovementHistory history={history} />
         )}

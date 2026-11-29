@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner'
+import { errorMessage, HttpError } from '@/lib/http'
 import { playTone } from '@/lib/sound'
 import { purchasingService } from '@/modules/purchasing/services/purchasing.service'
 import type { GoodsReceipt, PurchaseOrder, ReceivingCheckIn, ReceivingDraft, ReceivingLine, ReceivingScan } from '@/modules/purchasing/types/purchasing.types'
@@ -23,7 +24,10 @@ interface Options {
 }
 
 export function useReceiving({ order, products, onUpdate, onClose }: Options) {
-  const [draft, setDraft] = useState<ReceivingDraft>(() => structuredClone(order.draftReceipt) ?? createReceivingDraft(order))
+  const [draft, setDraft] = useState<ReceivingDraft>(() => {
+    const initial = structuredClone(order.draftReceipt) ?? createReceivingDraft(order)
+    return { ...initial, receiptKey: initial.receiptKey ?? crypto.randomUUID() }
+  })
   const [flash, setFlash] = useState<ScanFlash | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [receipt, setReceipt] = useState<GoodsReceipt | null>(null)
@@ -33,21 +37,50 @@ export function useReceiving({ order, products, onUpdate, onClose }: Options) {
   const finished = useRef(false)
   const summary = useMemo(() => summarizeReceiving(draft.lines), [draft.lines])
 
+  const version = useRef(order.draftVersion ?? 0)
+  const saved = useRef<ReceivingDraft | null>(null)
+  const [conflict, setConflict] = useState<false | 'locked' | 'changed'>(false)
+  const persist = useCallback(async (value: ReceivingDraft) => {
+    if (saved.current === value) return
+    const result = await purchasingService.saveReceivingDraft(order.id, value, version.current)
+    version.current = result.version
+    saved.current = value
+  }, [order.id])
+
+  const reportError = useCallback((e: unknown) => {
+    if (e instanceof HttpError && (e.code === 'PURCHASE_RECEIVING_CONFLICT' || e.code === 'PURCHASE_RECEIVING_LOCKED')) setConflict(e.code === 'PURCHASE_RECEIVING_LOCKED' ? 'locked' : 'changed')
+    toast.error(errorMessage(e))
+  }, [])
+
+  const takeOver = async () => {
+    if (finished.current || conflict !== 'locked') return
+    finished.current = true
+    setSubmitting(true)
+    try {
+      await pendingSave.current
+      const latest = await purchasingService.detail(order.id)
+      if (!latest.draftReceipt || latest.draftVersion == null) throw new Error('Phiên nhận hàng đã kết thúc')
+      const next = { ...latest.draftReceipt, receiptKey: latest.draftReceipt.receiptKey ?? crypto.randomUUID() }
+      const result = await purchasingService.saveReceivingDraft(order.id, next, latest.draftVersion, true)
+      version.current = result.version
+      saved.current = next
+      setDraft(next)
+      setConflict(false)
+    } catch (e) {
+      reportError(e)
+    } finally {
+      finished.current = false
+      setSubmitting(false)
+    }
+  }
+
   useEffect(() => {
-    if (receipt || finished.current || draft.step === 'check-in') return
+    if (receipt || conflict || finished.current || draft.step === 'check-in') return
     autosaveTimer.current = setTimeout(() => {
-      pendingSave.current = purchasingService.saveReceivingDraft(order.id, draft).then((o) => {
-        if (!finished.current) onUpdate(o)
-      })
+      pendingSave.current = pendingSave.current.then(() => persist(draft)).catch(reportError)
     }, 600)
     return () => clearTimeout(autosaveTimer.current)
-  }, [draft, receipt, order.id, onUpdate])
-
-  const stopAutosave = async () => {
-    finished.current = true
-    clearTimeout(autosaveTimer.current)
-    await pendingSave.current.catch(() => undefined)
-  }
+  }, [draft, receipt, conflict, persist, reportError])
 
   const setCheckIn = (patch: Partial<ReceivingCheckIn>) => setDraft((d) => ({ ...d, checkIn: { ...d.checkIn, ...patch } }))
   const setStep = (step: ReceivingDraft['step']) => setDraft((d) => ({ ...d, step }))
@@ -132,31 +165,33 @@ export function useReceiving({ order, products, onUpdate, onClose }: Options) {
 
   const removeExtra = (productId: string) => setDraft((d) => ({ ...d, lines: d.lines.filter((l) => l.productId !== productId) }))
 
-  const pause = async () => {
-    await stopAutosave()
-    onUpdate(await purchasingService.saveReceivingDraft(order.id, draft))
-    toast.success('Đã lưu tiến độ kiểm đếm, có thể tiếp tục sau')
-    onClose()
-  }
-
-  const discard = async () => {
-    await stopAutosave()
-    onUpdate(await purchasingService.saveReceivingDraft(order.id, null))
-    toast.info('Đã hủy phiên kiểm đếm')
-    onClose()
-  }
-
-  const complete = async () => {
+  const finish = async (action: 'pause' | 'discard' | 'complete') => {
+    if (finished.current || conflict) return
+    finished.current = true
     setSubmitting(true)
-    await stopAutosave()
+    clearTimeout(autosaveTimer.current)
     try {
-      const res = await purchasingService.completeReceiving(order.id, draft)
-      setReceipt(res.receipt)
-      onUpdate(res.order, true)
+      await pendingSave.current
+      if (action === 'discard') {
+        onUpdate(await purchasingService.discard(order.id))
+        toast.info('Đã hủy phiên kiểm đếm')
+        onClose()
+        return
+      }
+      await persist(draft)
+      if (action === 'pause') {
+        onUpdate({ ...order, status: 'receiving', draftVersion: version.current, draftReceipt: draft })
+        toast.success('Đã lưu tiến độ kiểm đếm')
+        onClose()
+        return
+      }
+      const result = await purchasingService.completeReceiving(order.id, draft, draft.receiptKey!)
+      setReceipt(result.receipt)
+      onUpdate(result.order, true)
       playTone('complete')
-    } catch {
+    } catch (e) {
       finished.current = false
-      toast.error('Nhập kho thất bại, vui lòng thử lại')
+      reportError(e)
     } finally {
       setSubmitting(false)
     }
@@ -177,8 +212,10 @@ export function useReceiving({ order, products, onUpdate, onClose }: Options) {
     scanCode,
     undoLastScan,
     removeExtra,
-    pause,
-    discard,
-    complete,
+    conflict,
+    takeOver,
+    pause: () => finish('pause'),
+    discard: () => finish('discard'),
+    complete: () => finish('complete'),
   }
 }

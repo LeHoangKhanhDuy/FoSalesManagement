@@ -3,12 +3,12 @@ import { Button } from '@/components/ui/Button'
 import { inputClass } from '@/components/ui/FormField'
 import { Modal } from '@/components/ui/Modal'
 import { cn } from '@/lib/cn'
-import type { PurchaseOrder } from '@/modules/purchasing/types/purchasing.types'
+import type { PurchaseOrderRow } from '@/modules/purchasing/types/purchasing.types'
 
 const REASONS = ['Nhà cung cấp hết hàng', 'Đặt nhầm sản phẩm', 'Đổi nhà cung cấp', 'Không còn nhu cầu']
 
 interface Props {
-  order: PurchaseOrder | null
+  order: PurchaseOrderRow | null
   onClose: () => void
   onConfirm: (reason: string) => void
 }

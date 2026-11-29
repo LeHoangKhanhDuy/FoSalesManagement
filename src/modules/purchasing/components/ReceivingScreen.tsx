@@ -86,13 +86,16 @@ function Screen({ order, products, onUpdate, onClose }: Props & { order: Purchas
               </button>
             </>
           )}
-          <button onClick={receipt || draft.step === 'check-in' ? onClose : receiving.pause} className="grid size-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">
+          <button onClick={receipt || receiving.conflict || draft.step === 'check-in' ? onClose : receiving.pause} className="grid size-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">
             <X className="size-5" />
           </button>
         </div>
       </header>
 
-      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      {receiving.conflict && <p role="alert" className="bg-amber-50 p-3 text-amber-900">Phiên nhận hàng đã thay đổi. Đóng và mở lại đơn để tải bản mới nhất.
+        {receiving.conflict === 'locked' && <button type="button" disabled={receiving.submitting} onClick={receiving.takeOver} className="ml-3 font-semibold underline">Tiếp quản bản đang lưu</button>}
+      </p>}
+      <main inert={receiving.submitting || !!receiving.conflict} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {receipt ? (
           <ReceivingDone receipt={receipt} order={order} onClose={onClose} />
         ) : draft.step === 'check-in' ? (

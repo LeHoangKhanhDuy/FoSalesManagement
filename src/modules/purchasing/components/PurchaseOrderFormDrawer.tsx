@@ -7,19 +7,19 @@ import { Dropdown, DropdownItem } from '@/components/ui/Dropdown'
 import { Field, FormSection, inputClass, NumberInput } from '@/components/ui/FormField'
 import { useLastValue } from '@/hooks/useLastValue'
 import { cn } from '@/lib/cn'
-import { formatCurrency, formatPhone } from '@/lib/format'
+import { formatCurrency } from '@/lib/format'
 import { PoItemsEditor } from '@/modules/purchasing/components/PoItemsEditor'
 import { ProductSearchPicker } from '@/modules/purchasing/components/ProductSearchPicker'
 import { usePurchaseOrderForm } from '@/modules/purchasing/hooks/usePurchaseOrderForm'
 import type { PoFormState } from '@/modules/purchasing/hooks/usePurchaseOrders'
 import type { PurchaseOrderFormValues} from '@/modules/purchasing/types/purchasing.types'
-import type { Supplier } from '@/modules/suppliers/types/suppliers.types'
+import type { SupplierOption } from '@/modules/suppliers/types/suppliers.types'
 import type { Product } from '@/modules/sales/types/sales.types'
 
 interface PurchaseOrderFormDrawerProps {
   state: PoFormState
   products: Product[]
-  suppliers: Supplier[]
+  suppliers: SupplierOption[]
   saving: boolean
   onClose: () => void
   onSubmit: (values: PurchaseOrderFormValues, place: boolean) => void
@@ -35,7 +35,7 @@ export function PurchaseOrderFormDrawer({ state: openState, ...props }: Purchase
 }
 
 function FormContent({ state, open, products, suppliers, saving, onClose, onSubmit }: Omit<PurchaseOrderFormDrawerProps, 'state'> & { state: NonNullable<PoFormState>; open: boolean }) {
-  const form = usePurchaseOrderForm(state, products, suppliers, onSubmit)
+  const form = usePurchaseOrderForm(state, suppliers, onSubmit)
   const { values, errors, totals, supplier } = form
   const editing = state.mode === 'edit' ? state.order : null
 
@@ -77,7 +77,7 @@ function FormContent({ state, open, products, suppliers, saving, onClose, onSubm
               }
             >
               {suppliers.map((s) => (
-                <DropdownItem key={s.id} label={s.name} description={`${s.contact} · ${formatPhone(s.phone)}`} active={s.id === values.supplierId} onClick={() => form.set('supplierId', s.id)} />
+                <DropdownItem key={s.id} label={s.name} description={s.code} active={s.id === values.supplierId} onClick={() => form.set('supplierId', s.id)} />
               ))}
             </Dropdown>
           </Field>
@@ -87,7 +87,7 @@ function FormContent({ state, open, products, suppliers, saving, onClose, onSubm
         </div>
         {supplier && (
           <p className="mt-2 text-xs text-slate-500">
-            {supplier.contact} · {formatPhone(supplier.phone)} · {supplier.address}
+            {supplier.code} · Hạn thanh toán {supplier.paymentTermDays} ngày
           </p>
         )}
       </FormSection>
