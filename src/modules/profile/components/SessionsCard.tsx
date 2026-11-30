@@ -1,12 +1,16 @@
+import { useState } from 'react'
 import { CircleAlert, LogOut, Monitor, RefreshCw, ShieldCheck, Smartphone } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
+import { Pagination } from '@/components/ui/Pagination'
 import { Modal } from '@/components/ui/Modal'
 import { cn } from '@/lib/cn'
 import { timeAgo } from '@/lib/format'
 import type { SessionsState } from '@/modules/profile/hooks/useSessions'
 import type { AuthSessionItem } from '@/modules/profile/types/profile.types'
 import { formatDateTimeVi, isMobileAgent, sessionLabel } from '@/modules/profile/utils/profile.utils'
+
+const PAGE_SIZE = 5
 
 function SessionRow({ session, onRevoke }: { session: AuthSessionItem; onRevoke: () => void }) {
   const Icon = isMobileAgent(session.userAgent) ? Smartphone : Monitor
@@ -73,6 +77,12 @@ function RevokeModal({ s }: { s: SessionsState }) {
 }
 
 export function SessionsCard({ s }: { s: SessionsState }) {
+  const [selectedPage, setSelectedPage] = useState(1)
+  const total = s.sessions.length
+  const page = Math.min(selectedPage, Math.max(1, Math.ceil(total / PAGE_SIZE)))
+  const start = (page - 1) * PAGE_SIZE
+  const visibleSessions = s.sessions.slice(start, start + PAGE_SIZE)
+
   return (
     <Card>
       <CardHeader
@@ -103,10 +113,14 @@ export function SessionsCard({ s }: { s: SessionsState }) {
         </div>
       ) : (
         <ul className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
-          {s.sessions.map((session) => (
+          {visibleSessions.map((session) => (
             <SessionRow key={session.id} session={session} onRevoke={() => s.askRevoke(session)} />
           ))}
         </ul>
+      )}
+      {total > PAGE_SIZE && (
+        <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setSelectedPage}
+          unit="thiết bị" className="border-t border-slate-100 px-5 py-3" />
       )}
       {!s.loading && !s.error && s.othersCount === 0 && (
         <p className="flex items-center gap-2 border-t border-slate-100 px-5 py-3 text-xs text-slate-500">

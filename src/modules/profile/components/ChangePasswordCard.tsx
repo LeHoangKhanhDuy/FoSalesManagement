@@ -34,8 +34,8 @@ export function ChangePasswordCard({ form }: { form: ReturnType<typeof useChange
         }}
         className="p-5 pt-4"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Mật khẩu hiện tại" required error={errors.currentPassword} className="sm:col-span-2">
+        <div className="grid gap-4">
+          <Field label="Mật khẩu hiện tại" required error={errors.currentPassword}>
             <input type={type} autoComplete="current-password" value={v.currentPassword} onChange={(e) => form.set('currentPassword', e.target.value)} className={inputClass(errors.currentPassword)} />
           </Field>
           <Field label="Mật khẩu mới" required error={errors.newPassword}>
