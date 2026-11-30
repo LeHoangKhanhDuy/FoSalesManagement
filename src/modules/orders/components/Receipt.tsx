@@ -97,7 +97,7 @@ export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
         </div>
       ))}
       {data.changeAmount > 0 && <Row label="Tiền thừa trả khách" value={formatNumber(data.changeAmount)} className="b" />}
-      <Row label="Đã bao gồm VAT 8%" value={`(${formatNumber(summary.vatIncluded)})`} className="muted" />
+      <Row label={`Đã bao gồm VAT ${summary.vatRate.toLocaleString('vi-VN')}%`} value={`(${formatNumber(summary.vatIncluded)})`} className="muted" />
       {customer && (
         <>
           <div className="hr" />

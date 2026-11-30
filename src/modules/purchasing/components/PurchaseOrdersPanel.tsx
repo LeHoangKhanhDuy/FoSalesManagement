@@ -69,7 +69,7 @@ export function PurchaseOrdersPanel({ po }: { po: ReturnType<typeof usePurchaseO
       )}
 
       <PurchaseOrderFormDrawer state={po.form} products={po.products} suppliers={po.suppliers} saving={po.saving} onClose={po.closeForm} onSubmit={po.submitForm} />
-      <PurchaseOrderDetailDrawer order={po.detail} onClose={po.closeDetail} onEdit={po.openEdit} onPlace={po.placeOrder} onReceive={po.startReceiving} onCancel={po.requestCancel} />
+      <PurchaseOrderDetailDrawer onBindDeliveryNote={po.bindDeliveryNote} order={po.detail} onClose={po.closeDetail} onEdit={po.openEdit} onPlace={po.placeOrder} onReceive={po.startReceiving} onCancel={po.requestCancel} />
       <CancelPurchaseOrderModal key={po.cancelTarget?.id} order={po.cancelTarget} onClose={po.closeCancel} onConfirm={po.confirmCancel} />
     </>
   )

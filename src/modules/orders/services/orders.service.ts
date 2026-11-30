@@ -16,6 +16,7 @@ import type {
   QuoteRequest,
   ReceiptData,
   RefundPayload,
+  ReturnLineInput,
   StatusCounts,
   TodayStats,
 } from '@/modules/orders/types/orders.types'
@@ -103,7 +104,7 @@ const toLine = (l: Raw<OrderLine>, index: number): OrderLine => {
     allocatedDiscount,
     netAmount: l.netAmount ?? price * quantity - productDiscount - allocatedDiscount,
     isGift: !!l.isGift,
-    promotionName: opt(l.promotionName),
+    promoName: opt(l.promoName),
     returnedQty: num(l.returnedQty),
   }
 }
@@ -224,6 +225,8 @@ export const ordersService = {
 
   cancel: (id: string, reason: string, key: string) => http.post<unknown>(`${BASE}/${id}/cancel`, { reason }, idem(key)),
 
+  returnItems: (id: string, payload: RefundPayload & { lines: ReturnLineInput[] }, key: string) =>
+    http.post<OrderReturn>(`${BASE}/${id}/returns`, payload, idem(key)),
   refund: (id: string, payload: RefundPayload, key: string) => http.post<unknown>(`${BASE}/${id}/refund`, payload, idem(key)),
 
   receipt: (id: string) => http.get<ReceiptData>(`${BASE}/${id}/receipt`),

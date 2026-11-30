@@ -68,6 +68,7 @@ export default function OrdersPage() {
       </Card>
 
       <OrderDetailDrawer
+        onReturnItems={actions.requestReturn}
         summary={detail.summary}
         order={detail.order}
         loading={detail.loading}

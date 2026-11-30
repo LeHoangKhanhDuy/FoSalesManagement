@@ -66,7 +66,7 @@ export interface OrderLine {
   allocatedDiscount: number
   netAmount: number
   isGift: boolean
-  promotionName?: string
+  promoName?: string
   returnedQty: number
 }
 
@@ -212,7 +212,14 @@ export interface RefundPayload {
 
 export type OrderAction = 'cancel' | 'refund' | 'confirm'
 
+export interface ReturnLineInput {
+  orderLineId: string
+  quantity: number
+  restock: boolean
+}
+
 export interface OrderActionInput {
+  lines?: ReturnLineInput[]
   reason: string
   reference: string
   refundMethod: RefundMethod
@@ -232,6 +239,7 @@ export interface ReceiptData {
     memberDiscount: { label: string; percent: number; amount: number } | null
     pointsDiscount: number
     total: number
+    vatRate: number
     vatIncluded: number
   }
   payments: { method: PaymentMethod; label: string; amount: number; tendered?: number; change?: number; reference?: string }[]

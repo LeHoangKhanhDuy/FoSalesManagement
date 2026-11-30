@@ -97,6 +97,13 @@ export function usePurchaseOrders(receivingOnly: boolean) {
     }
   }
 
+  const bindDeliveryNote = async (id: string, supplierDocNo: string) => {
+    const updated = await purchasingService.bindDeliveryNote(id, supplierDocNo)
+    setDetail((current) => current?.id === updated.id ? updated : current)
+    list.reload()
+    toast.success('Đã lưu số phiếu giao')
+  }
+
   const placeOrder = async (order: PurchaseOrderRow) => {
     try {
       const updated = await purchasingService.placeOrder(order.id)
@@ -130,7 +137,7 @@ export function usePurchaseOrders(receivingOnly: boolean) {
     setFrom: (v?: Date) => { setFrom(v); setPage(1) }, setTo: (v?: Date) => { setTo(v); setPage(1) },
     form, openCreate, openEdit: (o: PurchaseOrderRow) => openOrder(o, 'edit'), closeForm: () => !saving && setForm(null), submitForm, saving,
     detail, openDetail: (o: PurchaseOrderRow) => openOrder(o, 'detail'), closeDetail: () => { selection.current++; setDetail(null) },
-    placeOrder, cancelTarget, requestCancel: setCancelTarget, closeCancel: () => setCancelTarget(null), confirmCancel,
+    bindDeliveryNote, placeOrder, cancelTarget, requestCancel: setCancelTarget, closeCancel: () => setCancelTarget(null), confirmCancel,
     receivingOnly,
     startReceiving: (order: PurchaseOrderRow) => navigate(order.status === 'receiving'
       ? `${PATHS.receiving}/${encodeURIComponent(order.id)}`

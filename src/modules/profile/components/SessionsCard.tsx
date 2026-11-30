@@ -38,10 +38,11 @@ function SessionRow({ session, onRevoke }: { session: AuthSessionItem; onRevoke:
 function RevokeModal({ s }: { s: SessionsState }) {
   const t = s.target
   if (!t) return null
-  const title = t.kind === 'one' ? 'Đăng xuất thiết bị này?' : `Đăng xuất ${t.count} thiết bị khác?`
+  const title = t.kind === 'one' ? 'Đăng xuất thiết bị này?' : t.kind === 'all' ? 'Đăng xuất tất cả thiết bị?' : `Đăng xuất ${t.count} thiết bị khác?`
   const detail =
     t.kind === 'one'
       ? `${sessionLabel(t.session.userAgent)} (IP ${t.session.ip}) sẽ phải đăng nhập lại để tiếp tục sử dụng.`
+      : t.kind === 'all' ? 'Mọi thiết bị, kể cả thiết bị đang dùng, sẽ phải đăng nhập lại.'
       : 'Tất cả thiết bị trừ thiết bị bạn đang dùng sẽ phải đăng nhập lại.'
   return (
     <Modal
@@ -112,6 +113,11 @@ export function SessionsCard({ s }: { s: SessionsState }) {
           <ShieldCheck className="size-4 text-primary-600" /> Chỉ có thiết bị này đang đăng nhập
         </p>
       )}
+      <div className="border-t border-slate-100 px-5 py-3">
+        <Button variant="danger" size="sm" onClick={s.askRevokeAll} leftIcon={<LogOut className="size-4" />}>
+          Đăng xuất tất cả thiết bị
+        </Button>
+      </div>
       <RevokeModal s={s} />
     </Card>
   )

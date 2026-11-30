@@ -38,6 +38,7 @@ export const purchasingService = {
     }
     return id ? http.patch<PurchaseOrder>(byId(id), body) : http.post<PurchaseOrder>(base, { ...body, place })
   },
+  bindDeliveryNote: (id: string, supplierDocNo: string) => http.put<PurchaseOrder>(byId(id) + '/delivery-note', { supplierDocNo }),
   placeOrder: (id: string) => http.post<PurchaseOrder>(byId(id) + '/place'),
   cancelOrder: (id: string, reason: string) => http.post<PurchaseOrder>(byId(id) + '/cancel', { reason }),
   saveReceivingDraft: (id: string, draft: ReceivingDraft, version: number, takeover = false) =>

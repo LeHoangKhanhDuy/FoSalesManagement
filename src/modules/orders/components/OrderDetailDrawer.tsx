@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Ban, CircleAlert, CircleCheck, Clock, NotebookPen, Undo2, UserRound } from 'lucide-react'
+import { authStore } from '@/modules/auth/utils/auth.utils'
 import { ProductCode } from '@/components/common/ProductCode'
 import { RetryButton } from '@/components/common/RetryButton'
 import { Avatar } from '@/components/ui/Avatar'
@@ -21,6 +22,7 @@ interface OrderDetailDrawerProps {
   loading: boolean
   error?: string
   printing: boolean
+  onReturnItems: (order: OrderDetail) => void
   onRetry: () => void
   onClose: () => void
   onAction: (order: OrderSummary, action: OrderAction, payments?: OrderPayment[]) => void
@@ -91,7 +93,7 @@ const PaymentRow = ({ p }: { p: OrderPayment }) => (
   </div>
 )
 
-export function OrderDetailDrawer({ summary: openSummary, order: openOrder, loading, error, printing, onRetry, onClose, onAction, onPrint }: OrderDetailDrawerProps) {
+export function OrderDetailDrawer({ summary: openSummary, order: openOrder, loading, error, printing, onRetry, onClose, onAction, onPrint, onReturnItems }: OrderDetailDrawerProps) {
   const summary = useLastValue(openSummary)
   const productImages = useOrderProductImages(openSummary && openOrder?.id === openSummary.id ? openOrder : null)
   const lastOrder = useLastValue(openOrder)
@@ -100,6 +102,8 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
   const view: OrderSummary = order ?? summary
   const status = ORDER_STATUS[view.status]
   const inactive = view.status === 'cancelled' || view.status === 'refunded'
+  const role = authStore.get()?.user.role
+  const canReturnItems = (role === 'admin' || role === 'manager') && availableActions(view).includes('refund')
   const totals = view.totals
   const orderPromos = order?.promotions.filter((p) => p.kind === 'order') ?? []
   const orderPromoTotal = orderPromos.reduce((s, p) => s + p.amount, 0)
@@ -120,7 +124,10 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
           <Button variant="outline" loading={printing} onClick={() => onPrint(view)}>
             In hóa đơn
           </Button>
-          <div className="ml-auto flex gap-2">
+          <div className="ml-auto flex flex-wrap justify-end gap-2">
+            {order && canReturnItems && order.lines.some((line) => !line.isGift && line.quantity > line.returnedQty) && (
+              <Button variant="outline" onClick={() => onReturnItems(order)}>Trả theo sản phẩm</Button>
+            )}
             {availableActions(view).map((a) => {
               const { label, variant } = ACTION_BUTTONS[a]
               return (
@@ -196,6 +203,7 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
                         <span className="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-600">Đã trả {l.returnedQty}</span>
                       )}
                     </p>
+                    {l.promoName && <p className="text-xs text-primary-700">{l.promoName}</p>}
                     <ProductCode barcode={l.barcode} extra={l.isGift ? `Tặng ${l.quantity}` : `SL: ${l.quantity} × ${formatCurrency(l.price)}`} />
                   </div>
                   <div className="text-right">
