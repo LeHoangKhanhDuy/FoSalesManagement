@@ -17,7 +17,6 @@ const STEPS = [
 
 interface Props {
   order: PurchaseOrder | null
-  startCounting?: boolean
   onUpdate: (order: PurchaseOrder, stockChanged?: boolean) => void
   onClose: () => void
 }
@@ -27,9 +26,9 @@ export function ReceivingScreen({ order, ...props }: Props) {
   return <Screen key={order.id} order={order} {...props} />
 }
 
-function Screen({ order, startCounting, onUpdate, onClose }: Props & { order: PurchaseOrder }) {
+function Screen({ order, onUpdate, onClose }: Props & { order: PurchaseOrder }) {
   const [initialOrder] = useState(order)
-  const receiving = useReceiving({ order: initialOrder, startCounting, onUpdate, onClose })
+  const receiving = useReceiving({ order: initialOrder, onUpdate, onClose })
   const { draft, receipt } = receiving
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const stepIndex = receipt ? 3 : STEPS.findIndex((s) => s.value === draft.step)
@@ -86,7 +85,7 @@ function Screen({ order, startCounting, onUpdate, onClose }: Props & { order: Pu
               </button>
             </>
           )}
-          <button onClick={receipt || receiving.conflict || draft.step === 'check-in' ? onClose : receiving.pause} className="grid size-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">
+          <button onClick={receipt || receiving.conflict ? onClose : receiving.pause} className="grid size-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">
             <X className="size-5" />
           </button>
         </div>

@@ -8,7 +8,6 @@ import { CancelPurchaseOrderModal } from '@/modules/purchasing/components/Cancel
 import { PurchaseOrderDetailDrawer } from '@/modules/purchasing/components/PurchaseOrderDetailDrawer'
 import { PurchaseOrderFormDrawer } from '@/modules/purchasing/components/PurchaseOrderFormDrawer'
 import { PurchaseOrderTable } from '@/modules/purchasing/components/PurchaseOrderTable'
-import { ReceivingScreen } from '@/modules/purchasing/components/ReceivingScreen'
 import type { usePurchaseOrders } from '@/modules/purchasing/hooks/usePurchaseOrders'
 import { PO_PAGE_SIZE, PO_STATUS_TABS } from '@/modules/purchasing/utils/purchasing.utils'
 
@@ -35,7 +34,7 @@ export function PurchaseOrdersPanel({ po }: { po: ReturnType<typeof usePurchaseO
           title="Trạng thái đơn"
           label={PO_STATUS_TABS.find((option) => option.value === po.tab)?.label ?? 'Trạng thái đơn'}
           value={po.tab}
-          options={PO_STATUS_TABS.map((option) => ({ ...option, count: po.counts[option.value] }))}
+          options={PO_STATUS_TABS.filter((option) => !po.receivingOnly || ['all', 'open', 'partial', 'completed'].includes(option.value)).map((option) => ({ ...option, count: po.counts[option.value] }))}
           onChange={po.setTab}
           active={po.tab !== 'all'}
         />
@@ -48,17 +47,19 @@ export function PurchaseOrdersPanel({ po }: { po: ReturnType<typeof usePurchaseO
           value={po.overdue ? 'overdue' : 'all'}
           options={[
             { value: 'all', label: 'Tất cả' },
-            { value: 'overdue', label: 'Quá hạn', count: po.summary?.overdue },
+            { value: 'overdue', label: 'Quá hạn', count: po.receivingOnly ? undefined : po.summary?.overdue },
           ]}
           onChange={(value) => po.setOverdue(value === 'overdue')}
           active={po.overdue}
         />
+        {!po.receivingOnly && <>
         <Button variant="outline" className="h-11 rounded-lg" leftIcon={<TriangleAlert className="size-4 text-amber-500" />} onClick={() => po.openCreate('low-stock')}>
           Đặt hàng sắp hết
         </Button>
         <Button className="h-11 rounded-lg" leftIcon={<Plus className="size-4" />} onClick={() => po.openCreate()}>
           Đặt hàng
         </Button>
+        </>}
       </div>
 
       {po.error && <p role="alert" className="px-4 text-rose-600">{po.error}</p>}
@@ -70,7 +71,6 @@ export function PurchaseOrdersPanel({ po }: { po: ReturnType<typeof usePurchaseO
       <PurchaseOrderFormDrawer state={po.form} products={po.products} suppliers={po.suppliers} saving={po.saving} onClose={po.closeForm} onSubmit={po.submitForm} />
       <PurchaseOrderDetailDrawer order={po.detail} onClose={po.closeDetail} onEdit={po.openEdit} onPlace={po.placeOrder} onReceive={po.startReceiving} onCancel={po.requestCancel} />
       <CancelPurchaseOrderModal key={po.cancelTarget?.id} order={po.cancelTarget} onClose={po.closeCancel} onConfirm={po.confirmCancel} />
-      <ReceivingScreen order={po.receivingOrder} onUpdate={po.onReceivingUpdate} onClose={po.closeReceiving} />
     </>
   )
 }

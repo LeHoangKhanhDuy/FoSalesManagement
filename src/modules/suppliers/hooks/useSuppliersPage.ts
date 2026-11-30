@@ -88,7 +88,7 @@ export function useSuppliersPage() {
     return fresh ?? items.find((s) => s.id === detailId) ?? null
   }, [detailId, detailQuery.data, items])
 
-  const createOrder = useCallback((s: SupplierListItem) => navigate(PATHS.inventory, { state: { tab: 'purchasing', supplierId: s.id } }), [navigate])
+  const createOrder = useCallback((s: SupplierListItem) => navigate(PATHS.inventory, { state: { tab: 'ordering', supplierId: s.id } }), [navigate])
 
   const exportCsv = async () => {
     if (exporting) return

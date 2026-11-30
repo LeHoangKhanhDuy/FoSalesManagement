@@ -14,7 +14,7 @@ import { useGoodsReceipts } from '@/modules/purchasing/hooks/useGoodsReceipts'
 import { usePurchaseOrders } from '@/modules/purchasing/hooks/usePurchaseOrders'
 import type { Category } from '@/modules/sales/types/sales.types'
 
-export type InventoryTab = 'stock' | 'purchasing' | 'receipts' | 'history'
+export type InventoryTab = 'stock' | 'ordering' | 'purchasing' | 'receipts' | 'history'
 
 interface InventoryNavState {
   tab?: InventoryTab
@@ -59,17 +59,12 @@ export function useInventoryPage() {
   const stock = useStockList(tab === 'stock' && !adjust.target && !detailId)
   const { reload: reloadStock } = stock
 
-  const onStockChanged = useCallback(() => {
-    reloadStock()
-    reloadStats()
-  }, [reloadStock, reloadStats])
-  const purchasing = usePurchaseOrders(onStockChanged)
-
+  const purchasing = usePurchaseOrders(tab === 'purchasing')
   const presetSupplier = navState?.supplierId
   const { loading: poLoading, openCreate } = purchasing
   useEffect(() => {
     if (!presetSupplier || poLoading) return
-    setTab('purchasing')
+    setTab('ordering')
     openCreate(undefined, presetSupplier)
     navigate(location.pathname, { replace: true, state: null })
   }, [presetSupplier, poLoading, openCreate, navigate, location.pathname])
@@ -102,6 +97,7 @@ export function useInventoryPage() {
     categories.reload()
     if (tab === 'history') history.reload()
     else if (tab === 'receipts') receipts.reload()
+    else if (tab === 'purchasing' || tab === 'ordering') purchasing.reload()
     else reloadStock()
   }
 

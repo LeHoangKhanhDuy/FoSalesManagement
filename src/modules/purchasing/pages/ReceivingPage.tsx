@@ -8,6 +8,7 @@ import { useQuery } from '@/hooks/useQuery'
 import { errorMessage, HttpError } from '@/lib/http'
 import { PATHS } from '@/routes/paths'
 import { ReceivingScreen } from '../components/ReceivingScreen'
+import { createReceivingDraft } from '../utils/receiving.utils'
 import { purchasingService } from '../services/purchasing.service'
 import type { PurchaseOrder } from '../types/purchasing.types'
 
@@ -26,14 +27,24 @@ function DeliveryNoteScan({ onFound }: { onFound: (order: PurchaseOrder) => void
     request.current = controller
     setError('')
     setBusy(true)
+    let matched = false
     try {
       const order = await purchasingService.scanDeliveryNote(code, controller.signal)
-      if (!controller.signal.aborted) onFound(order)
+      if (controller.signal.aborted) return
+      matched = true
+      if (order.draftReceipt) {
+        onFound(order)
+      } else {
+        const draft = createReceivingDraft(order)
+        draft.receiptKey = crypto.randomUUID()
+        const saved = await purchasingService.saveReceivingDraft(order.id, draft, 0)
+        if (!controller.signal.aborted) onFound({ ...order, ...saved.order, draftReceipt: draft, draftVersion: saved.version })
+      }
     } catch (e) {
       if (controller.signal.aborted) return
       const status = e instanceof HttpError ? e.status : undefined
-      if (status === 404) setError('Không tìm thấy đơn đang chờ nhận cho mã này')
-      else if (status === 409) setError('Mã quét khớp nhiều đơn. Vui lòng kiểm tra lại')
+      if (!matched && status === 404) setError('Không tìm thấy đơn đang chờ nhận cho mã này')
+      else if (!matched && status === 409) setError('Mã quét khớp nhiều đơn. Vui lòng kiểm tra lại')
       else setError(errorMessage(e))
       input.current?.focus()
       input.current?.select()
@@ -62,7 +73,10 @@ function ReceivingOrder({ id, scanned, onClose }: { id: string; scanned?: Purcha
   const detail = useQuery(purchasingService.detail, id, { enabled: !scanned })
   const [updated, setUpdated] = useState<PurchaseOrder>()
   const order = updated ?? scanned ?? detail.data
-  if (order) return <ReceivingScreen order={order} startCounting onUpdate={setUpdated} onClose={onClose} />
+  if (order && !updated && (!order.draftReceipt || order.status !== 'receiving')) {
+    return <div className="space-y-3"><p>Đơn chưa có phiên nhận hàng đang mở.</p><Button onClick={onClose}>Quét mã phiếu giao</Button></div>
+  }
+  if (order) return <ReceivingScreen order={order} onUpdate={setUpdated} onClose={onClose} />
   if (detail.error) return <div role="alert">{detail.error} <Button onClick={detail.reload}>Thử lại</Button> <Button variant="outline" onClick={onClose}>Quét phiếu khác</Button></div>
   return <p role="status">Đang tải đơn nhận hàng…</p>
 }

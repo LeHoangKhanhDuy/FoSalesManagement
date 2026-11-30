@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { PATHS } from '@/routes/paths'
 import { toast } from 'sonner'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useQuery } from '@/hooks/useQuery'
@@ -11,7 +13,8 @@ import { PO_PAGE_SIZE } from '@/modules/purchasing/utils/purchasing.utils'
 
 export type PoFormState = { mode: 'create'; items?: PurchaseOrderItem[]; supplierId?: string } | { mode: 'edit'; order: PurchaseOrder } | null
 
-export function usePurchaseOrders(onStockChanged: () => void) {
+export function usePurchaseOrders(receivingOnly: boolean) {
+  const navigate = useNavigate()
   const [tab, setTabState] = useState<PurchaseTab>('open')
   const [keyword, setKeywordState] = useState('')
   const [page, setPage] = useState(1)
@@ -19,7 +22,10 @@ export function usePurchaseOrders(onStockChanged: () => void) {
   const [saving, setSaving] = useState(false)
   const [detail, setDetail] = useState<PurchaseOrder | null>(null)
   const [cancelTarget, setCancelTarget] = useState<PurchaseOrderRow | null>(null)
-  const [receivingOrder, setReceivingOrder] = useState<PurchaseOrder | null>(null)
+  useEffect(() => {
+    setTabState(receivingOnly ? 'all' : 'open')
+    setPage(1)
+  }, [receivingOnly])
   const debounced = useDebounce(keyword, 250)
 
   const selection = useRef(0)
@@ -28,11 +34,17 @@ export function usePurchaseOrders(onStockChanged: () => void) {
   const [to, setTo] = useState<Date>()
   const end = to ? new Date(to) : null
   if (end) end.setDate(end.getDate() + 1)
-  const list = useQuery(purchasingService.list, { page, pageSize: PO_PAGE_SIZE, keyword: debounced, tab, overdue: overdue || undefined,
+  const list = useQuery(purchasingService.list, { page, pageSize: PO_PAGE_SIZE, keyword: debounced, tab, receivingOnly: receivingOnly || undefined, overdue: overdue || undefined,
     from: from?.toISOString(), to: end?.toISOString() })
   const summary = useQuery(purchasingService.summary, null)
   const suppliers = useQuery(() => suppliersService.options({ status: 'active' }), null)
   const products = useQuery(() => productsService.listAll(), null, { enabled: !!form })
+  const reloadList = list.reload
+  useEffect(() => {
+    if (!receivingOnly) return
+    window.addEventListener('focus', reloadList)
+    return () => window.removeEventListener('focus', reloadList)
+  }, [receivingOnly, reloadList])
   const reload = () => { list.reload(); summary.reload() }
   useEffect(() => {
     if (list.data?.page === page && !list.loading) {
@@ -40,14 +52,13 @@ export function usePurchaseOrders(onStockChanged: () => void) {
       if (page > last) setPage(last)
     }
   }, [page, list.data, list.loading])
-  const openOrder = async (row: PurchaseOrderRow, mode: 'detail' | 'edit' | 'receive') => {
+  const openOrder = async (row: PurchaseOrderRow, mode: 'detail' | 'edit') => {
     const request = ++selection.current
     try {
       const order = await purchasingService.detail(row.id)
       if (request !== selection.current) return
       setDetail(mode === 'detail' ? order : null)
       if (mode === 'edit') setForm({ mode, order })
-      if (mode === 'receive') setReceivingOrder(order)
     } catch (e) { toast.error(errorMessage(e)) }
   }
   const openCreate = useCallback(async (preset?: 'low-stock', supplierId?: string) => {
@@ -120,11 +131,9 @@ export function usePurchaseOrders(onStockChanged: () => void) {
     form, openCreate, openEdit: (o: PurchaseOrderRow) => openOrder(o, 'edit'), closeForm: () => !saving && setForm(null), submitForm, saving,
     detail, openDetail: (o: PurchaseOrderRow) => openOrder(o, 'detail'), closeDetail: () => { selection.current++; setDetail(null) },
     placeOrder, cancelTarget, requestCancel: setCancelTarget, closeCancel: () => setCancelTarget(null), confirmCancel,
-    receivingOrder, startReceiving: (o: PurchaseOrderRow) => openOrder(o, 'receive'), closeReceiving: () => setReceivingOrder(null),
-    onReceivingUpdate: (order: PurchaseOrder, stockChanged = false) => {
-      setReceivingOrder(order)
-      reload()
-      if (stockChanged) onStockChanged()
-    },
+    receivingOnly,
+    startReceiving: (order: PurchaseOrderRow) => navigate(order.status === 'receiving'
+      ? `${PATHS.receiving}/${encodeURIComponent(order.id)}`
+      : PATHS.receiving),
   }
 }
