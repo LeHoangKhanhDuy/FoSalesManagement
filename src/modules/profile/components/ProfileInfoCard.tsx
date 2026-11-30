@@ -59,7 +59,7 @@ export function ProfileInfoCard({ profile, form }: Props) {
             <ReadonlyField label="Chi nhánh" value={profile.store ? `${profile.store.name} (${profile.store.code})` : '—'} />
           </div>
         </div>
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+        <div className="mt-5 flex items-center justify-between gap-3 pt-4">
           <p className="text-xs text-slate-400">Tên đăng nhập, vai trò và chi nhánh do quản trị viên quản lý.</p>
           <div className="flex shrink-0 gap-2">
             <Button type="button" variant="outline" onClick={form.reset} disabled={!form.dirty || form.saving}>

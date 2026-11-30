@@ -62,7 +62,7 @@ export function ChangePasswordCard({ form }: { form: ReturnType<typeof useChange
             </div>
           </div>
         )}
-        <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <div className="mt-5 flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={form.reset} disabled={!form.filled || form.saving}>
             Xóa
           </Button>
