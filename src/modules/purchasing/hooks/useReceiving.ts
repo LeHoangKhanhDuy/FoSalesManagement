@@ -17,18 +17,14 @@ export interface ScanFlash {
 
 interface Options {
   order: PurchaseOrder
-  startCounting?: boolean
   onUpdate: (order: PurchaseOrder, stockChanged?: boolean) => void
   onClose: () => void
 }
 
-export function useReceiving({ order, startCounting, onUpdate, onClose }: Options) {
+export function useReceiving({ order, onUpdate, onClose }: Options) {
   const [draft, setDraft] = useState<ReceivingDraft>(() => {
     const initial = structuredClone(order.draftReceipt) ?? createReceivingDraft(order)
-    if (startCounting) {
-      initial.step = 'count'
-      initial.checkIn.supplierDocNo ||= order.supplierDocNo ?? ''
-    }
+    initial.checkIn.supplierDocNo ||= order.supplierDocNo ?? ''
     return { ...initial, receiptKey: initial.receiptKey ?? crypto.randomUUID() }
   })
   const [flash, setFlash] = useState<ScanFlash | null>(null)
@@ -41,7 +37,7 @@ export function useReceiving({ order, startCounting, onUpdate, onClose }: Option
   const summary = useMemo(() => summarizeReceiving(draft.lines), [draft.lines])
 
   const version = useRef(order.draftVersion ?? 0)
-  const saved = useRef<ReceivingDraft | null>(startCounting ? draft : null)
+  const saved = useRef<ReceivingDraft | null>(order.draftReceipt?.receiptKey ? draft : null)
   const [conflict, setConflict] = useState<false | 'locked' | 'changed'>(false)
   const persist = useCallback(async (value: ReceivingDraft) => {
     if (saved.current === value) return

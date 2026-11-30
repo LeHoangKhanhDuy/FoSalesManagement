@@ -94,6 +94,7 @@ export type PurchaseTab = Exclude<PurchaseOrderStatus, 'receiving'> | 'all' | 'o
 export interface PurchaseOrderRow {
   totals: { subtotal: number; total: number; orderedQty: number; receivedQty: number; lines: number; receivedValue: number }
   overdue: boolean
+  receivingStep?: ReceivingDraft['step'] | null
   receivingBy?: string | null
   id: string
   code: string
