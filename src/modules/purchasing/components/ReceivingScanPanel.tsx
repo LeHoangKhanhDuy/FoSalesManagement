@@ -69,7 +69,7 @@ export function ReceivingScanPanel({ flash, scans, summary, onManualCode, onUndo
         className="flex h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white pr-1 pl-3 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-100"
       >
         <Keyboard className="size-4 text-slate-400" />
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Nhập mã thủ công + Enter" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
+        <input autoFocus aria-label="Quét mã sản phẩm" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Nhập mã thủ công + Enter" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </form>
 
       <div className="flex min-h-0 flex-1 flex-col rounded-lg bg-white">

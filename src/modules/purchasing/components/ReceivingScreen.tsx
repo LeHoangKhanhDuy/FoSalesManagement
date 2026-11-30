@@ -8,7 +8,6 @@ import { ReceivingDone } from '@/modules/purchasing/components/ReceivingDone'
 import { ReceivingReview } from '@/modules/purchasing/components/ReceivingReview'
 import { useReceiving } from '@/modules/purchasing/hooks/useReceiving'
 import type { PurchaseOrder } from '@/modules/purchasing/types/purchasing.types'
-import type { Product } from '@/modules/sales/types/sales.types'
 
 const STEPS = [
   { value: 'check-in', label: 'Tiếp nhận' },
@@ -18,7 +17,7 @@ const STEPS = [
 
 interface Props {
   order: PurchaseOrder | null
-  products: Product[]
+  startCounting?: boolean
   onUpdate: (order: PurchaseOrder, stockChanged?: boolean) => void
   onClose: () => void
 }
@@ -28,9 +27,9 @@ export function ReceivingScreen({ order, ...props }: Props) {
   return <Screen key={order.id} order={order} {...props} />
 }
 
-function Screen({ order, products, onUpdate, onClose }: Props & { order: PurchaseOrder }) {
+function Screen({ order, startCounting, onUpdate, onClose }: Props & { order: PurchaseOrder }) {
   const [initialOrder] = useState(order)
-  const receiving = useReceiving({ order: initialOrder, products, onUpdate, onClose })
+  const receiving = useReceiving({ order: initialOrder, startCounting, onUpdate, onClose })
   const { draft, receipt } = receiving
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const stepIndex = receipt ? 3 : STEPS.findIndex((s) => s.value === draft.step)
@@ -49,6 +48,7 @@ function Screen({ order, products, onUpdate, onClose }: Props & { order: Purchas
           <p className="text-xs font-semibold tracking-wider text-primary-600 uppercase">Nhận hàng</p>
           <p className="truncate text-sm font-bold text-slate-900">
             {order.code} | {order.supplierName}
+            {(order.supplierDocNo || draft.checkIn.supplierDocNo) && <span className="ml-2">· Phiếu giao {order.supplierDocNo || draft.checkIn.supplierDocNo}</span>}
           </p>
         </div>
         <ol className="mx-auto hidden items-center gap-2 md:flex">

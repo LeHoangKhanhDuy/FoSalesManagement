@@ -5,8 +5,7 @@ import { errorMessage, HttpError } from '@/lib/http'
 import { playTone } from '@/lib/sound'
 import { purchasingService } from '@/modules/purchasing/services/purchasing.service'
 import type { GoodsReceipt, PurchaseOrder, ReceivingCheckIn, ReceivingDraft, ReceivingLine, ReceivingScan } from '@/modules/purchasing/types/purchasing.types'
-import { createReceivingDraft, getLineState, productToExtraLine, summarizeReceiving } from '@/modules/purchasing/utils/receiving.utils'
-import type { Product } from '@/modules/sales/types/sales.types'
+import { createReceivingDraft, getLineState, summarizeReceiving } from '@/modules/purchasing/utils/receiving.utils'
 
 export interface ScanFlash {
   key: number
@@ -18,14 +17,18 @@ export interface ScanFlash {
 
 interface Options {
   order: PurchaseOrder
-  products: Product[]
+  startCounting?: boolean
   onUpdate: (order: PurchaseOrder, stockChanged?: boolean) => void
   onClose: () => void
 }
 
-export function useReceiving({ order, products, onUpdate, onClose }: Options) {
+export function useReceiving({ order, startCounting, onUpdate, onClose }: Options) {
   const [draft, setDraft] = useState<ReceivingDraft>(() => {
     const initial = structuredClone(order.draftReceipt) ?? createReceivingDraft(order)
+    if (startCounting) {
+      initial.step = 'count'
+      initial.checkIn.supplierDocNo ||= order.supplierDocNo ?? ''
+    }
     return { ...initial, receiptKey: initial.receiptKey ?? crypto.randomUUID() }
   })
   const [flash, setFlash] = useState<ScanFlash | null>(null)
@@ -38,7 +41,7 @@ export function useReceiving({ order, products, onUpdate, onClose }: Options) {
   const summary = useMemo(() => summarizeReceiving(draft.lines), [draft.lines])
 
   const version = useRef(order.draftVersion ?? 0)
-  const saved = useRef<ReceivingDraft | null>(null)
+  const saved = useRef<ReceivingDraft | null>(startCounting ? draft : null)
   const [conflict, setConflict] = useState<false | 'locked' | 'changed'>(false)
   const persist = useCallback(async (value: ReceivingDraft) => {
     if (saved.current === value) return
@@ -103,14 +106,9 @@ export function useReceiving({ order, products, onUpdate, onClose }: Options) {
   const addQuantity = useCallback(
     (productId: string, quantity: number) => {
       const d = draftRef.current
-      let lines = d.lines
-      let line = lines.find((l) => l.productId === productId)
-      if (!line) {
-        const product = products.find((p) => p.id === productId)
-        if (!product) return
-        line = productToExtraLine(product)
-        lines = [line, ...lines]
-      }
+      const lines = d.lines
+      const line = lines.find((item) => item.productId === productId)
+      if (!line) return
       const next = { ...line, beforeCheck: undefined, scannedQty: Math.max(0, line.scannedQty + quantity) }
       next.damagedQty = Math.min(next.damagedQty, next.scannedQty)
       const state = getLineState(next)
@@ -132,23 +130,24 @@ export function useReceiving({ order, products, onUpdate, onClose }: Options) {
         productId,
       })
     },
-    [products, notify],
+    [notify],
   )
 
   const scanCode = useCallback(
     (raw: string) => {
-      const code = raw.trim().toLowerCase()
-      if (!code) return
-      const line = draftRef.current.lines.find((l) => l.barcode === code || l.sku.toLowerCase() === code)
-      const product = line ? null : products.find((p) => p.barcode === code || p.sku.toLowerCase() === code)
-      if (line) addQuantity(line.productId, 1)
-      else if (product) addQuantity(product.id, 1)
-      else notify({ tone: 'error', title: 'Không nhận diện được mã', detail: `Mã "${raw.trim()}" không có trong hệ thống` })
+      const code = raw.trim()
+      if (!code || finished.current || conflict) return
+      const item = order.items.find((item) => item.barcode === code)
+      if (item && draftRef.current.lines.some((line) => line.productId === item.productId)) {
+        addQuantity(item.productId, 1)
+      } else {
+        notify({ tone: 'error', title: 'Không thể quét sản phẩm', detail: `Mã "${code}" không thuộc dòng hàng đang chờ nhận` })
+      }
     },
-    [products, addQuantity, notify],
+    [order.items, conflict, addQuantity, notify],
   )
 
-  useBarcodeScanner(scanCode, { enabled: draft.step === 'count' && !receipt })
+  useBarcodeScanner(scanCode, { enabled: draft.step === 'count' && !receipt && !conflict && !submitting })
 
   const undoLastScan = () => {
     const last = draft.scans[0]

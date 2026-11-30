@@ -24,6 +24,7 @@ interface ListResult {
 export const localDate = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
 
 export const purchasingService = {
+  scanDeliveryNote: (code: string, signal?: AbortSignal) => http.get<PurchaseOrder>(base + '/receiving/scan/' + encodeURIComponent(code), { signal }),
   list: (params: ListParams) => http.get<ListResult>(base, { params: { ...params } }),
   summary: () => http.get<Record<'open' | 'overdue' | 'receiving' | 'draft', number>>(base + '/summary'),
   suggestions: (supplierId?: string) => http.get<PurchaseOrderItem[]>(base + '/suggestions', { params: { supplierId, limit: 30 } }),

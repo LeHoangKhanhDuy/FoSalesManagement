@@ -108,6 +108,7 @@ export interface PurchaseOrderRow {
 }
 
 export interface PurchaseOrder extends PurchaseOrderRow {
+  supplierDocNo?: string | null
   draftVersion?: number | null
   items: PurchaseOrderItem[]
   history: PurchaseOrderEvent[]

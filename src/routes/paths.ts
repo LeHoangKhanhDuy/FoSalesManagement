@@ -8,6 +8,7 @@ export const PATHS = {
   returns: '/sales/returns',
   products: '/products',
   categories: '/products/categories',
+  receiving: '/receiving',
   inventory: '/inventory',
   suppliers: '/suppliers',
   customers: '/customers',

@@ -32,7 +32,7 @@ export function usePurchaseOrders(onStockChanged: () => void) {
     from: from?.toISOString(), to: end?.toISOString() })
   const summary = useQuery(purchasingService.summary, null)
   const suppliers = useQuery(() => suppliersService.options({ status: 'active' }), null)
-  const products = useQuery(() => productsService.listAll(), null, { enabled: !!form || !!receivingOrder })
+  const products = useQuery(() => productsService.listAll(), null, { enabled: !!form })
   const reload = () => { list.reload(); summary.reload() }
   useEffect(() => {
     if (list.data?.page === page && !list.loading) {

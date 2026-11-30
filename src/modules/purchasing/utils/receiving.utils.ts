@@ -1,10 +1,9 @@
 import type { ExcessAction, LineState, PurchaseOrder, ReceivingDraft, ReceivingLine } from '@/modules/purchasing/types/purchasing.types'
 import { APPROVAL_THRESHOLD } from '@/modules/purchasing/utils/purchasing.utils'
-import type { Product } from '@/modules/sales/types/sales.types'
 
 export const createReceivingDraft = (order: PurchaseOrder): ReceivingDraft => ({
   step: 'check-in',
-  checkIn: { supplierDocNo: '', packageCount: 0, packagingOk: true, deliveredBy: '' },
+  checkIn: { supplierDocNo: order.supplierDocNo ?? '', packageCount: 0, packagingOk: true, deliveredBy: '' },
   lines: order.items
     .filter((i) => i.orderedQty - i.receivedQty > 0)
     .map((i) => ({
@@ -29,25 +28,6 @@ export const createReceivingDraft = (order: PurchaseOrder): ReceivingDraft => ({
   note: '',
   approvedBy: '',
   startedAt: new Date().toISOString(),
-})
-
-export const productToExtraLine = (p: Product): ReceivingLine => ({
-  productId: p.id,
-  name: p.name,
-  sku: p.sku,
-  barcode: p.barcode,
-  unit: p.unit,
-  categoryId: p.categoryId,
-  image: p.image,
-  imageFit: p.imageFit,
-  packSize: 1,
-  expectedQty: 0,
-  scannedQty: 0,
-  damagedQty: 0,
-  unitCost: p.costPrice ?? Math.round(p.price * 0.75),
-  extra: true,
-  shortageAction: 'cancel',
-  excessAction: 'return',
 })
 
 export const getLineState = (l: ReceivingLine): LineState => {
