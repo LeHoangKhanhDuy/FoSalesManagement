@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { errorMessage, HttpError } from '@/lib/http'
+import { authService } from '@/modules/auth/services/auth.service'
+import { authStore } from '@/modules/auth/utils/auth.utils'
 import { profileService } from '@/modules/profile/services/profile.service'
 import type { AuthSessionItem, RevokeTarget } from '@/modules/profile/types/profile.types'
 import { sortSessions } from '@/modules/profile/utils/profile.utils'
@@ -34,6 +36,19 @@ export function useSessions() {
 
   const confirm = async () => {
     if (!target || revoking) return
+    if (target.kind === 'all') {
+      setRevoking(true)
+      try {
+        await authService.logoutAll()
+        authStore.set(null)
+        setTarget(null)
+      } catch (e) {
+        toast.error(errorMessage(e, 'Không đăng xuất được tất cả thiết bị'))
+      } finally {
+        setRevoking(false)
+      }
+      return
+    }
     const ids = target.kind === 'one' ? [target.session.id] : others.map((s) => s.id)
     setRevoking(true)
     const results = await Promise.allSettled(ids.map(revokeOne))
@@ -55,6 +70,7 @@ export function useSessions() {
     target,
     revoking,
     askRevoke: (session: AuthSessionItem) => setTarget({ kind: 'one', session }),
+    askRevokeAll: () => setTarget({ kind: 'all' }),
     askRevokeOthers: () => setTarget({ kind: 'others', count: others.length }),
     cancel: () => !revoking && setTarget(null),
     confirm,

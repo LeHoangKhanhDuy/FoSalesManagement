@@ -1,15 +1,19 @@
-import { useMemo, useState } from 'react'
-import type { PurchaseOrder } from '@/modules/purchasing/types/purchasing.types'
-import type { Supplier, SupplierPayment } from '@/modules/suppliers/types/suppliers.types'
-import { buildLedger, topProducts } from '@/modules/suppliers/utils/suppliers.utils'
+import { useState } from 'react'
+import { useLoadMore } from '@/hooks/useLoadMore'
+import { useQuery } from '@/hooks/useQuery'
+import { suppliersService } from '@/modules/suppliers/services/suppliers.service'
 
-export type SupplierDetailTab = 'ledger' | 'orders' | 'products'
+export type SupplierDetailTab = 'ledger' | 'payments' | 'products'
 
-export function useSupplierDetail(supplier: Supplier | null, orders: PurchaseOrder[], payments: SupplierPayment[]) {
+const fetchProducts = (id: string) => suppliersService.topProducts(id)
+
+export function useSupplierDetail(supplierId: string | null, version: string) {
   const [tab, setTab] = useState<SupplierDetailTab>('ledger')
-  const id = supplier?.id ?? ''
-  const ledger = useMemo(() => (id ? buildLedger(id, orders, payments) : []), [id, orders, payments])
-  const supplierOrders = useMemo(() => orders.filter((o) => o.supplierId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [id, orders])
-  const products = useMemo(() => (id ? topProducts(id, orders) : []), [id, orders])
-  return { tab, setTab, ledger, orders: supplierOrders, products }
+  const id = supplierId ?? ''
+  const key = `${id}:${version}`
+  const ledger = useLoadMore((page) => suppliersService.ledger(id, page), key, { enabled: !!supplierId && tab === 'ledger', errorText: 'Không tải được công nợ' })
+  const payments = useLoadMore((page) => suppliersService.payments(id, page), key, { enabled: !!supplierId && tab === 'payments', errorText: 'Không tải được lịch sử thanh toán' })
+  const products = useQuery(fetchProducts, id, { enabled: !!supplierId && tab === 'products', errorText: 'Không tải được sản phẩm nhập' })
+
+  return { tab, setTab, ledger, payments, products: { items: products.data ?? [], loading: products.loading, error: products.error } }
 }

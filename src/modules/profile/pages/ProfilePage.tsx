@@ -32,29 +32,26 @@ export default function ProfilePage() {
             Thử lại
           </Button>
         </div>
-      ) : !profile ? (
-        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
-          <div className="space-y-4">
-            <div className="h-[380px] animate-pulse rounded-lg bg-white" />
-            <div className="h-48 animate-pulse rounded-lg bg-white" />
-          </div>
-          <div className="space-y-4">
-            <div className="h-80 animate-pulse rounded-lg bg-white" />
-            <div className="h-64 animate-pulse rounded-lg bg-white" />
-          </div>
-        </div>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
-          <div className="space-y-4">
-            <ProfileSummaryCard profile={profile} />
-            <AccountActivityCard profile={profile} />
+        <>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {profile ? (
+              <>
+                <ProfileSummaryCard profile={profile} />
+                <ProfileInfoCard profile={profile} form={info} />
+                <ChangePasswordCard form={password} />
+              </>
+            ) : (
+              [0, 1, 2].map((i) => <div key={i} className="h-80 animate-pulse rounded-lg bg-white" />)
+            )}
           </div>
-          <div className="space-y-4">
-            <ProfileInfoCard profile={profile} form={info} />
-            <ChangePasswordCard form={password} />
-            <SessionsCard s={sessions} />
+          <div className="grid items-start gap-4 lg:grid-cols-3">
+            {profile ? <AccountActivityCard profile={profile} /> : <div className="h-48 animate-pulse rounded-lg bg-white" />}
+            <div className="min-w-0 lg:col-span-2">
+              {profile ? <SessionsCard s={sessions} /> : <div className="h-64 animate-pulse rounded-lg bg-white" />}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   )

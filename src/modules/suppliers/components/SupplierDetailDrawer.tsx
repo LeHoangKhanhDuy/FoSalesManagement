@@ -1,49 +1,45 @@
-import { AlarmClock, Building2, PauseCircle, CreditCard, Mail, MapPin, Phone, StickyNote } from 'lucide-react'
+import { AlarmClock, Building2, PauseCircle, Mail, MapPin, Phone, StickyNote, CreditCard } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Drawer } from '@/components/ui/Drawer'
 import { useLastValue } from '@/hooks/useLastValue'
 import { cn } from '@/lib/cn'
-import { formatCurrency } from '@/lib/format'
-import type { PurchaseOrder } from '@/modules/purchasing/types/purchasing.types'
+import { formatCurrency, formatPhone } from '@/lib/format'
 import type { Category } from '@/modules/sales/types/sales.types'
-import { SupplierLedger, SupplierOrders, SupplierProducts } from '@/modules/suppliers/components/SupplierActivity'
+import { SupplierLedger, SupplierPayments, SupplierProducts } from '@/modules/suppliers/components/SupplierActivity'
 import { useSupplierDetail, type SupplierDetailTab } from '@/modules/suppliers/hooks/useSupplierDetail'
-import type { Supplier, SupplierPayment, SupplierSummary } from '@/modules/suppliers/types/suppliers.types'
-import { EMPTY_SUMMARY, formatPhone, SUPPLIER_STATUS, termLabel } from '@/modules/suppliers/utils/suppliers.utils'
+import type { SupplierListItem } from '@/modules/suppliers/types/suppliers.types'
+import { SUPPLIER_STATUS, termLabel } from '@/modules/suppliers/utils/suppliers.utils'
 
 interface Props {
-  supplier: Supplier | null
-  summaries: Record<string, SupplierSummary>
-  orders: PurchaseOrder[]
-  payments: SupplierPayment[]
+  supplier: SupplierListItem | null
   categories: Category[]
   onClose: () => void
-  onEdit: (s: Supplier) => void
-  onPay: (s: Supplier) => void
-  onOrder: (s: Supplier) => void
+  onEdit: (s: SupplierListItem) => void
+  onPay: (s: SupplierListItem) => void
+  onOrder: (s: SupplierListItem) => void
 }
 
 const TABS: { value: SupplierDetailTab; label: string }[] = [
   { value: 'ledger', label: 'Công nợ' },
-  { value: 'orders', label: 'Đơn đặt hàng' },
+  { value: 'payments', label: 'Thanh toán' },
   { value: 'products', label: 'Sản phẩm nhập' },
 ]
 
-export function SupplierDetailDrawer({ supplier: open, summaries, orders, payments, categories, onClose, onEdit, onPay, onOrder }: Props) {
+export function SupplierDetailDrawer({ supplier: open, categories, onClose, onEdit, onPay, onOrder }: Props) {
   const supplier = useLastValue(open)
-  const detail = useSupplierDetail(supplier, orders, payments)
+  const detail = useSupplierDetail(open?.id ?? null, open ? `${open.updatedAt ?? ''}:${open.summary.debt}:${open.summary.paid}` : '')
   if (!supplier) return null
-  const m = summaries[supplier.id] ?? EMPTY_SUMMARY
+  const m = supplier.summary
   const status = SUPPLIER_STATUS[supplier.status]
   const groups = categories.filter((c) => supplier.categoryIds.includes(c.id))
   const contacts = [
-    { icon: Phone, value: `${supplier.contact} · ${formatPhone(supplier.phone)}`, href: `tel:${supplier.phone}` },
+    { icon: Phone, value: `${supplier.contact} | ${formatPhone(supplier.phone)}`, href: `tel:${supplier.phone}` },
     supplier.email && { icon: Mail, value: supplier.email, href: `mailto:${supplier.email}` },
     supplier.address && { icon: MapPin, value: supplier.address },
-    supplier.taxCode && { icon: Building2, value: `MST ${supplier.taxCode}` },
-    supplier.bankAccount && { icon: CreditCard, value: `${supplier.bankName ?? ''} · ${supplier.bankAccount}${supplier.bankHolder ? ` · ${supplier.bankHolder}` : ''}` },
+    supplier.taxCode && { icon: Building2, value: `MST: ${supplier.taxCode}` },
+    supplier.bankAccount && { icon: CreditCard, value: `${supplier.bankName ?? ''} | ${supplier.bankAccount}${supplier.bankHolder ? ` | ${supplier.bankHolder}` : ''}` },
     supplier.note && { icon: StickyNote, value: supplier.note },
   ].filter((c): c is { icon: typeof Phone; value: string; href?: string } => !!c)
 
@@ -151,9 +147,9 @@ export function SupplierDetailDrawer({ supplier: open, summaries, orders, paymen
           </button>
         ))}
       </div>
-      {detail.tab === 'ledger' && <SupplierLedger entries={detail.ledger} />}
-      {detail.tab === 'orders' && <SupplierOrders orders={detail.orders} />}
-      {detail.tab === 'products' && <SupplierProducts products={detail.products} />}
+      {detail.tab === 'ledger' && <SupplierLedger list={detail.ledger} />}
+      {detail.tab === 'payments' && <SupplierPayments list={detail.payments} />}
+      {detail.tab === 'products' && <SupplierProducts products={detail.products.items} loading={detail.products.loading} error={detail.products.error} />}
     </Drawer>
   )
 }

@@ -1,8 +1,10 @@
+import { useState } from 'react'
+import { errorMessage } from '@/lib/http'
 import { Ban, CircleAlert, FileText, Pencil, Printer, ScanBarcode, Send } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Drawer } from '@/components/ui/Drawer'
-import { FormSection } from '@/components/ui/FormField'
+import { FormSection, inputClass } from '@/components/ui/FormField'
 import { useLastValue } from '@/hooks/useLastValue'
 import { cn } from '@/lib/cn'
 import { formatCurrency, formatDateTime } from '@/lib/format'
@@ -13,6 +15,7 @@ import { ProductCode } from '@/components/common/ProductCode'
 
 interface Props {
   order: PurchaseOrder | null
+  onBindDeliveryNote: (id: string, value: string) => Promise<void>
   onClose: () => void
   onEdit: (o: PurchaseOrder) => void
   onPlace: (o: PurchaseOrder) => void
@@ -20,12 +23,40 @@ interface Props {
   onCancel: (o: PurchaseOrder) => void
 }
 
-export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, onPlace, onReceive, onCancel }: Props) {
+function DeliveryNoteForm({ order, onSave }: { order: PurchaseOrder; onSave: Props['onBindDeliveryNote'] }) {
+  const [value, setValue] = useState(order.supplierDocNo ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const code = value.trim()
+  if (!['draft', 'ordered', 'partial'].includes(order.status)) {
+    return <p className="text-sm text-slate-700">{order.supplierDocNo || 'Chưa gắn số phiếu giao'}</p>
+  }
+  return (
+    <form onSubmit={async (event) => {
+      event.preventDefault()
+      if (saving || !code || code === order.supplierDocNo) return
+      setSaving(true)
+      setError('')
+      try { await onSave(order.id, code) }
+      catch (e) { setError(errorMessage(e)) }
+      finally { setSaving(false) }
+    }}>
+      <div className="flex items-center gap-2">
+        <input aria-label="Số phiếu giao" className={inputClass(error)} maxLength={50} value={value} disabled={saving}
+          placeholder="Nhập số phiếu giao" onChange={(event) => { setValue(event.target.value); setError('') }} />
+        <Button type="submit" loading={saving} disabled={!code || code === order.supplierDocNo}>Lưu</Button>
+      </div>
+      {error && <p role="alert" className="mt-1 text-xs text-rose-600">{error}</p>}
+    </form>
+  )
+}
+
+export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, onPlace, onReceive, onCancel, onBindDeliveryNote }: Props) {
   const order = useLastValue(openOrder)
   if (!order) return null
   const status = PO_STATUS[order.status]
   const totals = calcPoTotals(order.items, order.discount)
-  const canReceive = ['ordered', 'receiving', 'partial'].includes(order.status)
+  const canReceive = order.status === 'receiving'
 
   return (
     <Drawer
@@ -62,7 +93,7 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
             )}
             {canReceive && (
               <Button leftIcon={<ScanBarcode className="size-4" />} onClick={() => onReceive(order)}>
-                {order.status === 'receiving' ? 'Tiếp tục kiểm đếm' : 'Nhận hàng'}
+                {order.draftReceipt?.step === 'check-in' ? 'Nhận hàng' : 'Tiếp tục kiểm đếm'}
               </Button>
             )}
           </div>
@@ -92,6 +123,10 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
           </div>
         ))}
       </div>
+
+      <FormSection title="Số phiếu giao">
+        <DeliveryNoteForm key={order.id + (order.supplierDocNo ?? '')} order={order} onSave={onBindDeliveryNote} />
+      </FormSection>
 
       <FormSection title="Sản phẩm">
         <ul className="divide-y divide-slate-100 rounded-lg border border-slate-100">

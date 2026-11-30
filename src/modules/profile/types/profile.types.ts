@@ -50,4 +50,4 @@ export interface AuthSessionItem {
   current: boolean
 }
 
-export type RevokeTarget = { kind: 'one'; session: AuthSessionItem } | { kind: 'others'; count: number }
+export type RevokeTarget = { kind: 'all' } | { kind: 'one'; session: AuthSessionItem } | { kind: 'others'; count: number }

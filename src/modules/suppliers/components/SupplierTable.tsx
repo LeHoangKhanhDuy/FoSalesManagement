@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  CircleAlert,
   ClipboardPlus,
   Ellipsis,
   Eye,
@@ -10,7 +11,7 @@ import {
   Trash2,
   Truck,
 } from "lucide-react";
-import { Avatar } from "@/components/ui/Avatar";
+import { RetryButton } from "@/components/common/RetryButton";
 import { Badge } from "@/components/ui/Badge";
 import {
   Dropdown,
@@ -19,35 +20,35 @@ import {
 } from "@/components/ui/Dropdown";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { cn } from "@/lib/cn";
-import { formatCurrency } from "@/lib/format";
-import { timeAgo } from "@/modules/inventory/utils/inventory.utils";
+import { formatCurrency, formatPhone, timeAgo } from "@/lib/format";
 import type {
-  Supplier,
+  SupplierListItem,
   SupplierStatus,
-  SupplierSummary,
 } from "@/modules/suppliers/types/suppliers.types";
 import {
-  EMPTY_SUMMARY,
-  formatPhone,
   SUPPLIER_STATUS,
   termLabel,
 } from "@/modules/suppliers/utils/suppliers.utils";
 
 interface Props {
-  suppliers: Supplier[];
-  summaries: Record<string, SupplierSummary>;
+  suppliers: SupplierListItem[];
   loading: boolean;
+  refreshing: boolean;
+  error?: string;
+  onRetry: () => void;
   hasActiveFilters: boolean;
-  onView: (s: Supplier) => void;
-  onEdit: (s: Supplier) => void;
-  onPay: (s: Supplier) => void;
-  onOrder: (s: Supplier) => void;
-  onChangeStatus: (s: Supplier, status: SupplierStatus) => void;
-  onDelete: (s: Supplier) => void;
+  onView: (s: SupplierListItem) => void;
+  onEdit: (s: SupplierListItem) => void;
+  onPay: (s: SupplierListItem) => void;
+  onOrder: (s: SupplierListItem) => void;
+  onChangeStatus: (s: SupplierListItem, status: SupplierStatus) => void;
+  onDelete: (s: SupplierListItem) => void;
   onCreate: () => void;
+  startIndex: number;
 }
 
 const COLUMNS = [
+  "STT",
   "Nhà cung cấp",
   "Liên hệ",
   "Đơn hàng",
@@ -68,8 +69,10 @@ const Td = ({
 
 export function SupplierTable({
   suppliers,
-  summaries,
   loading,
+  refreshing,
+  error,
+  onRetry,
   hasActiveFilters,
   onView,
   onEdit,
@@ -78,6 +81,7 @@ export function SupplierTable({
   onChangeStatus,
   onDelete,
   onCreate,
+  startIndex,
 }: Props) {
   return (
     <div className="overflow-x-auto">
@@ -90,6 +94,7 @@ export function SupplierTable({
                 className={cn(
                   "px-4 py-3 whitespace-nowrap",
                   ["Tổng nhập", "Nợ phải trả"].includes(c) && "text-right",
+                  c === "STT" && "w-14 text-center",
                 )}
               >
                 {c}
@@ -97,7 +102,12 @@ export function SupplierTable({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody
+          className={cn(
+            "divide-y divide-slate-100 transition-opacity",
+            refreshing && "pointer-events-none opacity-60",
+          )}
+        >
           {loading
             ? Array.from({ length: 6 }).map((_, i) => (
                 <tr key={i}>
@@ -108,8 +118,8 @@ export function SupplierTable({
                   ))}
                 </tr>
               ))
-            : suppliers.map((s) => {
-                const m = summaries[s.id] ?? EMPTY_SUMMARY;
+            : suppliers.map((s, index) => {
+                const m = s.summary;
                 const inactive = s.status === "inactive";
                 const status = SUPPLIER_STATUS[s.status];
                 return (
@@ -121,9 +131,11 @@ export function SupplierTable({
                       inactive && "opacity-60",
                     )}
                   >
+                    <Td className="w-14 text-center text-xs font-semibold text-slate-400 tabular-nums">
+                      {startIndex + index + 1}
+                    </Td>
                     <Td className="max-w-[300px]">
                       <div className="flex items-center gap-3">
-                        <Avatar name={s.name} className="size-10 rounded-lg" />
                         <div className="min-w-0">
                           <p className="truncate font-semibold text-slate-900 group-hover:text-primary-700">
                             {s.name}
@@ -289,7 +301,16 @@ export function SupplierTable({
               })}
         </tbody>
       </table>
-      {!loading && suppliers.length === 0 && (
+      {!loading && suppliers.length === 0 && error && (
+        <EmptyState
+          icon={<CircleAlert />}
+          title="Không tải được nhà cung cấp"
+          description={error}
+          action={<RetryButton onClick={onRetry} />}
+          className="py-14"
+        />
+      )}
+      {!loading && suppliers.length === 0 && !error && (
         <EmptyState
           icon={<Truck />}
           title={

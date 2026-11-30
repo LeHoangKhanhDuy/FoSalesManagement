@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, PauseCircle, Trash2, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { ReceivingCheckIn } from '@/modules/purchasing/components/ReceivingCheckIn'
 import { ReceivingCount } from '@/modules/purchasing/components/ReceivingCount'
@@ -8,7 +8,6 @@ import { ReceivingDone } from '@/modules/purchasing/components/ReceivingDone'
 import { ReceivingReview } from '@/modules/purchasing/components/ReceivingReview'
 import { useReceiving } from '@/modules/purchasing/hooks/useReceiving'
 import type { PurchaseOrder } from '@/modules/purchasing/types/purchasing.types'
-import type { Product } from '@/modules/sales/types/sales.types'
 
 const STEPS = [
   { value: 'check-in', label: 'Tiếp nhận' },
@@ -18,7 +17,6 @@ const STEPS = [
 
 interface Props {
   order: PurchaseOrder | null
-  products: Product[]
   onUpdate: (order: PurchaseOrder, stockChanged?: boolean) => void
   onClose: () => void
 }
@@ -28,9 +26,9 @@ export function ReceivingScreen({ order, ...props }: Props) {
   return <Screen key={order.id} order={order} {...props} />
 }
 
-function Screen({ order, products, onUpdate, onClose }: Props & { order: PurchaseOrder }) {
+function Screen({ order, onUpdate, onClose }: Props & { order: PurchaseOrder }) {
   const [initialOrder] = useState(order)
-  const receiving = useReceiving({ order: initialOrder, products, onUpdate, onClose })
+  const receiving = useReceiving({ order: initialOrder, onUpdate, onClose })
   const { draft, receipt } = receiving
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const stepIndex = receipt ? 3 : STEPS.findIndex((s) => s.value === draft.step)
@@ -48,7 +46,8 @@ function Screen({ order, products, onUpdate, onClose }: Props & { order: Purchas
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-wider text-primary-600 uppercase">Nhận hàng</p>
           <p className="truncate text-sm font-bold text-slate-900">
-            {order.code} · {order.supplierName}
+            {order.code} | {order.supplierName}
+            {(order.supplierDocNo || draft.checkIn.supplierDocNo) && <span className="ml-2">· Phiếu giao {order.supplierDocNo || draft.checkIn.supplierDocNo}</span>}
           </p>
         </div>
         <ol className="mx-auto hidden items-center gap-2 md:flex">
@@ -79,20 +78,23 @@ function Screen({ order, products, onUpdate, onClose }: Props & { order: Purchas
                 onBlur={() => setConfirmDiscard(false)}
                 className={cn('flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition', confirmDiscard ? 'bg-rose-600 text-white' : 'text-slate-500 hover:bg-rose-50 hover:text-rose-600')}
               >
-                <Trash2 className="size-4" /> {confirmDiscard ? 'Bấm lần nữa để hủy' : 'Hủy phiên'}
+                {confirmDiscard ? 'Bấm lần nữa để hủy' : 'Hủy phiên'}
               </button>
               <button onClick={receiving.pause} className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                <PauseCircle className="size-4" /> Lưu tạm & thoát
+                Lưu tạm & thoát
               </button>
             </>
           )}
-          <button onClick={receipt || draft.step === 'check-in' ? onClose : receiving.pause} className="grid size-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">
+          <button onClick={receipt || receiving.conflict ? onClose : receiving.pause} className="grid size-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">
             <X className="size-5" />
           </button>
         </div>
       </header>
 
-      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      {receiving.conflict && <p role="alert" className="bg-amber-50 p-3 text-amber-900">Phiên nhận hàng đã thay đổi. Đóng và mở lại đơn để tải bản mới nhất.
+        {receiving.conflict === 'locked' && <button type="button" disabled={receiving.submitting} onClick={receiving.takeOver} className="ml-3 font-semibold underline">Tiếp quản bản đang lưu</button>}
+      </p>}
+      <main inert={receiving.submitting || !!receiving.conflict} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {receipt ? (
           <ReceivingDone receipt={receipt} order={order} onClose={onClose} />
         ) : draft.step === 'check-in' ? (

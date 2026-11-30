@@ -4,12 +4,10 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Dropdown, DropdownItem, DropdownSeparator } from '@/components/ui/Dropdown'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { cn } from '@/lib/cn'
-import { formatCurrency, formatNumber } from '@/lib/format'
+import { formatCurrency, formatNumber, formatPhone, timeAgo } from '@/lib/format'
 import { TierBadge } from '@/modules/customers/components/TierBadge'
 import type { CustomerWithStats, MembershipSettings } from '@/modules/customers/types/customers.types'
 import { isBirthdayMonth, nextTierInfo, TIER_STYLE, totalSpent } from '@/modules/customers/utils/customers.utils'
-import { timeAgo } from '@/modules/inventory/utils/inventory.utils'
-import { formatPhone } from '@/modules/suppliers/utils/suppliers.utils'
 
 interface Props {
   customers: CustomerWithStats[]
@@ -67,7 +65,7 @@ export function CustomerTable({ customers, settings, loading, hasActiveFilters, 
                             {blocked && <Lock className="size-3.5 shrink-0 text-slate-400" aria-label="Đã khóa" />}
                           </p>
                           <p className="text-xs text-slate-400">
-                            {formatPhone(c.phone)} · {c.id.toUpperCase()}
+                            {formatPhone(c.phone)} · {c.code ?? c.id}
                           </p>
                         </div>
                       </div>

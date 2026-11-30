@@ -1,152 +1,56 @@
-import { USE_MOCK } from '@/lib/constants'
-import { http, sleep } from '@/lib/http'
-import { recordStockMovement } from '@/modules/inventory/mocks/movements.mock'
-import { MOCK_PURCHASE_ORDERS } from '@/modules/purchasing/mocks/purchase-orders.mock'
-import { MOCK_SUPPLIERS } from '@/modules/suppliers/mocks/suppliers.mock'
-import type { GoodsReceipt, PurchaseOrder, PurchaseOrderFormValues, ReceivingDraft} from '@/modules/purchasing/types/purchasing.types'
-import type { Supplier } from '@/modules/suppliers/types/suppliers.types'
-import { generateCode } from '@/modules/purchasing/utils/purchasing.utils'
-import { acceptedQty } from '@/modules/purchasing/utils/receiving.utils'
-import { MOCK_PRODUCTS } from '@/modules/sales/mocks/products.mock'
+import { http } from '@/lib/http'
+import type { GoodsReceipt, PurchaseOrder, PurchaseOrderFormValues, PurchaseOrderItem, PurchaseOrderRow, PurchaseTab, ReceivingDraft } from '@/modules/purchasing/types/purchasing.types'
 
-const USER = 'Khánh Duy'
-const now = () => new Date().toISOString()
-
-const find = (id: string) => {
-  const order = MOCK_PURCHASE_ORDERS.find((o) => o.id === id)
-  if (!order) throw new Error('Không tìm thấy đơn đặt hàng')
-  return order
+const base = '/api/purchase-orders'
+const byId = (id: string) => base + '/' + encodeURIComponent(id)
+interface ListParams {
+  page: number
+  pageSize: number
+  tab: PurchaseTab
+  keyword?: string
+  supplierId?: string
+  from?: string
+  to?: string
+  receivingOnly?: boolean
+  overdue?: boolean
+}
+interface ListResult {
+  items: PurchaseOrderRow[]
+  total: number
+  page: number
+  pageSize: number
+  tabCounts: Record<PurchaseTab, number>
 }
 
-const applyForm = (order: PurchaseOrder, v: PurchaseOrderFormValues) => {
-  const supplier = MOCK_SUPPLIERS.find((s) => s.id === v.supplierId)
-  Object.assign(order, {
-    supplierId: v.supplierId,
-    supplierName: supplier?.name ?? '',
-    items: structuredClone(v.items),
-    discount: v.discount,
-    note: v.note.trim(),
-    expectedDate: (v.expectedDate ?? new Date()).toISOString(),
-  })
-}
+export const localDate = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
 
 export const purchasingService = {
-  async getSuppliers(): Promise<Supplier[]> {
-    if (!USE_MOCK) return http.get<Supplier[]>('/api/suppliers')
-    return sleep(150).then(() => structuredClone(MOCK_SUPPLIERS.filter((s) => s.status === 'active')))
-  },
-
-  async getPurchaseOrders(): Promise<PurchaseOrder[]> {
-    if (!USE_MOCK) return http.get<PurchaseOrder[]>('/api/purchase-orders')
-    return sleep(350).then(() => structuredClone(MOCK_PURCHASE_ORDERS))
-  },
-
-  async savePurchaseOrder(id: string | null, values: PurchaseOrderFormValues, place: boolean): Promise<PurchaseOrder> {
-    if (!USE_MOCK) return id ? http.put(`/api/purchase-orders/${id}`, { ...values, place }) : http.post('/api/purchase-orders', { ...values, place })
-    await sleep(400)
-    let order: PurchaseOrder
-    if (id) order = find(id)
-    else {
-      order = {
-        id: `po-${crypto.randomUUID().slice(0, 8)}`,
-        code: generateCode('DH'),
-        supplierId: '',
-        supplierName: '',
-        status: 'draft',
-        items: [],
-        discount: 0,
-        note: '',
-        expectedDate: now(),
-        createdAt: now(),
-        createdBy: USER,
-        history: [{ label: 'Tạo đơn đặt hàng', at: now(), by: USER }],
-        receipts: [],
-      }
-      MOCK_PURCHASE_ORDERS.unshift(order)
+  scanDeliveryNote: (code: string, signal?: AbortSignal) => http.get<PurchaseOrder>(base + '/receiving/scan/' + encodeURIComponent(code), { signal }),
+  list: (params: ListParams) => http.get<ListResult>(base, { params: { ...params } }),
+  summary: () => http.get<Record<'open' | 'overdue' | 'receiving' | 'draft', number>>(base + '/summary'),
+  suggestions: (supplierId?: string) => http.get<PurchaseOrderItem[]>(base + '/suggestions', { params: { supplierId, limit: 30 } }),
+  detail: (id: string) => http.get<PurchaseOrder>(byId(id)),
+  savePurchaseOrder: (id: string | null, values: PurchaseOrderFormValues, place: boolean) => {
+    const body = {
+      supplierId: values.supplierId, expectedDate: values.expectedDate && localDate(values.expectedDate),
+      items: values.items.map(({ productId, orderedQty, unitCost, packSize }) => ({ productId, orderedQty, unitCost, packSize })),
+      discount: values.discount, note: values.note.trim(),
     }
-    applyForm(order, values)
-    if (id) order.history.push({ label: 'Cập nhật đơn nháp', at: now(), by: USER })
-    if (place) {
-      order.status = 'ordered'
-      order.history.push({ label: 'Gửi đơn cho nhà cung cấp', at: now(), by: USER })
-    }
-    return structuredClone(order)
+    return id ? http.patch<PurchaseOrder>(byId(id), body) : http.post<PurchaseOrder>(base, { ...body, place })
   },
-
-  async placeOrder(id: string): Promise<PurchaseOrder> {
-    if (!USE_MOCK) return http.post(`/api/purchase-orders/${id}/place`)
-    await sleep(300)
-    const order = find(id)
-    order.status = 'ordered'
-    order.history.push({ label: 'Gửi đơn cho nhà cung cấp', at: now(), by: USER })
-    return structuredClone(order)
-  },
-
-  async cancelOrder(id: string, reason: string): Promise<PurchaseOrder> {
-    if (!USE_MOCK) return http.post(`/api/purchase-orders/${id}/cancel`, { reason })
-    await sleep(300)
-    const order = find(id)
-    Object.assign(order, { status: 'cancelled', cancelReason: reason, draftReceipt: undefined })
-    order.history.push({ label: `Hủy đơn: ${reason}`, at: now(), by: USER })
-    return structuredClone(order)
-  },
-
-  async saveReceivingDraft(id: string, draft: ReceivingDraft | null): Promise<PurchaseOrder> {
-    if (!USE_MOCK) return http.put(`/api/purchase-orders/${id}/receiving`, draft)
-    await sleep(200)
-    const order = find(id)
-    if (draft) {
-      if (order.status !== 'receiving') order.history.push({ label: 'Bắt đầu kiểm đếm hàng', at: now(), by: USER })
-      Object.assign(order, { status: 'receiving', draftReceipt: structuredClone(draft) })
-    } else {
-      Object.assign(order, { status: order.receipts.length ? 'partial' : 'ordered', draftReceipt: undefined })
-    }
-    return structuredClone(order)
-  },
-
-  async completeReceiving(id: string, draft: ReceivingDraft): Promise<{ order: PurchaseOrder; receipt: GoodsReceipt }> {
-    if (!USE_MOCK) return http.post(`/api/purchase-orders/${id}/receive`, draft)
-    await sleep(700)
-    const order = find(id)
-    const receipt: GoodsReceipt = {
-      id: crypto.randomUUID(),
-      code: generateCode('PN'),
-      receivedAt: now(),
-      receivedBy: USER,
-      supplierDocNo: draft.checkIn.supplierDocNo,
-      lines: [],
-      value: 0,
-      note: draft.note,
-      approvedBy: draft.approvedBy || undefined,
-    }
-    for (const line of draft.lines) {
-      const qty = acceptedQty(line)
-      const product = MOCK_PRODUCTS.find((p) => p.id === line.productId)
-      if (qty > 0 && product) {
-        const oldCost = product.costPrice ?? line.unitCost
-        product.costPrice = Math.round((product.stock * oldCost + qty * line.unitCost) / Math.max(1, product.stock + qty) / 100) * 100
-        const lot = [line.lotNo && `Lô ${line.lotNo}`, line.expiryDate && `HSD ${new Date(line.expiryDate).toLocaleDateString('vi-VN')}`].filter(Boolean).join(' · ')
-        recordStockMovement(product, 'import', qty, { refCode: receipt.code, reason: `Nhận hàng ${order.code}`, note: lot || undefined })
-      }
-      if (qty > 0 || line.damagedQty > 0) {
-        receipt.lines.push({ productId: line.productId, name: line.name, sku: line.sku, barcode: line.barcode, unit: line.unit, acceptedQty: qty, damagedQty: line.damagedQty, unitCost: line.unitCost, expiryDate: line.expiryDate, lotNo: line.lotNo })
-      }
-      const item = order.items.find((i) => i.productId === line.productId)
-      if (item) {
-        item.receivedQty += qty
-        item.damagedQty += line.damagedQty
-        item.unitCost = line.unitCost
-        if (line.shortageAction === 'cancel' && item.receivedQty < item.orderedQty) item.orderedQty = item.receivedQty
-      } else if (qty > 0 && product) {
-        order.items.push({ productId: product.id, name: product.name, sku: product.sku, barcode: product.barcode, unit: product.unit, categoryId: product.categoryId, image: product.image, imageFit: product.imageFit, orderedQty: qty, unitCost: line.unitCost, packSize: 1, receivedQty: qty, damagedQty: 0 })
-      }
-    }
-    receipt.value = receipt.lines.reduce((s, l) => s + l.acceptedQty * l.unitCost, 0)
-    order.receipts.push(receipt)
-    const remaining = order.items.some((i) => i.receivedQty < i.orderedQty)
-    order.status = remaining ? 'partial' : 'completed'
-    order.draftReceipt = undefined
-    order.history.push({ label: `${remaining ? 'Nhận một phần' : 'Nhận đủ hàng'} & nhập kho (${receipt.code})`, at: now(), by: USER })
-    return { order: structuredClone(order), receipt: structuredClone(receipt) }
+  bindDeliveryNote: (id: string, supplierDocNo: string) => http.put<PurchaseOrder>(byId(id) + '/delivery-note', { supplierDocNo }),
+  placeOrder: (id: string) => http.post<PurchaseOrder>(byId(id) + '/place'),
+  cancelOrder: (id: string, reason: string) => http.post<PurchaseOrder>(byId(id) + '/cancel', { reason }),
+  saveReceivingDraft: (id: string, draft: ReceivingDraft, version: number, takeover = false) =>
+    http.put<{ order: PurchaseOrderRow; version: number }>(byId(id) + '/receiving', draft, { headers: { 'If-Match': String(version) }, params: { takeover: takeover || undefined } }),
+  discard: (id: string) => http.delete<PurchaseOrder>(byId(id) + '/receiving'),
+  completeReceiving: (id: string, draft: ReceivingDraft, key: string) => {
+    const lines = draft.lines.map(({ productId, scannedQty, damagedQty, unitCost, extra, shortageAction, excessAction, expiryDate, lotNo }) => ({
+      productId, scannedQty, damagedQty, unitCost, extra, shortageAction, excessAction,
+      expiryDate: expiryDate ? localDate(new Date(expiryDate)) : undefined, lotNo: lotNo || undefined,
+    }))
+    return http.post<{ order: PurchaseOrder; receipt: GoodsReceipt }>(byId(id) + '/receive', {
+      checkIn: draft.checkIn, lines, note: draft.note, approvedBy: draft.approvedBy || undefined,
+    }, { headers: { 'Idempotency-Key': key } })
   },
 }

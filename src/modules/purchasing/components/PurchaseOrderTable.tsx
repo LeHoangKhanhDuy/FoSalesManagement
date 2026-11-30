@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react'
-import { Ban, ClipboardList, Ellipsis, Eye, PackageCheck, Pencil, ScanBarcode, Send } from 'lucide-react'
+import { Ban, ClipboardList, Ellipsis, Eye, Pencil, ScanBarcode, Send } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Dropdown, DropdownItem, DropdownSeparator } from '@/components/ui/Dropdown'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { cn } from '@/lib/cn'
 import { formatCurrency } from '@/lib/format'
-import type { PurchaseOrder } from '@/modules/purchasing/types/purchasing.types'
-import { calcPoTotals, isOverdue, PO_STATUS } from '@/modules/purchasing/utils/purchasing.utils'
+import type { PurchaseOrderRow } from '@/modules/purchasing/types/purchasing.types'
+import { PO_STATUS } from '@/modules/purchasing/utils/purchasing.utils'
 
 interface PurchaseOrderTableProps {
-  orders: PurchaseOrder[]
+  orders: PurchaseOrderRow[]
   loading: boolean
-  onView: (o: PurchaseOrder) => void
-  onEdit: (o: PurchaseOrder) => void
-  onPlace: (o: PurchaseOrder) => void
-  onReceive: (o: PurchaseOrder) => void
-  onCancel: (o: PurchaseOrder) => void
+  onView: (o: PurchaseOrderRow) => void
+  onEdit: (o: PurchaseOrderRow) => void
+  onPlace: (o: PurchaseOrderRow) => void
+  onReceive: (o: PurchaseOrderRow) => void
+  onCancel: (o: PurchaseOrderRow) => void
 }
 
 const COLUMNS = ['Mã đơn', 'Nhà cung cấp', 'Mặt hàng', 'Tiến độ nhận', 'Giá trị', 'Ngày giao', 'Trạng thái', '']
@@ -24,7 +24,7 @@ const Td = ({ children, className }: { children: ReactNode; className?: string }
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
 
-function PrimaryAction({ order, onPlace, onReceive }: Pick<PurchaseOrderTableProps, 'onPlace' | 'onReceive'> & { order: PurchaseOrder }) {
+function PrimaryAction({ order, onPlace, onReceive }: Pick<PurchaseOrderTableProps, 'onPlace' | 'onReceive'> & { order: PurchaseOrderRow }) {
   const base = 'flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition'
   if (order.status === 'draft')
     return (
@@ -32,10 +32,10 @@ function PrimaryAction({ order, onPlace, onReceive }: Pick<PurchaseOrderTablePro
         <Send className="size-3.5" /> Gửi NCC
       </button>
     )
-  if (['ordered', 'receiving', 'partial'].includes(order.status))
+  if (order.status === 'receiving')
     return (
       <button onClick={() => onReceive(order)} className={cn(base, 'bg-primary-600 text-white shadow-primary hover:bg-primary-700')}>
-        <ScanBarcode className="size-3.5" /> {order.status === 'receiving' ? 'Tiếp tục' : 'Nhận hàng'}
+        <ScanBarcode className="size-3.5" /> {order.receivingStep === 'check-in' ? 'Nhận hàng' : 'Tiếp tục'}
       </button>
     )
   return null
@@ -66,10 +66,10 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
                 </tr>
               ))
             : orders.map((o) => {
-                const totals = calcPoTotals(o.items, o.discount)
+                const totals = o.totals
                 const progress = totals.orderedQty ? Math.min(100, (totals.receivedQty / totals.orderedQty) * 100) : 0
                 const status = PO_STATUS[o.status]
-                const overdue = isOverdue(o)
+                const overdue = o.overdue
                 return (
                   <tr key={o.id} onClick={() => onView(o)} className="group cursor-pointer transition hover:bg-slate-50/80">
                     <Td>
@@ -107,6 +107,11 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
                     </Td>
                     <Td>
                       <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                        {o.status === 'completed' ? (
+                          <button type="button" onClick={() => onView(o)} className="flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold">
+                            <Eye className="size-4" /> Xem chi tiết
+                          </button>
+                        ) : <>
                         <PrimaryAction order={o} onPlace={onPlace} onReceive={onReceive} />
                         <Dropdown
                           align="end"
@@ -118,7 +123,6 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
                         >
                           <DropdownItem icon={Eye} label="Xem chi tiết" onClick={() => onView(o)} />
                           {o.status === 'draft' && <DropdownItem icon={Pencil} label="Chỉnh sửa" onClick={() => onEdit(o)} />}
-                          {['ordered', 'partial', 'receiving'].includes(o.status) && <DropdownItem icon={PackageCheck} label="Nhận hàng" onClick={() => onReceive(o)} />}
                           {['draft', 'ordered'].includes(o.status) && (
                             <>
                               <DropdownSeparator />
@@ -126,6 +130,7 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
                             </>
                           )}
                         </Dropdown>
+                        </>}
                       </div>
                     </Td>
                   </tr>
@@ -134,7 +139,7 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
         </tbody>
       </table>
       {!loading && orders.length === 0 && (
-        <EmptyState icon={<ClipboardList />} title="Không có đơn nhập hàng" description="Tạo đơn đặt hàng gửi nhà cung cấp để bắt đầu nhập kho." className="py-14" />
+        <EmptyState icon={<ClipboardList />} title="Không có đơn nhập hàng"  className="py-14" />
       )}
     </div>
   )

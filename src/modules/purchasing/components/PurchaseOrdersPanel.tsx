@@ -1,38 +1,19 @@
-import { Plus, Search, TriangleAlert, X } from 'lucide-react'
+import { Clock, ListFilter, Plus, Search, TriangleAlert, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Pagination } from '@/components/ui/Pagination'
-import { cn } from '@/lib/cn'
+import { FilterDropdown } from '@/components/ui/Dropdown'
+import { DatePicker } from '@/components/ui/DatePicker'
 import { CancelPurchaseOrderModal } from '@/modules/purchasing/components/CancelPurchaseOrderModal'
 import { PurchaseOrderDetailDrawer } from '@/modules/purchasing/components/PurchaseOrderDetailDrawer'
 import { PurchaseOrderFormDrawer } from '@/modules/purchasing/components/PurchaseOrderFormDrawer'
 import { PurchaseOrderTable } from '@/modules/purchasing/components/PurchaseOrderTable'
-import { ReceivingScreen } from '@/modules/purchasing/components/ReceivingScreen'
 import type { usePurchaseOrders } from '@/modules/purchasing/hooks/usePurchaseOrders'
 import { PO_PAGE_SIZE, PO_STATUS_TABS } from '@/modules/purchasing/utils/purchasing.utils'
 
 export function PurchaseOrdersPanel({ po }: { po: ReturnType<typeof usePurchaseOrders> }) {
   return (
     <>
-      <div className="scrollbar-none flex gap-1 overflow-x-auto border-b border-slate-100 px-4">
-        {PO_STATUS_TABS.map((t) => {
-          const active = po.tab === t.value
-          return (
-            <button
-              key={t.value}
-              onClick={() => po.setTab(t.value)}
-              className={cn('relative flex h-12 shrink-0 cursor-pointer items-center gap-2 px-3 text-sm font-semibold transition', active ? 'text-primary-700' : 'text-slate-500 hover:text-slate-800')}
-            >
-              {t.label}
-              <span className={cn('rounded-full px-2 text-[11px] leading-5', active ? 'bg-primary-600 text-white' : t.value === 'open' && po.counts.open ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500')}>
-                {po.counts[t.value] ?? 0}
-              </span>
-              {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary-600" />}
-            </button>
-          )
-        })}
-      </div>
-
       <div className="flex flex-wrap items-center gap-2.5 p-4">
         <Input
           value={po.keyword}
@@ -48,23 +29,48 @@ export function PurchaseOrdersPanel({ po }: { po: ReturnType<typeof usePurchaseO
             )
           }
         />
+        <FilterDropdown
+          icon={ListFilter}
+          title="Trạng thái đơn"
+          label={PO_STATUS_TABS.find((option) => option.value === po.tab)?.label ?? 'Trạng thái đơn'}
+          value={po.tab}
+          options={PO_STATUS_TABS.filter((option) => !po.receivingOnly || ['all', 'open', 'partial', 'completed'].includes(option.value)).map((option) => ({ ...option, count: po.counts[option.value] }))}
+          onChange={po.setTab}
+          active={po.tab !== 'all'}
+        />
+        <DatePicker placeholder="Từ ngày" value={po.from} onChange={po.setFrom} maxDate={po.to} className="h-11 min-w-32" />
+        <DatePicker placeholder="Đến ngày" value={po.to} onChange={po.setTo} minDate={po.from} className="h-11 min-w-32" />
+        <FilterDropdown
+          icon={Clock}
+          title="Hạn giao"
+          label={po.overdue ? 'Quá hạn' : 'Hạn giao'}
+          value={po.overdue ? 'overdue' : 'all'}
+          options={[
+            { value: 'all', label: 'Tất cả' },
+            { value: 'overdue', label: 'Quá hạn', count: po.receivingOnly ? undefined : po.summary?.overdue },
+          ]}
+          onChange={(value) => po.setOverdue(value === 'overdue')}
+          active={po.overdue}
+        />
+        {!po.receivingOnly && <>
         <Button variant="outline" className="h-11 rounded-lg" leftIcon={<TriangleAlert className="size-4 text-amber-500" />} onClick={() => po.openCreate('low-stock')}>
           Đặt hàng sắp hết
         </Button>
         <Button className="h-11 rounded-lg" leftIcon={<Plus className="size-4" />} onClick={() => po.openCreate()}>
-          Tạo đơn đặt hàng
+          Đặt hàng
         </Button>
+        </>}
       </div>
 
+      {po.error && <p role="alert" className="px-4 text-rose-600">{po.error}</p>}
       <PurchaseOrderTable orders={po.paged} loading={po.loading} onView={po.openDetail} onEdit={po.openEdit} onPlace={po.placeOrder} onReceive={po.startReceiving} onCancel={po.requestCancel} />
-      {!po.loading && po.filtered.length > 0 && (
-        <Pagination page={po.page} pageSize={PO_PAGE_SIZE} total={po.filtered.length} onPageChange={po.setPage} unit="đơn" className="border-t border-slate-100 px-4 py-3" />
+      {!po.loading && po.total > 0 && (
+        <Pagination page={po.page} pageSize={PO_PAGE_SIZE} total={po.total} onPageChange={po.setPage} unit="đơn" className="border-t border-slate-100 px-4 py-3" />
       )}
 
       <PurchaseOrderFormDrawer state={po.form} products={po.products} suppliers={po.suppliers} saving={po.saving} onClose={po.closeForm} onSubmit={po.submitForm} />
-      <PurchaseOrderDetailDrawer order={po.detail} onClose={po.closeDetail} onEdit={po.openEdit} onPlace={po.placeOrder} onReceive={po.startReceiving} onCancel={po.requestCancel} />
+      <PurchaseOrderDetailDrawer onBindDeliveryNote={po.bindDeliveryNote} order={po.detail} onClose={po.closeDetail} onEdit={po.openEdit} onPlace={po.placeOrder} onReceive={po.startReceiving} onCancel={po.requestCancel} />
       <CancelPurchaseOrderModal key={po.cancelTarget?.id} order={po.cancelTarget} onClose={po.closeCancel} onConfirm={po.confirmCancel} />
-      <ReceivingScreen order={po.receivingOrder} products={po.products} onUpdate={po.onReceivingUpdate} onClose={po.closeReceiving} />
     </>
   )
 }

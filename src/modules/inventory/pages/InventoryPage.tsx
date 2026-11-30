@@ -1,4 +1,4 @@
-import { Boxes, History, RefreshCw, Truck, type LucideIcon } from 'lucide-react'
+import { Boxes, FileText, History, RefreshCw, Truck, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { cn } from '@/lib/cn'
@@ -9,11 +9,14 @@ import { StockDetailDrawer } from '@/modules/inventory/components/StockDetailDra
 import { StockFilters } from '@/modules/inventory/components/StockFilters'
 import { StockTable } from '@/modules/inventory/components/StockTable'
 import { useInventoryPage, type InventoryTab } from '@/modules/inventory/hooks/useInventoryPage'
+import { GoodsReceiptsPanel } from '@/modules/purchasing/components/GoodsReceiptsPanel'
 import { PurchaseOrdersPanel } from '@/modules/purchasing/components/PurchaseOrdersPanel'
 
 const TABS: { value: InventoryTab; label: string; icon: LucideIcon }[] = [
   { value: 'stock', label: 'Tồn kho hiện tại', icon: Boxes },
+  { value: 'ordering', label: 'Đơn đặt hàng', icon: FileText },
   { value: 'purchasing', label: 'Nhập hàng', icon: Truck },
+  { value: 'receipts', label: 'Phiếu nhập kho', icon: FileText },
   { value: 'history', label: 'Lịch sử xuất nhập', icon: History },
 ]
 
@@ -21,21 +24,24 @@ export default function InventoryPage() {
   const {
     tab,
     setTab,
-    data,
+    stats,
+    statsLoading,
+    categories,
     stock,
     history,
     purchasing,
+    receipts,
     detail,
+    detailSeries,
     detailMovements,
+    detailLoading,
     openDetail,
     closeDetail,
-    adjustTarget,
-    openAdjust,
-    closeAdjust,
-    submitAdjust,
-    adjusting,
+    adjust,
     saveMinStock,
     viewHistoryOf,
+    reload,
+    reloading,
   } = useInventoryPage()
 
   return (
@@ -45,14 +51,14 @@ export default function InventoryPage() {
           <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Quản lý tồn kho</h1>
           <p className="text-sm text-slate-500">Theo dõi số lượng, cảnh báo sắp hết và lịch sử xuất nhập của từng sản phẩm</p>
         </div>
-        <Button variant="outline" leftIcon={<RefreshCw className={data.loading ? 'size-4 animate-spin' : 'size-4'} />} onClick={data.reload}>
+        <Button variant="outline" leftIcon={<RefreshCw className={reloading ? 'size-4 animate-spin' : 'size-4'} />} onClick={reload}>
           Tải lại
         </Button>
       </div>
 
       <InventoryStats
-        stats={stock.stats}
-        loading={data.loading}
+        stats={stats}
+        loading={statsLoading}
         active={stock.filters.level}
         onSelect={(level) => {
           setTab('stock')
@@ -61,7 +67,7 @@ export default function InventoryPage() {
       />
 
       <Card className="overflow-hidden">
-        <div className="flex gap-1 border-b border-slate-100 px-4">
+        <div className="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-100 px-4">
           {TABS.map(({ value, label, icon: Icon }) => {
             const active = tab === value
             return (
@@ -74,8 +80,8 @@ export default function InventoryPage() {
                 )}
               >
                 <Icon className="size-4" /> {label}
-                {value === 'purchasing' && purchasing.counts.open > 0 && (
-                  <span className="rounded-full bg-amber-100 px-2 text-[11px] leading-5 text-amber-700">{purchasing.counts.open}</span>
+                {value === 'ordering' && (purchasing.summary?.open ?? 0) > 0 && (
+                  <span className="rounded-full bg-amber-100 px-2 text-[11px] leading-5 text-amber-700">{(purchasing.summary?.open ?? 0)}</span>
                 )}
                 {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary-600" />}
               </button>
@@ -87,39 +93,46 @@ export default function InventoryPage() {
           <>
             <StockFilters
               filters={stock.filters}
-              categories={data.categories}
+              categories={categories}
               counts={stock.levelCounts}
               onChange={stock.updateFilter}
               onReset={stock.resetFilters}
               hasActiveFilters={stock.hasActiveFilters}
             />
             <StockTable
-              items={stock.paged}
-              categories={data.categories}
-              total={stock.filtered.length}
+              items={stock.items}
+              categories={categories}
+              total={stock.total}
               page={stock.page}
-              loading={data.loading}
+              loading={stock.loading}
+              refreshing={stock.refreshing}
+              error={stock.error}
+              onRetry={stock.reload}
               onPageChange={stock.setPage}
               onView={openDetail}
-              onAdjust={openAdjust}
+              onAdjust={adjust.open}
             />
           </>
-        ) : tab === 'purchasing' ? (
+        ) : tab === 'purchasing' || tab === 'ordering' ? (
           <PurchaseOrdersPanel po={purchasing} />
+        ) : tab === 'receipts' ? (
+          <GoodsReceiptsPanel receipts={receipts} suppliers={purchasing.suppliers} />
         ) : (
-          <MovementHistory history={history} loading={data.loading} />
+          <MovementHistory history={history} />
         )}
       </Card>
 
       <StockDetailDrawer
         item={detail}
+        series={detailSeries}
         movements={detailMovements}
+        loading={detailLoading}
         onClose={closeDetail}
-        onAdjust={openAdjust}
+        onAdjust={adjust.open}
         onSaveMinStock={saveMinStock}
         onViewHistory={viewHistoryOf}
       />
-      <AdjustStockModal item={adjustTarget} saving={adjusting} onClose={closeAdjust} onSubmit={submitAdjust} />
+      <AdjustStockModal item={adjust.target} saving={adjust.saving} onClose={adjust.close} onSubmit={adjust.submit} />
     </div>
   )
 }
