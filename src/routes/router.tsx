@@ -9,6 +9,7 @@ import { PATHS } from '@/routes/paths'
 const StoreSettingsPage = lazy(() => import('@/modules/stores/pages/StoreSettingsPage'))
 const LoginPage = lazy(() => import('@/modules/auth/pages/LoginPage'))
 const SalesPage = lazy(() => import('@/modules/sales/pages/SalesPage'))
+const ReturnsPage = lazy(() => import('@/modules/orders/pages/ReturnsPage'))
 const OrdersPage = lazy(() => import('@/modules/orders/pages/OrdersPage'))
 const ProductsPage = lazy(() => import('@/modules/products/pages/ProductsPage'))
 const CategoriesPage = lazy(() => import('@/modules/categories/pages/CategoriesPage'))
@@ -58,6 +59,7 @@ export const router = createBrowserRouter([
           </Loadable>
         ),
       },
+      { path: PATHS.returns, element: <Loadable><ReturnsPage /></Loadable> },
       {
         path: PATHS.orders,
         element: (
