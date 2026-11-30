@@ -25,7 +25,7 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
   if (!order) return null
   const status = PO_STATUS[order.status]
   const totals = calcPoTotals(order.items, order.discount)
-  const canReceive = ['ordered', 'receiving', 'partial'].includes(order.status)
+  const canReceive = order.status === 'receiving'
 
   return (
     <Drawer
@@ -62,7 +62,7 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
             )}
             {canReceive && (
               <Button leftIcon={<ScanBarcode className="size-4" />} onClick={() => onReceive(order)}>
-                {order.status === 'receiving' ? 'Tiếp tục kiểm đếm' : 'Nhận hàng'}
+                {order.draftReceipt?.step === 'check-in' ? 'Nhận hàng' : 'Tiếp tục kiểm đếm'}
               </Button>
             )}
           </div>

@@ -14,6 +14,7 @@ import { PurchaseOrdersPanel } from '@/modules/purchasing/components/PurchaseOrd
 
 const TABS: { value: InventoryTab; label: string; icon: LucideIcon }[] = [
   { value: 'stock', label: 'Tồn kho hiện tại', icon: Boxes },
+  { value: 'ordering', label: 'Đơn đặt hàng', icon: FileText },
   { value: 'purchasing', label: 'Nhập hàng', icon: Truck },
   { value: 'receipts', label: 'Phiếu nhập kho', icon: FileText },
   { value: 'history', label: 'Lịch sử xuất nhập', icon: History },
@@ -79,7 +80,7 @@ export default function InventoryPage() {
                 )}
               >
                 <Icon className="size-4" /> {label}
-                {value === 'purchasing' && (purchasing.summary?.open ?? 0) > 0 && (
+                {value === 'ordering' && (purchasing.summary?.open ?? 0) > 0 && (
                   <span className="rounded-full bg-amber-100 px-2 text-[11px] leading-5 text-amber-700">{(purchasing.summary?.open ?? 0)}</span>
                 )}
                 {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary-600" />}
@@ -112,7 +113,7 @@ export default function InventoryPage() {
               onAdjust={adjust.open}
             />
           </>
-        ) : tab === 'purchasing' ? (
+        ) : tab === 'purchasing' || tab === 'ordering' ? (
           <PurchaseOrdersPanel po={purchasing} />
         ) : tab === 'receipts' ? (
           <GoodsReceiptsPanel receipts={receipts} suppliers={purchasing.suppliers} />

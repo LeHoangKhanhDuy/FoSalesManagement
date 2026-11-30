@@ -11,6 +11,7 @@ interface ListParams {
   supplierId?: string
   from?: string
   to?: string
+  receivingOnly?: boolean
   overdue?: boolean
 }
 interface ListResult {
