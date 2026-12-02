@@ -1,3 +1,4 @@
+import type { PaymentMethod } from '@/modules/orders/types/orders.types'
 import { http } from '@/lib/http'
 import type { Period } from '@/modules/statistics/utils/revenue'
 
@@ -15,6 +16,7 @@ export interface RevenueReport {
   from: string
   to: string
   previous: { revenue: number; orders: number }
+  paymentMethods: { method: Exclude<PaymentMethod, 'points'>; revenue: number }[]
   buckets: RevenueBucket[]
   products: { id: string; name: string; barcode: string | null; image: string | null; revenue: number }[]
   stores: { id: string; name: string }[]
