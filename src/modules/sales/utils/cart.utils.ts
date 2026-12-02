@@ -30,7 +30,7 @@ export const describeVoucher = (voucher: Voucher) => {
   if (voucher.type === 'percent' && voucher.maxDiscount) parts[0] += `, tối đa ${formatCurrency(voucher.maxDiscount)}`
   if (voucher.minOrder) parts.push(`Đơn từ ${formatCurrency(voucher.minOrder)}`)
   if (voucher.scope && voucher.scope.type !== 'all') parts.push('Áp dụng một số sản phẩm')
-  return parts.join(' · ')
+  return parts.join(' | ')
 }
 
 export const suggestCashAmounts = (total: number, limit = 6) => {

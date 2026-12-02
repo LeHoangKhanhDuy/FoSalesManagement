@@ -74,18 +74,19 @@ function Screen({ order, onUpdate, onClose }: Props & { order: PurchaseOrder }) 
           {!receipt && draft.step !== 'check-in' && (
             <>
               <button
+                disabled={!!receiving.uploadingId || receiving.submitting}
                 onClick={() => (confirmDiscard ? receiving.discard() : setConfirmDiscard(true))}
                 onBlur={() => setConfirmDiscard(false)}
                 className={cn('flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition', confirmDiscard ? 'bg-rose-600 text-white' : 'text-slate-500 hover:bg-rose-50 hover:text-rose-600')}
               >
                 {confirmDiscard ? 'Bấm lần nữa để hủy' : 'Hủy phiên'}
               </button>
-              <button onClick={receiving.pause} className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <button disabled={!!receiving.uploadingId || receiving.submitting} onClick={receiving.pause} className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                 Lưu tạm & thoát
               </button>
             </>
           )}
-          <button onClick={receipt || receiving.conflict ? onClose : receiving.pause} className="grid size-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">
+          <button disabled={!!receiving.uploadingId || receiving.submitting} onClick={receipt || receiving.conflict ? onClose : receiving.pause} className="grid size-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">
             <X className="size-5" />
           </button>
         </div>
@@ -94,7 +95,7 @@ function Screen({ order, onUpdate, onClose }: Props & { order: PurchaseOrder }) 
       {receiving.conflict && <p role="alert" className="bg-amber-50 p-3 text-amber-900">Phiên nhận hàng đã thay đổi. Đóng và mở lại đơn để tải bản mới nhất.
         {receiving.conflict === 'locked' && <button type="button" disabled={receiving.submitting} onClick={receiving.takeOver} className="ml-3 font-semibold underline">Tiếp quản bản đang lưu</button>}
       </p>}
-      <main inert={receiving.submitting || !!receiving.conflict} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <main inert={receiving.submitting || !!receiving.conflict || !!receiving.uploadingId} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {receipt ? (
           <ReceivingDone receipt={receipt} order={order} onClose={onClose} />
         ) : draft.step === 'check-in' ? (

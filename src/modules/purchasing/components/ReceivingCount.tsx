@@ -51,6 +51,8 @@ export function ReceivingCount({ receiving }: { receiving: Receiving }) {
               highlighted={flash?.productId === l.productId}
               onAdd={receiving.addQuantity}
               onUpdate={receiving.updateLine}
+              uploading={receiving.uploadingId === l.productId}
+              onUpload={receiving.uploadDamageImage}
               onRemove={receiving.removeExtra}
             />
           ))}

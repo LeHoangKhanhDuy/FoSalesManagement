@@ -1,3 +1,4 @@
+import { uploadImage } from '@/lib/uploadImage'
 import { http } from '@/lib/http'
 import type { BulkDeleteResult, ProductListParams, ProductOption, ProductPayload, ProductStats, ProductStatsParams } from '@/modules/products/types/products.types'
 import type { Product, ProductStatus } from '@/modules/sales/types/sales.types'
@@ -61,9 +62,5 @@ export const productsService = {
 
   bulkDelete: (ids: string[]) => http.post<BulkDeleteResult>(`${BASE}/bulk-delete`, { ids }),
 
-  async uploadImage(file: File): Promise<string> {
-    const body = new FormData()
-    body.append('file', file)
-    return (await http.post<{ url: string }>('/api/uploads/images', body)).url
-  },
+  uploadImage,
 }
