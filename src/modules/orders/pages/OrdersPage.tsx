@@ -42,6 +42,8 @@ export default function OrdersPage() {
       <Card className="overflow-hidden">
         <OrderToolbar
           filters={filters}
+          onLookup={detail.open}
+          lookingUp={detail.lookingUp}
           counts={list.statusCounts}
           onChange={handlers.updateFilter}
           onDateRangeChange={handlers.updateDateRange}

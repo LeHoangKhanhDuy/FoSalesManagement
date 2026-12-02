@@ -1,4 +1,7 @@
 import { useRef } from 'react'
+import { useQuery } from '@/hooks/useQuery'
+import { RetryButton } from '@/components/common/RetryButton'
+import { productsService } from '@/modules/products/services/products.service'
 import { Button } from '@/components/ui/Button'
 import { Drawer } from '@/components/ui/Drawer'
 import { useLastValue } from '@/hooks/useLastValue'
@@ -29,7 +32,28 @@ export function ProductFormDrawer({ state: openState, ...props }: ProductFormDra
   session.current.open = !!openState
   if (!state) return null
   const key = `${session.current.count}-${state.mode === 'create' ? 'create' : `${state.mode}-${state.product.id}`}`
+  if (state.mode !== 'create') {
+    return <ExistingProductForm key={key} productId={state.product.id} mode={state.mode} open={!!openState} {...props} />
+  }
   return <ProductFormContent key={key} state={state} open={!!openState} {...props} />
+}
+
+function ExistingProductForm({ productId, mode, open, ...props }: Omit<ProductFormDrawerProps, 'state'> & {
+  productId: string
+  mode: 'edit' | 'duplicate'
+  open: boolean
+}) {
+  const detail = useQuery(productsService.get, productId, { enabled: open, errorText: 'Không tải được chi tiết sản phẩm' })
+  if (detail.data) return <ProductFormContent state={{ mode, product: detail.data }} open={open} {...props} />
+  return (
+    <Drawer open={open} onClose={props.onClose} title="Chi tiết sản phẩm" className="max-w-[600px]">
+      {detail.error ? (
+        <div role="alert" className="flex items-center justify-between gap-3 text-sm text-rose-600">
+          {detail.error}<RetryButton onClick={detail.reload} />
+        </div>
+      ) : <p role="status" className="text-sm text-slate-500">Đang tải sản phẩm…</p>}
+    </Drawer>
+  )
 }
 
 function ProductFormContent({

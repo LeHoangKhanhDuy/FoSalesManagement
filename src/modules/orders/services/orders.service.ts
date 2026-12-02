@@ -212,9 +212,9 @@ export const ordersService = {
 
   today: () => http.get<TodayStats>(`${BASE}/today`),
 
-  get: (id: string) => http.get<RawDetail>(`${BASE}/${id}`).then(toOrderDetail),
+  get: (id: string, signal?: AbortSignal) => http.get<RawDetail>(`${BASE}/${id}`, { signal }).then(toOrderDetail),
 
-  lookup: (code: string) => http.get<RawDetail>(`${BASE}/lookup`, { params: { code: code.trim() } }).then(toOrderDetail),
+  lookup: (code: string, signal?: AbortSignal) => http.get<RawDetail>(`${BASE}/lookup`, { params: { code: code.trim() }, signal }).then(toOrderDetail),
 
   quote: (payload: QuoteRequest) => http.post<RawQuote>(`${BASE}/quote`, payload).then(toOrderQuote),
 

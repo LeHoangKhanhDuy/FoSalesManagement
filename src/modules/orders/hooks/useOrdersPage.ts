@@ -3,10 +3,11 @@ import { toast } from 'sonner'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useQuery } from '@/hooks/useQuery'
 import { errorMessage } from '@/lib/http'
+import { useOrderDetail } from './useOrderDetail'
 import { useOrderActions } from '@/modules/orders/hooks/useOrderActions'
 import { useReceiptPrinter } from '@/modules/orders/hooks/useReceiptPrinter'
 import { ordersService } from '@/modules/orders/services/orders.service'
-import type { OrderFilters, OrderSummary } from '@/modules/orders/types/orders.types'
+import type { OrderFilters } from '@/modules/orders/types/orders.types'
 import { exportOrdersCsv, PAGE_SIZE, toOrderQuery, toRangeParams } from '@/modules/orders/utils/orders.utils'
 
 const DEFAULT_FILTERS: OrderFilters = { keyword: '', status: 'all', range: '30d', payment: 'all', sort: 'newest' }
@@ -14,7 +15,6 @@ const DEFAULT_FILTERS: OrderFilters = { keyword: '', status: 'all', range: '30d'
 export function useOrdersPage() {
   const [filters, setFilters] = useState<OrderFilters>(DEFAULT_FILTERS)
   const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState<OrderSummary | null>(null)
   const [exporting, setExporting] = useState(false)
   const keyword = useDebounce(filters.keyword, 300)
 
@@ -26,13 +26,13 @@ export function useOrdersPage() {
 
   const list = useQuery(ordersService.list, { ...query, page, pageSize: PAGE_SIZE }, { errorText: 'Không tải được danh sách đơn hàng' })
   const stats = useQuery(ordersService.stats, rangeParams, { errorText: 'Không tải được thống kê đơn hàng' })
-  const detail = useQuery(ordersService.get, selected?.id ?? '', { enabled: !!selected, errorText: 'Không tải được chi tiết đơn hàng' })
+  const detail = useOrderDetail()
   const printer = useReceiptPrinter()
 
   const { reload: reloadList } = list
   const { reload: reloadStats } = stats
   const { reload: reloadDetail } = detail
-  const selectedId = selected?.id
+  const selectedId = detail.summary?.id
   const refresh = useCallback(
     (orderId?: string) => {
       reloadList()
@@ -41,7 +41,6 @@ export function useOrdersPage() {
     },
     [reloadList, reloadStats, reloadDetail, selectedId],
   )
-  const closeDetail = useCallback(() => setSelected(null), [])
 
   const actions = useOrderActions({ onDone: refresh })
 
@@ -79,7 +78,6 @@ export function useOrdersPage() {
     }
   }
 
-  const detailData = detail.data && detail.data.id === selectedId ? detail.data : null
 
   return {
     filters,
@@ -101,15 +99,7 @@ export function useOrdersPage() {
     page,
     setPage,
     stats: { data: stats.data, loading: stats.initialLoading, error: stats.error, reload: stats.reload },
-    detail: {
-      summary: selected,
-      order: detailData,
-      loading: !!selected && !detailData && !detail.error,
-      error: detailData ? undefined : detail.error,
-      reload: detail.reload,
-      open: setSelected,
-      close: closeDetail,
-    },
+    detail,
     actions,
     printer,
     exporting,

@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { ArrowDownUp, ArrowRight, CalendarDays, RotateCcw, Search, Wallet, X, type LucideIcon } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { FilterDropdown } from '@/components/ui/Dropdown'
 import { Input } from '@/components/ui/Input'
@@ -17,6 +18,8 @@ const PAYMENT_OPTIONS: { value: PaymentMethod | 'all'; label: string; icon?: Luc
 
 interface OrderToolbarProps {
   filters: OrderFilters
+  onLookup: (code: string) => void
+  lookingUp: boolean
   counts?: StatusCounts
   onChange: <K extends keyof OrderFilters>(key: K, value: OrderFilters[K]) => void
   onDateRangeChange: (from?: Date, to?: Date) => void
@@ -28,6 +31,8 @@ interface OrderToolbarProps {
 export const OrderToolbar = memo(function OrderToolbar({
   filters,
   counts,
+  onLookup,
+  lookingUp,
   onChange,
   onDateRangeChange,
   onRangePresetChange,
@@ -69,24 +74,31 @@ export const OrderToolbar = memo(function OrderToolbar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 p-4">
-        <Input
-          value={filters.keyword}
-          onChange={(e) => onChange('keyword', e.target.value)}
-          placeholder="Tìm mã đơn, khách hàng, SĐT hoặc mã vạch sản phẩm..."
-          leftIcon={<Search />}
-          wrapperClassName="min-w-[260px] flex-1"
-          rightSlot={
-            filters.keyword && (
-              <button
-                onClick={() => onChange('keyword', '')}
-                className="cursor-pointer text-slate-400 hover:text-slate-600"
-                aria-label="Xóa tìm kiếm"
-              >
-                <X className="size-4" />
-              </button>
-            )
-          }
-        />
+        <form className="flex min-w-0 flex-1 basis-80 items-center gap-2" onSubmit={(event) => {
+          event.preventDefault()
+          if (filters.keyword.trim() && !lookingUp) onLookup(filters.keyword)
+        }}>
+          <Input
+            value={filters.keyword}
+            onChange={(e) => onChange('keyword', e.target.value)}
+            placeholder="Tìm mã đơn, khách hàng, SĐT hoặc mã vạch sản phẩm..."
+            leftIcon={<Search />}
+            wrapperClassName="min-w-0 flex-1"
+            rightSlot={
+              filters.keyword && (
+                <button
+                  type="button"
+                  onClick={() => onChange('keyword', '')}
+                  className="cursor-pointer text-slate-400 hover:text-slate-600"
+                  aria-label="Xóa tìm kiếm"
+                >
+                  <X className="size-4" />
+                </button>
+              )
+            }
+          />
+          <Button type="submit" variant="outline" loading={lookingUp} disabled={!filters.keyword.trim()}>Tra mã đơn</Button>
+        </form>
         <FilterDropdown
           icon={CalendarDays}
           label={rangeLabel}
