@@ -341,6 +341,7 @@ export function DropdownSeparator({ className }: { className?: string }) {
 }
 
 export interface FilterDropdownProps<T extends string> {
+  menuClassName?: string
   icon: LucideIcon
   label: string
   title: string
@@ -350,10 +351,11 @@ export interface FilterDropdownProps<T extends string> {
   active?: boolean
 }
 
-export function FilterDropdown<T extends string>({ icon: Icon, label, title, value, options, onChange, active }: FilterDropdownProps<T>) {
+export function FilterDropdown<T extends string>({ icon: Icon, label, title, value, options, onChange, active, menuClassName }: FilterDropdownProps<T>) {
   return (
     <Dropdown
       align="start"
+      className={menuClassName}
       trigger={
         <button
           className={cn(

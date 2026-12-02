@@ -13,7 +13,7 @@ export const PATHS = {
   suppliers: '/suppliers',
   customers: '/customers',
   promotions: '/promotions',
-  revenueReport: '/reports/revenue',
+  revenueReport: '/statistics/revenue',
   productReport: '/reports/products',
   staffReport: '/reports/staff',
   profile: '/profile',

@@ -25,6 +25,8 @@ export interface DateValidationProps {
 }
 
 export interface DatePickerProps extends DateValidationProps {
+  today?: Date
+  clearable?: boolean
   value?: Date
   onChange?: (date?: Date) => void
   placeholder?: string
@@ -35,6 +37,8 @@ export interface DatePickerProps extends DateValidationProps {
 }
 
 export interface CalendarProps {
+  today?: Date
+  clearable?: boolean
   className?: string
   disabled?: DateMatcher | DateMatcher[]
   mode?: 'single'
@@ -97,8 +101,10 @@ export function Calendar({
   onSelect,
   fromYear = 1900,
   toYear = new Date().getFullYear() + 50,
+  today = new Date(),
+  clearable = true,
 }: CalendarProps) {
-  const [displayMonth, setDisplayMonth] = useState(() => startOfMonth(selected ?? new Date()))
+  const [displayMonth, setDisplayMonth] = useState(() => startOfMonth(selected ?? today))
   const [view, setView] = useState<CalendarView>('days')
   const yearGridRef = useRef<HTMLDivElement>(null)
   const selectedYearRef = useRef<HTMLButtonElement>(null)
@@ -127,7 +133,6 @@ export function Calendar({
   }
 
   const selectToday = () => {
-    const today = startOfDay(new Date())
     setDisplayMonth(startOfMonth(today))
     onSelect?.(today)
   }
@@ -216,7 +221,7 @@ export function Calendar({
               const outside = !isSameMonth(day, displayMonth)
               const isDisabled = isDateDisabled(day, disabled)
               const isSelected = !!selected && isSameDay(day, selected)
-              const isToday = isSameDay(day, new Date())
+              const isToday = isSameDay(day, today)
               return (
                 <button
                   key={day.toISOString()}
@@ -245,13 +250,13 @@ export function Calendar({
             >
               Hôm nay
             </button>
-            <button
+            {clearable && <button
               type="button"
               onClick={() => onSelect?.(undefined)}
               className="cursor-pointer rounded-lg px-2 py-1 text-sm font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-800"
             >
               Xóa chọn
-            </button>
+            </button>}
           </div>
         </>
       )}
@@ -273,6 +278,8 @@ function useDisabledMatchers({ mode = 'default', minDate, maxDate, disabledDates
 }
 
 export function DatePicker({
+  today,
+  clearable,
   value,
   onChange,
   placeholder = 'Chọn ngày',
@@ -361,6 +368,8 @@ export function DatePicker({
           >
             <Calendar
               mode="single"
+              today={today}
+              clearable={clearable}
               selected={value}
               disabled={disabledMatchers}
               fromYear={fromYear}
