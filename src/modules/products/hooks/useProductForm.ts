@@ -42,7 +42,7 @@ export function useProductForm(
     submit,
     isEdit,
     title: isEdit ? 'Chỉnh sửa sản phẩm' : state.mode === 'duplicate' ? 'Nhân bản sản phẩm' : 'Thêm sản phẩm mới',
-    description: state.mode === 'create' ? 'Điền thông tin để bắt đầu bán sản phẩm' : `${state.product.sku} · ${state.product.name}`,
+    description: state.mode === 'create' ? 'Điền thông tin để bắt đầu bán sản phẩm' : `${state.product.barcode} | ${state.product.name}`,
     submitLabel: isEdit ? 'Lưu thay đổi' : 'Thêm sản phẩm',
   }
 }
