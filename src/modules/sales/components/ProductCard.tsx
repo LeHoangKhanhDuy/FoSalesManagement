@@ -28,7 +28,7 @@ function PromoTag({ promo }: { promo: ProductPromoBadge }) {
 
 function StockBadge({ stock, unit }: { stock: number; unit: string }) {
   if (stock <= 0) return <Badge tone="danger">Hết hàng</Badge>
-  if (stock <= LOW_STOCK_THRESHOLD) return <Badge tone="warning">Còn {stock}</Badge>
+  if (stock <= LOW_STOCK_THRESHOLD) return <Badge tone="warning">Kho: {stock}</Badge>
   return (
     <span className="text-[11px] text-slate-400">
       Tồn kho: <span className="font-semibold text-slate-600">{stock}</span> {unit.toLowerCase()}

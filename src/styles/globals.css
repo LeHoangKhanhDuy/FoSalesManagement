@@ -155,3 +155,13 @@
     page: goods-receipt;
   }
 }
+
+@media print {
+  body:has(.revenue-report) aside,
+  body:has(.revenue-report) header.sticky,
+  body:has(.revenue-report) header.sticky + div:has(nav) {
+    display: none;
+  }
+  .revenue-report { print-color-adjust: exact; }
+  .revenue-report tr, .revenue-report svg { break-inside: avoid; }
+}

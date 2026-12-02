@@ -20,6 +20,8 @@ import {
 import { PATHS } from '@/routes/paths'
 import type { NavGroup } from '@/types/navigation'
 
+export const REVENUE_ROLES: readonly import('@/modules/auth/types/auth.types').UserRole[] = ['admin', 'manager']
+
 export const NAVIGATION: NavGroup[] = [
   {
     title: 'Trang chủ',
@@ -56,7 +58,7 @@ export const NAVIGATION: NavGroup[] = [
   {
     title: 'Thống kê',
     items: [
-      { label: 'Doanh thu', path: PATHS.revenueReport, icon: TrendingUp },
+      { label: 'Thống kê doanh thu', path: PATHS.revenueReport, roles: REVENUE_ROLES, icon: TrendingUp },
       { label: 'Hàng hóa bán chạy', path: PATHS.productReport, icon: ChartColumn },
       { label: 'Hiệu suất nhân viên', path: PATHS.staffReport, icon: UserRoundCheck },
       { label: 'Báo cáo tổng hợp', path: '/reports', icon: ChartPie },
