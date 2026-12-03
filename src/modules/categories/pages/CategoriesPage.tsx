@@ -23,7 +23,7 @@ export default function CategoriesPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Quản lý Danh mục & Đơn vị</h1>
+          <h1 className="text-[22px] font-bold tracking-tight text-slate-900 uppercase">Quản lý Danh mục & Đơn vị</h1>
           <p className="text-sm text-slate-500">Thiết lập nhóm hàng và đơn vị tính dùng chung cho sản phẩm</p>
         </div>
         <div className="flex items-center gap-2">
@@ -35,7 +35,7 @@ export default function CategoriesPage() {
       </div>
 
       <Card className="overflow-hidden">
-        <div className="grid grid-cols-2 gap-2 border-b border-slate-100 p-2 sm:flex sm:gap-1 sm:p-0 sm:px-4">
+        <div className="grid grid-cols-2 gap-2 p-2 sm:flex sm:gap-1 sm:p-0 sm:px-4">
           {tabs.map(({ value, label, icon: Icon, count, hint }) => {
             const active = tab === value
             return (
