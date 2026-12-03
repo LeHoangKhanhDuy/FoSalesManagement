@@ -35,7 +35,7 @@ export interface ProductFormValues {
   barcode: string
   price: number
   originalPrice: number
-  costPrice: number
+  costPrice: number | null
   minStock: number
   stock: number
   image: string

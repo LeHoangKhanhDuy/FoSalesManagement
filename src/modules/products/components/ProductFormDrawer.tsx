@@ -93,11 +93,11 @@ function ProductFormContent({
           submit()
         }}
       >
-        <FormSection title="Hình ảnh">
+        <FormSection title={isEdit ? 'Hình ảnh' : 'Hình ảnh *'}>
           <ProductImageField values={values} errors={errors} set={set} />
         </FormSection>
         <FormSection title="Thông tin cơ bản">
-          <ProductBasicFields values={values} errors={errors} set={set} categories={categories} units={units} />
+          <ProductBasicFields requireBarcode={!isEdit} values={values} errors={errors} set={set} categories={categories} units={units} />
         </FormSection>
         <FormSection title="Giá & tồn kho">
           <ProductPricingFields values={values} errors={errors} set={set} isEdit={isEdit} />

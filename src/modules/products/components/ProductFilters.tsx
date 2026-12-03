@@ -31,7 +31,7 @@ export const ProductFilters = memo(function ProductFilters({
 
   return (
     <div>
-      <div className="scrollbar-none flex gap-1 overflow-x-auto border-b border-slate-100 px-4">
+      <div className="scrollbar-none flex gap-1 overflow-x-auto px-4">
         {STATUS_TABS.map((tab) => {
           const active = filters.status === tab.value
           return (
@@ -83,6 +83,7 @@ export const ProductFilters = memo(function ProductFilters({
           title="Danh mục"
           value={filters.categoryId}
           options={categoryOptions}
+          optionsClassName="scrollbar-none grid max-h-[min(25rem,calc(100dvh-6rem))] auto-rows-[2.5rem] overflow-y-auto overscroll-contain"
           onChange={(v) => onChange('categoryId', v)}
           active={filters.categoryId !== 'all'}
         />
