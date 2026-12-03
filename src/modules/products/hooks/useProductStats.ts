@@ -12,16 +12,20 @@ export function useProductStats(categoryId: string) {
   const load = useCallback(() => {
     const id = ++latest.current
     const scope = categoryId === 'all' ? undefined : categoryId
-    Promise.all([productsService.stats(), scope ? productsService.stats({ categoryId: scope }) : null])
+    return Promise.all([productsService.stats(), scope ? productsService.stats({ categoryId: scope }) : null])
       .then(([all, byCategory]) => {
-        if (id !== latest.current) return
+        if (id !== latest.current) return false
         setStats(all)
         setScoped(byCategory ?? all)
+        return true
       })
-      .catch(() => id === latest.current && setStats((s) => s ?? EMPTY))
+      .catch(() => {
+        if (id === latest.current) setStats((s) => s ?? EMPTY)
+        return false
+      })
   }, [categoryId])
 
-  useEffect(load, [load])
+  useEffect(() => { void load() }, [load])
 
   const counts = useMemo<ProductStatusCounts>(() => {
     const s = scoped ?? EMPTY

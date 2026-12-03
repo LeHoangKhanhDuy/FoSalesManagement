@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner'
 import { errorMessage, HttpError } from '@/lib/http'
+import { uploadImage } from '@/lib/uploadImage'
 import { playTone } from '@/lib/sound'
 import { purchasingService } from '@/modules/purchasing/services/purchasing.service'
 import type { GoodsReceipt, PurchaseOrder, ReceivingCheckIn, ReceivingDraft, ReceivingLine, ReceivingScan } from '@/modules/purchasing/types/purchasing.types'
@@ -28,6 +29,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
     return { ...initial, receiptKey: initial.receiptKey ?? crypto.randomUUID() }
   })
   const [flash, setFlash] = useState<ScanFlash | null>(null)
+  const [uploadingId, setUploadingId] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [receipt, setReceipt] = useState<GoodsReceipt | null>(null)
   const flashKey = useRef(0)
@@ -90,6 +92,23 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
     setDraft((d) => ({ ...d, lines: d.lines.map((l) => (l.productId === productId ? { ...l, ...(patch.scannedQty !== undefined && { beforeCheck: undefined }), ...patch, damagedQty: Math.min(patch.damagedQty ?? l.damagedQty, patch.scannedQty ?? l.scannedQty) } : l)) }))
   }, [])
 
+  const uploadDamageImage = async (productId: string, file: File) => {
+    if (finished.current || conflict || uploadingId) return
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Ảnh tối đa 5 MB')
+      return
+    }
+    setUploadingId(productId)
+    try {
+      const damageImageUrl = await uploadImage(file)
+      updateLine(productId, { damageImageUrl })
+    } catch (error) {
+      toast.error(errorMessage(error))
+    } finally {
+      setUploadingId(null)
+    }
+  }
+
   const notify = useCallback((f: Omit<ScanFlash, 'key'>) => {
     flashKey.current += 1
     setFlash({ ...f, key: flashKey.current })
@@ -104,7 +123,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
       const d = draftRef.current
       const lines = d.lines
       const line = lines.find((item) => item.productId === productId)
-      if (!line) return
+      if (!line || line.scannedQty + quantity > 1_000_000) return
       const next = { ...line, beforeCheck: undefined, scannedQty: Math.max(0, line.scannedQty + quantity) }
       next.damagedQty = Math.min(next.damagedQty, next.scannedQty)
       const state = getLineState(next)
@@ -143,7 +162,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
     [order.items, conflict, addQuantity, notify],
   )
 
-  useBarcodeScanner(scanCode, { enabled: draft.step === 'count' && !receipt && !conflict && !submitting })
+  useBarcodeScanner(scanCode, { enabled: draft.step === 'count' && !receipt && !conflict && !submitting && !uploadingId })
 
   const undoLastScan = () => {
     const last = draft.scans[0]
@@ -161,7 +180,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
   const removeExtra = (productId: string) => setDraft((d) => ({ ...d, lines: d.lines.filter((l) => l.productId !== productId) }))
 
   const finish = async (action: 'pause' | 'discard' | 'complete') => {
-    if (finished.current || conflict) return
+    if (finished.current || conflict || uploadingId) return
     finished.current = true
     setSubmitting(true)
     clearTimeout(autosaveTimer.current)
@@ -198,6 +217,8 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
     flash,
     receipt,
     submitting,
+    uploadingId,
+    uploadDamageImage,
     setCheckIn,
     setStep,
     setNote,

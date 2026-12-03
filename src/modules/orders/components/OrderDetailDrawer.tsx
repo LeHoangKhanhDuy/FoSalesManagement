@@ -120,24 +120,22 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
         </Badge>
       }
       footer={
-        <>
-          <Button variant="outline" loading={printing} onClick={() => onPrint(view)}>
+        <div className="flex w-full min-w-0 items-center gap-2 overflow-x-auto py-1 px-1 [&>button]:px-3">
+          <Button className="mr-auto" variant="outline" loading={printing} onClick={() => onPrint(view)}>
             In hóa đơn
           </Button>
-          <div className="ml-auto flex flex-wrap justify-end gap-2">
-            {order && canReturnItems && order.lines.some((line) => !line.isGift && line.quantity > line.returnedQty) && (
-              <Button variant="outline" onClick={() => onReturnItems(order)}>Trả theo sản phẩm</Button>
-            )}
-            {availableActions(view).map((a) => {
-              const { label, variant } = ACTION_BUTTONS[a]
-              return (
-                <Button key={a} variant={variant} onClick={() => onAction(view, a, order?.payments)}>
-                  {label}
-                </Button>
-              )
-            })}
-          </div>
-        </>
+          {order && canReturnItems && order.lines.some((line) => !line.isGift && line.quantity > line.returnedQty) && (
+            <Button variant="outline" onClick={() => onReturnItems(order)}>Trả theo sản phẩm</Button>
+          )}
+          {availableActions(view).map((a) => {
+            const { label, variant } = ACTION_BUTTONS[a]
+            return (
+              <Button key={a} variant={variant} onClick={() => onAction(view, a, order?.payments)}>
+                {label}
+              </Button>
+            )
+          })}
+        </div>
       }
     >
       {inactive && view.reason && (
@@ -165,7 +163,7 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-slate-900">{view.customer.name}</p>
               <p className="text-xs text-slate-500">
-                {view.customer.phone} · {formatNumber(view.customer.points)} điểm
+                {view.customer.phone} | {formatNumber(view.customer.points)} điểm
               </p>
             </div>
             <Badge tone={TIER_LABEL[view.customer.tier].tone}>{TIER_LABEL[view.customer.tier].label}</Badge>
@@ -189,11 +187,16 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
         ) : !order || loading ? (
           <Skeleton />
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-lg border border-slate-100">
+          <ul
+            key={order.id}
+            aria-label="Sản phẩm trong đơn hàng"
+            tabIndex={order.lines.length > 5 ? 0 : undefined}
+            className="scrollbar-none grid max-h-[calc(5*var(--line-height))] auto-rows-[var(--line-height)] box-content overflow-y-auto rounded-lg border border-slate-100 divide-y divide-slate-100 [--line-height:4.75rem] focus-visible:outline-primary-500"
+          >
             {order.lines.map((l) => {
               const gross = l.price * l.quantity
               return (
-                <li key={l.id} className={cn('flex items-center gap-3 p-3', l.isGift && 'bg-violet-50/50')}>
+                <li key={l.id} className={cn('flex min-w-0 items-center gap-3 px-3 py-2', l.isGift && 'bg-violet-50/50')}>
                   <ProductThumb categoryId={l.categoryId ?? ''} image={l.image || productImages?.get(l.productId)} alt={l.name} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-slate-800">
@@ -203,7 +206,7 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
                         <span className="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-600">Đã trả {l.returnedQty}</span>
                       )}
                     </p>
-                    {l.promoName && <p className="text-xs text-primary-700">{l.promoName}</p>}
+                    {l.promoName && <p title={l.promoName} className="truncate text-xs text-primary-700">{l.promoName}</p>}
                     <ProductCode barcode={l.barcode} extra={l.isGift ? `Tặng ${l.quantity}` : `SL: ${l.quantity} × ${formatCurrency(l.price)}`} />
                   </div>
                   <div className="text-right">

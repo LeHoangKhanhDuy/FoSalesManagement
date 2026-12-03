@@ -51,6 +51,8 @@ export function ReceivingCount({ receiving }: { receiving: Receiving }) {
               highlighted={flash?.productId === l.productId}
               onAdd={receiving.addQuantity}
               onUpdate={receiving.updateLine}
+              uploading={receiving.uploadingId === l.productId}
+              onUpload={receiving.uploadDamageImage}
               onRemove={receiving.removeExtra}
             />
           ))}
@@ -58,7 +60,7 @@ export function ReceivingCount({ receiving }: { receiving: Receiving }) {
         </ul>
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 p-3">
           <p className="text-sm text-slate-500">
-            Đã quét <span className="font-bold text-slate-900">{summary.scanned}</span> / {summary.expected} đơn vị
+            Đã quét <span className="font-bold text-slate-900">{summary.scanned}</span> / {summary.expected}
           </p>
           <Button disabled={!summary.scanned} rightIcon={<ArrowRight className="size-4" />} onClick={() => receiving.setStep('review')}>
             Đối chiếu & nhập kho

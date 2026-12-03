@@ -1,3 +1,4 @@
+import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage } from '@/lib/http'
 import { authStore } from '@/modules/auth/utils/auth.utils'
@@ -19,20 +20,23 @@ export function useProfilePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
     setLoading(true)
     setError(null)
-    profileService
-      .get()
-      .then((p) => {
-        setProfile(p)
-        syncAuthUser(p)
-      })
-      .catch((e: unknown) => setError(errorMessage(e, 'Không tải được hồ sơ, vui lòng thử lại')))
-      .finally(() => setLoading(false))
+    try {
+      const result = await profileService.get()
+      setProfile(result)
+      syncAuthUser(result)
+      return true
+    } catch (e) {
+      setError(errorMessage(e, 'Không tải được hồ sơ, vui lòng thử lại'))
+      return false
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  useEffect(load, [load])
+  useEffect(() => { void load() }, [load])
 
   const applyProfile = useCallback((p: Profile) => {
     setProfile(p)
@@ -43,8 +47,7 @@ export function useProfilePage() {
   const reloadSessions = sessions.reload
 
   const reloadAll = useCallback(() => {
-    load()
-    reloadSessions()
+    return reloadTogether(load(), reloadSessions())
   }, [load, reloadSessions])
 
   const info = useProfileForm(profile, applyProfile)

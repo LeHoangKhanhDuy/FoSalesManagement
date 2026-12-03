@@ -341,6 +341,8 @@ export function DropdownSeparator({ className }: { className?: string }) {
 }
 
 export interface FilterDropdownProps<T extends string> {
+  optionsClassName?: string
+  menuClassName?: string
   icon: LucideIcon
   label: string
   title: string
@@ -350,10 +352,11 @@ export interface FilterDropdownProps<T extends string> {
   active?: boolean
 }
 
-export function FilterDropdown<T extends string>({ icon: Icon, label, title, value, options, onChange, active }: FilterDropdownProps<T>) {
+export function FilterDropdown<T extends string>({ icon: Icon, label, title, value, options, onChange, active, menuClassName, optionsClassName }: FilterDropdownProps<T>) {
   return (
     <Dropdown
       align="start"
+      className={menuClassName}
       trigger={
         <button
           className={cn(
@@ -368,25 +371,27 @@ export function FilterDropdown<T extends string>({ icon: Icon, label, title, val
       }
     >
       <DropdownLabel>{title}</DropdownLabel>
-      {options.map((o) => (
-        <DropdownItem
-          key={o.value}
-          icon={o.icon}
-          label={o.label}
-          active={o.value === value}
-          shortcut={
-            o.count !== undefined ? (
-              <span className="flex items-center gap-1.5">
-                <span className={cn('rounded-full px-2 text-[11px] leading-5 font-semibold', o.value === value ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-500')}>{o.count}</span>
-                {o.value === value && <Check className="size-4" />}
-              </span>
-            ) : o.value === value ? (
-              <Check className="size-4" />
-            ) : undefined
-          }
-          onClick={() => onChange(o.value)}
-        />
-      ))}
+      <div className={optionsClassName ?? 'contents'}>
+        {options.map((o) => (
+          <DropdownItem
+            key={o.value}
+            icon={o.icon}
+            label={o.label}
+            active={o.value === value}
+            shortcut={
+              o.count !== undefined ? (
+                <span className="flex items-center gap-1.5">
+                  <span className={cn('rounded-full px-2 text-[11px] leading-5 font-semibold', o.value === value ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-500')}>{o.count}</span>
+                  {o.value === value && <Check className="size-4" />}
+                </span>
+              ) : o.value === value ? (
+                <Check className="size-4" />
+              ) : undefined
+            }
+            onClick={() => onChange(o.value)}
+          />
+        ))}
+      </div>
     </Dropdown>
   )
 }

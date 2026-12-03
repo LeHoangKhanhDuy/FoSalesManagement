@@ -3,7 +3,7 @@ import { ChevronDown, Minus, Plus, X } from 'lucide-react'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { inputClass, NumberInput } from '@/components/ui/FormField'
 import { cn } from '@/lib/cn'
-import { formatNumber, parseNumber } from '@/lib/format'
+import { DamagePhotoField } from '@/modules/purchasing/components/DamagePhotoField'
 import type { ReceivingLine } from '@/modules/purchasing/types/purchasing.types'
 import { getLineState, LINE_STATE } from '@/modules/purchasing/utils/receiving.utils'
 import { ProductThumb } from '@/modules/sales/components/ProductThumb'
@@ -11,13 +11,15 @@ import { ProductCode } from '@/components/common/ProductCode'
 
 interface Props {
   line: ReceivingLine
+  uploading: boolean
+  onUpload: (productId: string, file: File) => void
   highlighted: boolean
   onAdd: (productId: string, qty: number) => void
   onUpdate: (productId: string, patch: Partial<ReceivingLine>) => void
   onRemove: (productId: string) => void
 }
 
-export const ReceivingLineItem = memo(function ReceivingLineItem({ line, highlighted, onAdd, onUpdate, onRemove }: Props) {
+export const ReceivingLineItem = memo(function ReceivingLineItem({ line, highlighted, onAdd, onUpdate, onRemove, uploading, onUpload }: Props) {
   const [open, setOpen] = useState(false)
   const state = getLineState(line)
   const meta = LINE_STATE[state]
@@ -38,7 +40,6 @@ export const ReceivingLineItem = memo(function ReceivingLineItem({ line, highlig
           </div>
         </div>
         <div className="w-24 text-right">
-          <p className="text-2xl leading-none font-extrabold text-slate-900">{formatNumber(line.scannedQty)}</p>
           <p className="mt-1 text-xs text-slate-400">{line.extra ? 'ngoài đơn' : `/ ${line.expectedQty} ${line.unit.toLowerCase()}`}</p>
           <p className={cn('text-[11px] font-semibold', meta.text)}>{meta.label}</p>
         </div>
@@ -46,7 +47,20 @@ export const ReceivingLineItem = memo(function ReceivingLineItem({ line, highlig
           <button type="button" onClick={() => onAdd(line.productId, -1)} disabled={!line.scannedQty} className="grid size-9 cursor-pointer place-items-center rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 disabled:opacity-40" aria-label="Bớt 1">
             <Minus className="size-4" />
           </button>
-          <button type="button" onClick={() => onAdd(line.productId, 1)} className="grid size-9 cursor-pointer place-items-center rounded-lg border border-slate-200 text-slate-500 hover:border-primary-300 hover:text-primary-700" aria-label="Thêm 1">
+          <input
+            aria-label={`Số lượng đếm ${line.name}`}
+            inputMode="numeric"
+            value={line.scannedQty || ''}
+            placeholder="0"
+            onFocus={(event) => event.currentTarget.select()}
+            onChange={(event) => {
+              const value = event.currentTarget.value
+              if (/^\d*$/.test(value) && Number(value) <= 1_000_000) onUpdate(line.productId, { scannedQty: Number(value) })
+            }}
+            onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
+            className={cn(inputClass(), 'h-9 w-16 px-1 text-center font-bold tabular-nums')}
+          />
+          <button type="button" disabled={line.scannedQty >= 1_000_000} onClick={() => onAdd(line.productId, 1)} className="grid size-9 cursor-pointer place-items-center rounded-lg border border-slate-200 text-slate-500 hover:border-primary-300 hover:text-primary-700" aria-label="Thêm 1">
             <Plus className="size-4" />
           </button>
           {!line.extra && (
@@ -73,11 +87,7 @@ export const ReceivingLineItem = memo(function ReceivingLineItem({ line, highlig
         </div>
       </div>
       {open && (
-        <div className="grid animate-slide-up grid-cols-4 gap-3 border-t border-slate-100 px-3 py-3">
-          <label className="text-xs font-semibold text-slate-600">
-            Số lượng đếm
-            <input inputMode="numeric" value={formatNumber(line.scannedQty)} onChange={(e) => onUpdate(line.productId, { scannedQty: parseNumber(e.target.value) })} className={cn(inputClass(), 'mt-1 h-9 text-right font-bold')} />
-          </label>
+        <div className="grid animate-slide-up grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 border-t border-slate-100 px-3 py-3">
           <label className="text-xs font-semibold text-slate-600">
             Hư hỏng / lỗi
             <div className="mt-1">
@@ -94,6 +104,13 @@ export const ReceivingLineItem = memo(function ReceivingLineItem({ line, highlig
             Số lô
             <input value={line.lotNo ?? ''} onChange={(e) => onUpdate(line.productId, { lotNo: e.target.value })} placeholder="VD: L2611" className={cn(inputClass(), 'mt-1 h-9')} />
           </label>
+          <DamagePhotoField
+            name={line.name}
+            url={line.damageImageUrl}
+            uploading={uploading}
+            onUpload={(file) => onUpload(line.productId, file)}
+            onRemove={() => onUpdate(line.productId, { damageImageUrl: undefined })}
+          />
         </div>
       )}
     </li>

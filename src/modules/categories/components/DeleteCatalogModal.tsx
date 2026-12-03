@@ -98,15 +98,17 @@ function DeleteContent({ kind, target, options, deleting, onClose, onConfirm }: 
                 </button>
               }
             >
-              {others.map((o) => (
-                <DropdownItem
-                  key={o.id}
-                  label={o.name}
-                  description={`${o.productCount} sản phẩm`}
-                  active={o.id === replacementId}
-                  onClick={() => setReplacementId(o.id)}
-                />
-              ))}
+              <div className="scrollbar-none grid max-h-[min(35rem,calc(100dvh-3rem))] auto-rows-[3.5rem] overflow-y-auto overscroll-contain">
+                {others.map((o) => (
+                  <DropdownItem
+                    key={o.id}
+                    label={o.name}
+                    description={`${o.productCount} sản phẩm`}
+                    active={o.id === replacementId}
+                    onClick={() => setReplacementId(o.id)}
+                  />
+                ))}
+              </div>
             </Dropdown>
           </div>
         </div>

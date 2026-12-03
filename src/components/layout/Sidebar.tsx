@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { LifeBuoy, X } from 'lucide-react'
 import { Logo } from '@/components/common/Logo'
+import { useAuth } from '@/modules/auth/hooks/useAuth'
 import { NAVIGATION } from '@/config/navigation'
 import { cn } from '@/lib/cn'
 
@@ -10,6 +11,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
+  const { user } = useAuth()
   return (
     <>
       <div
@@ -41,7 +43,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
             <div key={group.title}>
               <p className="mb-1.5 px-3 text-[11px] font-bold tracking-wider text-slate-400 uppercase">{group.title}</p>
               <ul className="space-y-0.5">
-                {group.items.map(({ label, path, icon: Icon, badge }) => (
+                {group.items.filter((item) => !item.roles || (user && item.roles.includes(user.role))).map(({ label, path, icon: Icon, badge }) => (
                   <li key={path}>
                     <NavLink
                       to={path}

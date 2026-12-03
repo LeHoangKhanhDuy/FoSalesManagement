@@ -6,10 +6,12 @@ import { GuestOnly, RequireAuth } from '@/components/common/RouteGuards'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { PATHS } from '@/routes/paths'
 
+const RevenuePage = lazy(() => import('@/modules/statistics/pages/RevenuePage'))
 const StoreSettingsPage = lazy(() => import('@/modules/stores/pages/StoreSettingsPage'))
 const LoginPage = lazy(() => import('@/modules/auth/pages/LoginPage'))
 const SalesPage = lazy(() => import('@/modules/sales/pages/SalesPage'))
 const ReturnsPage = lazy(() => import('@/modules/orders/pages/ReturnsPage'))
+const DashboardPage = lazy(() => import('@/modules/orders/pages/DashboardPage'))
 const OrdersPage = lazy(() => import('@/modules/orders/pages/OrdersPage'))
 const ProductsPage = lazy(() => import('@/modules/products/pages/ProductsPage'))
 const CategoriesPage = lazy(() => import('@/modules/categories/pages/CategoriesPage'))
@@ -59,7 +61,22 @@ export const router = createBrowserRouter([
           </Loadable>
         ),
       },
-      { path: PATHS.returns, element: <Loadable><ReturnsPage /></Loadable> },
+      {
+        path: PATHS.dashboard,
+        element: (
+          <Loadable>
+            <DashboardPage />
+          </Loadable>
+        ),
+      },
+      {
+        path: PATHS.returns,
+        element: (
+          <Loadable>
+            <ReturnsPage />
+          </Loadable>
+        ),
+      },
       {
         path: PATHS.orders,
         element: (
@@ -84,7 +101,14 @@ export const router = createBrowserRouter([
           </Loadable>
         ),
       },
-      { path: PATHS.receiving + '/:id?', element: <Loadable><ReceivingPage /></Loadable> },
+      {
+        path: PATHS.receiving + '/:id?',
+        element: (
+          <Loadable>
+            <ReceivingPage />
+          </Loadable>
+        ),
+      },
       {
         path: PATHS.inventory,
         element: (
@@ -125,7 +149,23 @@ export const router = createBrowserRouter([
           </Loadable>
         ),
       },
-      { path: PATHS.settings, element: <Loadable><StoreSettingsPage /></Loadable> },
+      {
+        path: PATHS.revenueReport,
+        element: (
+          <Loadable>
+            <RevenuePage />
+          </Loadable>
+        ),
+      },
+      { path: '/reports/revenue', element: <Navigate to={PATHS.revenueReport} replace /> },
+      {
+        path: PATHS.settings,
+        element: (
+          <Loadable>
+            <StoreSettingsPage />
+          </Loadable>
+        ),
+      },
       { path: '*', element: <ComingSoon /> },
     ],
   },

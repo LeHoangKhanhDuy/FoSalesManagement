@@ -22,6 +22,7 @@ export type ShortageAction = 'backorder' | 'cancel'
 export type ExcessAction = 'accept' | 'return'
 
 export interface ReceivingLine {
+  damageImageUrl?: string
   beforeCheck?: { scannedQty: number; damagedQty: number }
   productId: string
   name: string
@@ -77,7 +78,7 @@ export interface GoodsReceipt {
   receivedAt: string
   receivedBy: string
   supplierDocNo: string
-  lines: { productId: string; name: string; sku: string; barcode: string; unit: string; acceptedQty: number; damagedQty: number; unitCost: number; expiryDate?: string; lotNo?: string }[]
+  lines: { productId: string; name: string; sku: string; barcode: string; unit: string; acceptedQty: number; damagedQty: number; damageImageUrl?: string | null; unitCost: number; expiryDate?: string; lotNo?: string }[]
   value: number
   note: string
   approvedBy?: string

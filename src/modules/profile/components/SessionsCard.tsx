@@ -1,5 +1,6 @@
+import { RefreshButton } from '@/components/common/RefreshButton'
 import { useState } from 'react'
-import { CircleAlert, LogOut, Monitor, RefreshCw, ShieldCheck, Smartphone } from 'lucide-react'
+import { CircleAlert, LogOut, Monitor, ShieldCheck, Smartphone } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { Pagination } from '@/components/ui/Pagination'
@@ -95,9 +96,7 @@ export function SessionsCard({ s }: { s: SessionsState }) {
                 Đăng xuất thiết bị khác
               </Button>
             )}
-            <Button variant="ghost" size="icon-sm" onClick={s.reload} aria-label="Tải lại danh sách thiết bị" title="Tải lại">
-              <RefreshCw className={cn('size-4', s.loading && 'animate-spin')} />
-            </Button>
+            <RefreshButton onRefresh={s.reload} loading={s.loading} compact label="Tải lại danh sách thiết bị" />
           </div>
         }
       />

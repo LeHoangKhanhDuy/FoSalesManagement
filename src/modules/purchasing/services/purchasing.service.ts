@@ -45,8 +45,9 @@ export const purchasingService = {
     http.put<{ order: PurchaseOrderRow; version: number }>(byId(id) + '/receiving', draft, { headers: { 'If-Match': String(version) }, params: { takeover: takeover || undefined } }),
   discard: (id: string) => http.delete<PurchaseOrder>(byId(id) + '/receiving'),
   completeReceiving: (id: string, draft: ReceivingDraft, key: string) => {
-    const lines = draft.lines.map(({ productId, scannedQty, damagedQty, unitCost, extra, shortageAction, excessAction, expiryDate, lotNo }) => ({
+    const lines = draft.lines.map(({ productId, scannedQty, damagedQty, unitCost, extra, shortageAction, excessAction, expiryDate, lotNo, damageImageUrl }) => ({
       productId, scannedQty, damagedQty, unitCost, extra, shortageAction, excessAction,
+      damageImageUrl,
       expiryDate: expiryDate ? localDate(new Date(expiryDate)) : undefined, lotNo: lotNo || undefined,
     }))
     return http.post<{ order: PurchaseOrder; receipt: GoodsReceipt }>(byId(id) + '/receive', {

@@ -164,8 +164,8 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-slate-800">{r.code}</p>
                   <p className="text-xs text-slate-400">
-                    {formatDateTime(new Date(r.receivedAt))} · {r.receivedBy}
-                    {r.supplierDocNo && ` · CT NCC ${r.supplierDocNo}`}
+                    {formatDateTime(new Date(r.receivedAt))} | {r.receivedBy}
+                    {r.supplierDocNo && ` | CT NCC ${r.supplierDocNo}`}
                   </p>
                 </div>
                 <p className="font-bold text-slate-900">{formatCurrency(r.value)}</p>
@@ -189,7 +189,7 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
               <div>
                 <p className="font-medium text-slate-800">{h.label}</p>
                 <p className="text-xs text-slate-400">
-                  {formatDateTime(new Date(h.at))} · {h.by}
+                  {formatDateTime(new Date(h.at))} | Nhân viên: {h.by}
                 </p>
               </div>
             </li>

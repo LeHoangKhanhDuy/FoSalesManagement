@@ -19,7 +19,7 @@ const ICONS = { cancel: Ban, refund: Undo2, confirm: CircleCheck }
 
 const chip = (active: boolean) =>
   cn(
-    'h-8 cursor-pointer rounded-full border px-3 text-xs font-semibold transition',
+    'h-8 cursor-pointer rounded-lg border px-3 text-xs font-semibold transition',
     active ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-slate-200 text-slate-600 hover:border-slate-300',
   )
 

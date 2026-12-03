@@ -1,19 +1,7 @@
-import { memo } from 'react'
+import { memo, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { code128Bars } from '@/lib/code128'
-import { formatDateTime, formatNumber } from '@/lib/format'
+import { formatDateTime, formatNumber, formatTime } from '@/lib/format'
 import type { ReceiptData } from '@/modules/orders/types/orders.types'
-
-const Barcode = ({ value }: { value: string }) => {
-  const { bars, width } = code128Bars(value)
-  return (
-    <svg className="barcode" viewBox={`-10 0 ${width + 20} 40`} width={(width + 20) * 1.4} preserveAspectRatio="none" shapeRendering="crispEdges">
-      {bars.map((b) => (
-        <rect key={b.x} x={b.x} y={0} width={b.w} height={40} fill="#000" />
-      ))}
-    </svg>
-  )
-}
 
 const Row = ({ label, value, className }: { label: string; value: string; className?: string }) => (
   <div className={className ? `row ${className}` : 'row'}>
@@ -41,7 +29,7 @@ export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
       <div className="c title">HÓA ĐƠN BÁN LẺ{order.printCount > 0 ? ' (IN LẠI)' : ''}</div>
       <div className="c code">{order.code}</div>
       <div className="hr" />
-      <Row label="Ngày:" value={formatDateTime(new Date(order.createdAt))} />
+      <Row label="Ngày:" value={new Date(order.createdAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + formatTime(new Date(order.createdAt))} />
       <Row label="Thu ngân:" value={order.cashier} />
       {customer && (
         <>
@@ -113,16 +101,25 @@ export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
       <div className="hr" />
       <div className="c b">{store.receiptFooter || 'CẢM ƠN QUÝ KHÁCH – HẸN GẶP LẠI!'}</div>
       {store.returnPolicy && <div className="c muted">{store.returnPolicy}</div>}
-      <Barcode value={data.barcode || order.code} />
-      <div className="c muted">In lúc {formatDateTime(new Date())} · FoSales</div>
+
+      <div className="c muted printed-at">In lúc {formatDateTime(new Date())} · FoSales</div>
     </div>
   )
 })
 
 export function PrintReceipt({ data }: { data: ReceiptData | null }) {
+  const content = useRef<HTMLDivElement>(null)
+  const pageStyle = useRef<HTMLStyleElement>(null)
+  useLayoutEffect(() => {
+    if (!content.current || !pageStyle.current) return
+    const height = Math.ceil(content.current.getBoundingClientRect().height)
+    pageStyle.current.textContent = `@page receipt { size: 80mm ${height}px; margin: 0; }`
+  }, [data])
+
   if (!data) return null
   return createPortal(
-    <div className="print-receipt">
+    <div ref={content} className="print-receipt">
+      <style ref={pageStyle} />
       <Receipt data={data} />
     </div>,
     document.body,

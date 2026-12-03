@@ -1,6 +1,6 @@
-import { Field, NumberInput } from '@/components/ui/FormField'
+import { Field, inputClass, NumberInput } from '@/components/ui/FormField'
 import { cn } from '@/lib/cn'
-import { formatCurrency } from '@/lib/format'
+import { formatCurrency, formatNumber } from '@/lib/format'
 import type { SetProductField } from '@/modules/products/hooks/useProductForm'
 import type { ProductFormErrors, ProductFormValues } from '@/modules/products/types/products.types'
 import { calcMargin } from '@/modules/products/utils/products.utils'
@@ -13,8 +13,8 @@ interface ProductPricingFieldsProps {
 }
 
 export function ProductPricingFields({ values, errors, set, isEdit }: ProductPricingFieldsProps) {
-  const margin = calcMargin(values.price, values.costPrice)
-  const profit = values.price && values.costPrice ? values.price - values.costPrice : null
+  const margin = calcMargin(values.price, values.costPrice ?? undefined)
+  const profit = values.price && values.costPrice !== null ? values.price - values.costPrice : null
   const discount = values.originalPrice > values.price && values.price > 0 ? Math.round((1 - values.price / values.originalPrice) * 100) : null
 
   return (
@@ -32,8 +32,18 @@ export function ProductPricingFields({ values, errors, set, isEdit }: ProductPri
             suffix="đ"
           />
         </Field>
-        <Field label="Giá vốn" error={errors.costPrice}>
-          <NumberInput value={values.costPrice} onChange={(v) => set('costPrice', v)} error={errors.costPrice} suffix="đ" />
+        <Field label="Giá vốn" required={!isEdit} error={errors.costPrice}>
+          <div className="relative">
+            <input aria-label="Giá vốn" aria-required={!isEdit} inputMode="numeric" placeholder="Nhập giá vốn"
+              value={values.costPrice === null ? '' : formatNumber(values.costPrice)}
+              onChange={(event) => {
+                const digits = event.target.value.replace(/\D/g, '')
+                set('costPrice', digits ? Number(digits) : null)
+              }}
+              className={cn(inputClass(errors.costPrice), 'pr-8 text-right font-semibold')}
+            />
+            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-slate-400">đ</span>
+          </div>
         </Field>
         <Field label={isEdit ? 'Tồn kho' : 'Tồn kho ban đầu'} hint={isEdit ? 'Thay đổi sẽ ghi phiếu điều chỉnh' : undefined}>
           <NumberInput value={values.stock} onChange={(v) => set('stock', v)} />

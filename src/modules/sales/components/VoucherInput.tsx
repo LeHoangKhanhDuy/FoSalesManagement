@@ -58,7 +58,7 @@ export const VoucherInput = memo(function VoucherInput({ voucher, cartTotal, dis
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-slate-900">
             {voucher.code}
-            {eligible && <span className="font-semibold text-primary-700">· -{formatCurrency(discount)}</span>}
+            {eligible && <span className="font-semibold text-primary-700">| -{formatCurrency(discount)}</span>}
           </p>
           <p className={cn('truncate text-[11px]', eligible ? 'text-slate-500' : 'text-amber-700')}>
             {eligible ? describeVoucher(voucher) : (issue ?? describeVoucher(voucher))}

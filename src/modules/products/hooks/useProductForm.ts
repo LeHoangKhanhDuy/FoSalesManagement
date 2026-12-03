@@ -23,14 +23,14 @@ export function useProductForm(
     const server = serverError
       ? Object.fromEntries(Object.entries(serverError.errors).filter(([k]) => values[k as keyof ProductFormValues] === serverError.values[k as keyof ProductFormValues]))
       : {}
-    return { ...server, ...(submitted ? validateProductForm(values) : {}) }
-  }, [submitted, values, serverError])
+    return { ...server, ...(submitted ? validateProductForm(values, state.mode) : {}) }
+  }, [submitted, values, serverError, state.mode])
 
   const set: SetProductField = (key, value) => setValues((v) => ({ ...v, [key]: value }))
 
   const submit = () => {
     setSubmitted(true)
-    if (Object.keys(validateProductForm(values)).length > 0) return
+    if (Object.keys(validateProductForm(values, state.mode)).length > 0) return
     onSubmit(values, initial)
   }
 
@@ -42,7 +42,7 @@ export function useProductForm(
     submit,
     isEdit,
     title: isEdit ? 'Chỉnh sửa sản phẩm' : state.mode === 'duplicate' ? 'Nhân bản sản phẩm' : 'Thêm sản phẩm mới',
-    description: state.mode === 'create' ? 'Điền thông tin để bắt đầu bán sản phẩm' : `${state.product.sku} · ${state.product.name}`,
+    description: state.mode === 'create' ? 'Điền thông tin để bắt đầu bán sản phẩm' : `${state.product.barcode} | ${state.product.name}`,
     submitLabel: isEdit ? 'Lưu thay đổi' : 'Thêm sản phẩm',
   }
 }

@@ -12,16 +12,21 @@ export function useCategoryList() {
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState<CategoryStatus | 'all'>('all')
 
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
     setLoading(true)
-    categoryService
-      .list()
-      .then(setItems)
-      .catch((e: unknown) => toast.error(errorMessage(e, 'Không tải được danh mục')))
-      .finally(() => setLoading(false))
+    try {
+      const result = await categoryService.list()
+      setItems(result)
+      return true
+    } catch (e) {
+      toast.error(errorMessage(e, 'Không tải được danh mục'))
+      return false
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  useEffect(load, [load])
+  useEffect(() => { void load() }, [load])
 
   const sorted = useMemo(() => sortCategories(items), [items])
   const filtered = useMemo(

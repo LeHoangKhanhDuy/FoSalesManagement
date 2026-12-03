@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
 import { Printer } from 'lucide-react'
+import { DamagePhoto } from '@/modules/purchasing/components/DamagePhotoField'
 import { ProductCode } from '@/components/common/ProductCode'
 import { Drawer } from '@/components/ui/Drawer'
 import { Button } from '@/components/ui/Button'
@@ -31,6 +32,7 @@ export function GoodsReceiptDetails({ row, onClose }: { row: ReceiptRow; onClose
             <div className="min-w-0 flex-1 space-y-1">
               <p className="font-semibold break-words">{line.name}</p>
               {line.barcode && <ProductCode barcode={line.barcode} />}
+              {line.damageImageUrl && <DamagePhoto url={line.damageImageUrl} name={line.name} />}
             </div>
             <div className="space-y-1 text-right text-xs text-slate-600 tabular-nums">
               <p className="font-semibold text-slate-800">Đã nhập {line.acceptedQty} {line.unit}</p>
