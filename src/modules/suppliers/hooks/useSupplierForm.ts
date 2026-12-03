@@ -7,7 +7,7 @@ export type Errors = Partial<Record<keyof SupplierFormValues, string>>
 
 const digits = (v = '') => v.replace(/\D/g, '')
 
-const validate = (v: SupplierFormValues, isCreate: boolean): Errors => {
+const validate = (v: SupplierFormValues): Errors => {
   const e: Errors = {}
   if (!v.name.trim()) e.name = 'Nhập tên nhà cung cấp'
   else if (v.name.trim().length < 2) e.name = 'Tên tối thiểu 2 ký tự'
@@ -18,17 +18,15 @@ const validate = (v: SupplierFormValues, isCreate: boolean): Errors => {
   else if (!/^0\d{9}$/.test(phone)) e.phone = 'Số điện thoại gồm 10 số, bắt đầu bằng 0'
   if (v.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = 'Email không hợp lệ'
   if (!v.address.trim()) e.address = 'Nhập địa chỉ'
-  const tax = digits(v.taxCode)
+  const tax = v.taxCode?.replace(/\s/g, '') ?? ''
   if (v.taxCode?.trim() && !/^\d{10}(\d{3})?$/.test(tax)) e.taxCode = 'Mã số thuế gồm 10 hoặc 13 số'
-  if (v.bankAccount?.trim() && !/^\d{6,19}$/.test(digits(v.bankAccount))) e.bankAccount = 'Số tài khoản từ 6–19 chữ số'
-  if (isCreate) {
-    if (!v.taxCode?.trim()) e.taxCode = 'Nhập mã số thuế'
-    if (!v.email?.trim()) e.email = 'Nhập email đặt hàng'
-    if (!v.categoryIds.length) e.categoryIds = 'Chọn ít nhất một nhóm hàng cung cấp'
-    if (!v.bankName?.trim()) e.bankName = 'Nhập tên ngân hàng'
-    if (!v.bankAccount?.trim()) e.bankAccount = 'Nhập số tài khoản'
-    if (!v.bankHolder?.trim()) e.bankHolder = 'Nhập tên chủ tài khoản'
-  }
+  if (v.bankAccount?.trim() && !/^\d{6,19}$/.test(v.bankAccount.replace(/\s/g, ''))) e.bankAccount = 'Số tài khoản từ 6–19 chữ số'
+  if (!v.taxCode?.trim()) e.taxCode = 'Nhập mã số thuế'
+  if (!v.email?.trim()) e.email = 'Nhập email đặt hàng'
+  if (!v.categoryIds.length) e.categoryIds = 'Chọn ít nhất một nhóm hàng cung cấp'
+  if (!v.bankName?.trim()) e.bankName = 'Nhập tên ngân hàng'
+  if (!v.bankAccount?.trim()) e.bankAccount = 'Nhập số tài khoản'
+  if (!v.bankHolder?.trim()) e.bankHolder = 'Nhập tên chủ tài khoản'
   if (v.status === 'suspended' && !v.suspendReason?.trim()) e.suspendReason = 'Nhập lý do tạm ngưng'
   return e
 }
@@ -51,8 +49,8 @@ export function useSupplierForm(state: NonNullable<SupplierFormState>, serverErr
     const server = serverError
       ? Object.fromEntries(Object.entries(serverError.errors).filter(([k]) => JSON.stringify(values[k as keyof SupplierFormValues]) === JSON.stringify(serverError.values[k as keyof SupplierFormValues])))
       : {}
-    return { ...server, ...(submitted ? validate(values, isCreate) : {}) }
-  }, [submitted, values, serverError, isCreate])
+    return { ...server, ...(submitted ? validate(values) : {}) }
+  }, [submitted, values, serverError])
 
   const set = <K extends keyof SupplierFormValues>(key: K, value: SupplierFormValues[K]) => setValues((v) => ({ ...v, [key]: value }))
 
@@ -61,7 +59,7 @@ export function useSupplierForm(state: NonNullable<SupplierFormState>, serverErr
 
   const submit = () => {
     setSubmitted(true)
-    if (Object.keys(validate(values, isCreate)).length) return
+    if (Object.keys(validate(values)).length) return
     onSubmit(values)
   }
 

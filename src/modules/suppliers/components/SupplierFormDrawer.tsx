@@ -68,7 +68,7 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
           <Field label="Mã NCC" error={errors.code}>
             {text('code', 'Để trống để tự sinh', 'uppercase placeholder:normal-case')}
           </Field>
-          <Field label="Mã số thuế" required={!isEdit} error={errors.taxCode}>
+          <Field label="Mã số thuế" required error={errors.taxCode}>
             {text('taxCode', '10 hoặc 13 số')}
           </Field>
           <Field label="Địa chỉ" required error={errors.address} className="col-span-2">
@@ -85,13 +85,13 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
           <Field label="Số điện thoại" required error={errors.phone}>
             <input inputMode="tel" value={values.phone} onChange={(e) => set('phone', e.target.value.replace(/[^\d\s]/g, ''))} placeholder="09xx xxx xxx" className={inputClass(errors.phone)} />
           </Field>
-          <Field label="Email đặt hàng" required={!isEdit} error={errors.email} className="col-span-2">
+          <Field label="Email đặt hàng" required error={errors.email} className="col-span-2">
             {text('email', 'order@nhacungcap.vn')}
           </Field>
         </div>
       </FormSection>
 
-      <FormSection title={`Nhóm hàng cung cấp${values.categoryIds.length ? ` (${values.categoryIds.length})` : ''}${isEdit ? '' : ' *'}`}>
+      <FormSection title={`Nhóm hàng cung cấp${values.categoryIds.length ? ` (${values.categoryIds.length})` : ''} *`}>
         {errors.categoryIds && <p className="mb-2 text-xs font-medium text-rose-500">{errors.categoryIds}</p>}
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => {
@@ -100,6 +100,8 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
               <button
                 key={c.id}
                 type="button"
+                disabled={isEdit && active && values.categoryIds.length === 1}
+                aria-pressed={active}
                 onClick={() => toggleCategory(c.id)}
                 className={cn('flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition', active ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-slate-200 text-slate-600 hover:border-slate-300')}
               >
@@ -127,11 +129,11 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
           </div>
         </Field>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <Field label="Ngân hàng" required={!isEdit} error={errors.bankName}>{text('bankName', 'VD: Vietcombank')}</Field>
-          <Field label="Số tài khoản" required={!isEdit} error={errors.bankAccount}>
+          <Field label="Ngân hàng" required error={errors.bankName}>{text('bankName', 'VD: Vietcombank')}</Field>
+          <Field label="Số tài khoản" required error={errors.bankAccount}>
             {text('bankAccount', 'Số tài khoản nhận tiền')}
           </Field>
-          <Field label="Chủ tài khoản" required={!isEdit} error={errors.bankHolder} className="col-span-2">
+          <Field label="Chủ tài khoản" required error={errors.bankHolder} className="col-span-2">
             {text('bankHolder', 'Tên in trên tài khoản', 'uppercase placeholder:normal-case')}
           </Field>
         </div>
