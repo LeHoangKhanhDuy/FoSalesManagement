@@ -10,6 +10,7 @@ import { Pagination } from '@/components/ui/Pagination'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useQuery } from '@/hooks/useQuery'
 import { formatCurrency, formatDateTime } from '@/lib/format'
+import { RestockBadge } from '@/modules/orders/components/RestockBadge'
 import { ReturnDetailDrawer } from '@/modules/orders/components/ReturnDetailDrawer'
 import { returnsService, type ReturnSummary } from '@/modules/orders/services/returns.service'
 import { PAGE_SIZE } from '@/modules/orders/utils/orders.utils.ts'
@@ -89,7 +90,7 @@ export default function ReturnsPage() {
                 <table aria-label="Danh sách phiếu trả hàng" className="w-full min-w-[820px] text-left text-sm">
                   <thead className="bg-slate-50 text-[11px] tracking-wider text-slate-500 uppercase">
                     <tr>
-                      {['STT', 'Mã phiếu trả', 'Hóa đơn gốc', 'Khách hàng', 'Ngày trả', 'SL trả', 'Phương thức hoàn', 'Tổng giá trị hoàn'].map((label) => (
+                      {['STT', 'Mã phiếu trả', 'Hóa đơn gốc', 'Khách hàng', 'Ngày trả', 'SL trả', 'Trạng thái', 'Phương thức hoàn', 'Tổng giá trị hoàn'].map((label) => (
                         <th scope="col" key={label} className="px-4 py-3 whitespace-nowrap first:w-14 first:text-center last:text-right">
                           {label}
                         </th>
@@ -109,6 +110,7 @@ export default function ReturnsPage() {
                         <td className="px-4 py-3">{row.customer?.name ?? 'Khách lẻ'}</td>
                         <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(new Date(row.createdAt))}</td>
                         <td className="px-4 py-3">{row.itemCount}</td>
+                        <td className="whitespace-nowrap px-4 py-3"><RestockBadge status={row.restockStatus} /></td>
                         <td className="px-4 py-3">{row.refundMethodLabel}</td>
                         <td className="px-4 py-3 text-right font-bold text-slate-900">{formatCurrency(row.refundTotal)}</td>
                       </tr>

@@ -1,3 +1,6 @@
+import { ProductCode } from '@/components/common/ProductCode'
+import { ProductThumb } from '@/modules/sales/components/ProductThumb'
+import { RestockBadge } from '@/modules/orders/components/RestockBadge'
 import { Drawer } from '@/components/ui/Drawer'
 import { FormSection } from '@/components/ui/FormField'
 import { RetryButton } from '@/components/common/RetryButton'
@@ -23,13 +26,21 @@ export function ReturnDetailDrawer({ receipt, onClose }: { receipt: ReturnSummar
               ].map(([label, value]) => (
                 <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd className="break-words">{value || '—'}</dd></div>
               ))}
+              <div>
+                <dt className="text-xs text-slate-500">Trạng thái</dt>
+                <dd><RestockBadge status={data.restockStatus} /></dd>
+              </div>
             </dl>
           </FormSection>
           <FormSection title={`Sản phẩm trả (${data.lines.length})`}>
             <ol className="space-y-2">
-              {data.lines.map((line, index) => (
-                <li key={line.orderLineId} className="flex justify-between gap-3 rounded-lg border border-slate-200 p-3 text-sm">
-                  <div><p className="font-semibold">{index + 1}. {line.name}</p><p className="text-xs text-slate-500">{line.sku} | {line.restock ? 'Nhập lại kho' : 'Không nhập lại kho'}</p></div>
+              {data.lines.map((line) => (
+                <li key={line.orderLineId} className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+                  <ProductThumb categoryId={line.categoryId ?? ''} image={line.image ?? undefined} alt={line.name} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{line.name}</p>
+                    {line.barcode && <ProductCode barcode={line.barcode} />}
+                  </div>
                   <div className="shrink-0 text-right"><strong>{formatCurrency(line.refundAmount)}</strong><p className="text-xs text-slate-500">{line.quantity} {line.unit} × {formatCurrency(line.price)}</p></div>
                 </li>
               ))}
