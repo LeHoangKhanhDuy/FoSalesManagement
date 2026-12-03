@@ -80,7 +80,7 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
                       <p className="truncate font-medium text-slate-800">{o.supplierName}</p>
                     </Td>
                     <Td className="whitespace-nowrap text-slate-600">
-                      {totals.lines} SP · {totals.orderedQty} đv
+                      {totals.lines} SP | {totals.orderedQty} kiện
                     </Td>
                     <Td>
                       <div className="w-36">

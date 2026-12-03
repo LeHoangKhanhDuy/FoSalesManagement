@@ -52,6 +52,7 @@ export const StockFilters = memo(function StockFilters({ filters, categories, co
           icon={Tags}
           label={categoryLabel}
           title="Danh mục"
+          optionsClassName="scrollbar-none grid max-h-[min(25rem,calc(100dvh-6rem))] auto-rows-[2.5rem] overflow-y-auto overscroll-contain"
           value={filters.categoryId}
           options={categories.map((c) => ({ value: c.id, label: c.id === 'all' ? 'Tất cả danh mục' : c.name }))}
           onChange={(v) => onChange('categoryId', v)}

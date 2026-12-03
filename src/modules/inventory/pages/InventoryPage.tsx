@@ -48,7 +48,7 @@ export default function InventoryPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Quản lý tồn kho</h1>
+          <h1 className="text-[22px] font-bold tracking-tight text-slate-900 uppercase">Quản lý tồn kho</h1>
           <p className="text-sm text-slate-500">Theo dõi số lượng, cảnh báo sắp hết và lịch sử xuất nhập của từng sản phẩm</p>
         </div>
         <RefreshButton onRefresh={reload} loading={reloading} showLabel />
@@ -65,7 +65,7 @@ export default function InventoryPage() {
       />
 
       <Card className="overflow-hidden">
-        <div className="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-100 px-4">
+        <div className="flex gap-1 overflow-x-auto whitespace-nowrap px-4">
           {TABS.map(({ value, label, icon: Icon }) => {
             const active = tab === value
             return (
