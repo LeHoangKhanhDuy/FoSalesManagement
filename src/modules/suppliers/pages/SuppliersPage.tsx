@@ -22,7 +22,7 @@ export default function SuppliersPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Nhà cung cấp</h1>
+          <h1 className="text-[22px] font-bold tracking-tight text-slate-900 uppercase">Nhà cung cấp</h1>
           <p className="text-sm text-slate-500">Quản lý thông tin, đơn đặt hàng và công nợ phải trả nhà cung cấp</p>
         </div>
         <div className="flex items-center gap-2">

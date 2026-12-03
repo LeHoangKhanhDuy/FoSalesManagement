@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { AlarmClock, HandCoins, PackageCheck, Truck, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { formatCompact, formatNumber } from '@/lib/format'
+import { formatCurrency, formatNumber } from '@/lib/format'
 
 interface Stats {
   total: number
@@ -33,12 +33,25 @@ export const SupplierStats = memo(function SupplierStats({ stats, loading, onSho
   }
 
   const items: { label: string; value: string; hint: string; icon: LucideIcon; tone: string; action?: () => void; alert?: boolean }[] = [
-    { label: 'Nhà cung cấp', value: formatNumber(stats.total), hint: stats.suspended ? `${stats.active} đang hợp tác · ${stats.suspended} tạm ngưng` : `${stats.active} đang hợp tác`, icon: Truck, tone: 'bg-primary-50 text-primary-600' },
-    { label: 'Nhập hàng 30 ngày', value: formatCompact(stats.purchased30), hint: `${stats.openOrders} đơn đang chờ giao`, icon: PackageCheck, tone: 'bg-sky-50 text-sky-600' },
-    { label: 'Nợ phải trả', value: formatCompact(stats.debt), hint: `${stats.debtors} nhà cung cấp còn nợ`, icon: HandCoins, tone: 'bg-amber-50 text-amber-600', action: onShowDebt },
+    {
+      label: 'Nhà cung cấp',
+      value: formatNumber(stats.total),
+      hint: stats.suspended ? `${stats.active} đang hợp tác · ${stats.suspended} tạm ngưng` : `${stats.active} đang hợp tác`,
+      icon: Truck,
+      tone: 'bg-primary-50 text-primary-600',
+    },
+    { label: 'Nhập hàng 30 ngày', value: formatCurrency(stats.purchased30), hint: `${stats.openOrders} đơn đang chờ giao`, icon: PackageCheck, tone: 'bg-sky-50 text-sky-600' },
+    {
+      label: 'Nợ phải trả',
+      value: formatCurrency(stats.debt),
+      hint: `${stats.debtors} nhà cung cấp còn nợ`,
+      icon: HandCoins,
+      tone: 'bg-amber-50 text-amber-600',
+      action: onShowDebt,
+    },
     {
       label: 'Quá hạn thanh toán',
-      value: formatCompact(stats.overdue),
+      value: formatCurrency(stats.overdue),
       hint: stats.overdueCount ? `${stats.overdueCount} nhà cung cấp cần trả ngay` : 'Không có khoản quá hạn',
       icon: AlarmClock,
       tone: 'bg-rose-50 text-rose-500',
