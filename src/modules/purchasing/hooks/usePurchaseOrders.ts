@@ -1,3 +1,4 @@
+import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PATHS } from '@/routes/paths'
@@ -45,7 +46,7 @@ export function usePurchaseOrders(receivingOnly: boolean) {
     window.addEventListener('focus', reloadList)
     return () => window.removeEventListener('focus', reloadList)
   }, [receivingOnly, reloadList])
-  const reload = () => { list.reload(); summary.reload() }
+  const reload = () => reloadTogether(list.reload(), summary.reload())
   useEffect(() => {
     if (list.data?.page === page && !list.loading) {
       const last = Math.max(1, Math.ceil(list.data.total / PO_PAGE_SIZE))

@@ -1,3 +1,4 @@
+import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner'
@@ -43,9 +44,7 @@ export function useProductsPage() {
   }, [])
 
   const reload = useCallback(() => {
-    reloadList()
-    reloadStats()
-    reloadCatalog()
+    return reloadTogether(reloadList(), reloadStats(), reloadCatalog())
   }, [reloadList, reloadStats, reloadCatalog])
 
   const actions = useProductActions({

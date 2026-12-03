@@ -1,3 +1,4 @@
+import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useDebounce } from '@/hooks/useDebounce'
@@ -32,11 +33,7 @@ export function usePromotionsPage() {
   useEffect(() => {
     if (!list.loading && list.data && page > lastPage) setPage(lastPage)
   }, [page, lastPage, list.loading, list.data])
-  const reload = () => {
-    list.reload()
-    summary.reload()
-    if (detailId) detail.reload()
-  }
+  const reload = () => reloadTogether(list.reload(), summary.reload(), ...(detailId ? [detail.reload()] : []))
 
   const updateFilter = useCallback(<K extends keyof PromotionFilters>(key: K, value: PromotionFilters[K]) => {
     setFilters((f) => ({ ...f, [key]: value }))

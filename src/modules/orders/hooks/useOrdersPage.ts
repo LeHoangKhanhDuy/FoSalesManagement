@@ -1,3 +1,4 @@
+import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useDebounce } from '@/hooks/useDebounce'
@@ -35,9 +36,9 @@ export function useOrdersPage() {
   const selectedId = detail.summary?.id
   const refresh = useCallback(
     (orderId?: string) => {
-      reloadList()
-      reloadStats()
+      const requests = reloadTogether(reloadList(), reloadStats())
       if (orderId && orderId === selectedId) reloadDetail()
+      return requests
     },
     [reloadList, reloadStats, reloadDetail, selectedId],
   )

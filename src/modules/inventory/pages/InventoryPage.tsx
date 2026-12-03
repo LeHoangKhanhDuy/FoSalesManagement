@@ -1,5 +1,5 @@
-import { Boxes, FileText, History, RefreshCw, Truck, type LucideIcon } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { Boxes, FileText, History, Truck, type LucideIcon } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
 import { cn } from '@/lib/cn'
 import { AdjustStockModal } from '@/modules/inventory/components/AdjustStockModal'
@@ -51,9 +51,7 @@ export default function InventoryPage() {
           <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Quản lý tồn kho</h1>
           <p className="text-sm text-slate-500">Theo dõi số lượng, cảnh báo sắp hết và lịch sử xuất nhập của từng sản phẩm</p>
         </div>
-        <Button variant="outline" leftIcon={<RefreshCw className={reloading ? 'size-4 animate-spin' : 'size-4'} />} onClick={reload}>
-          Tải lại
-        </Button>
+        <RefreshButton onRefresh={reload} loading={reloading} showLabel />
       </div>
 
       <InventoryStats

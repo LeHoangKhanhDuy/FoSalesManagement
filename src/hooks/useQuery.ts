@@ -14,14 +14,18 @@ export function useQuery<T, P>(fetcher: (params: P) => Promise<T>, params: P, op
   const load = useCallback(() => {
     const id = ++latest.current
     setLoading(true)
-    fetcherRef
+    return fetcherRef
       .current(JSON.parse(key) as P)
       .then((res) => {
-        if (id !== latest.current) return
+        if (id !== latest.current) return false
         setData(res)
         setError(undefined)
+        return true
       })
-      .catch((e: unknown) => id === latest.current && setError(errorMessage(e, errorText)))
+      .catch((e: unknown) => {
+        if (id === latest.current) setError(errorMessage(e, errorText))
+        return false
+      })
       .finally(() => id === latest.current && setLoading(false))
   }, [key, errorText])
 

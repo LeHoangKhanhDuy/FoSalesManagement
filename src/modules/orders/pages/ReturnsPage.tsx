@@ -1,8 +1,8 @@
+import { RefreshButton } from '@/components/common/RefreshButton'
 import { useState } from 'react'
-import { RefreshCw, Search, Undo2 } from 'lucide-react'
+import { Search, Undo2 } from 'lucide-react'
 import { RetryButton } from '@/components/common/RetryButton'
 import { Card } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -29,7 +29,7 @@ export default function ReturnsPage() {
     <div className="flex flex-col gap-4">
       <div className="flex items-end justify-between gap-3">
         <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Quản lý trả hàng</h1>
-        <Button variant="outline" size="icon" aria-label="Tải lại" title="Tải lại" onClick={reload}><RefreshCw className={loading ? 'size-4 animate-spin' : 'size-4'} /></Button>
+        <RefreshButton onRefresh={reload} loading={loading} />
       </div>
       <Card className="overflow-hidden">
         <div className="flex flex-wrap items-center gap-2.5 p-4">

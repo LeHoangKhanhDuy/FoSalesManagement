@@ -1,6 +1,5 @@
 import { memo } from 'react'
 import { ArrowDownUp, ArrowRight, CalendarDays, RotateCcw, Search, Wallet, X, type LucideIcon } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { FilterDropdown } from '@/components/ui/Dropdown'
 import { Input } from '@/components/ui/Input'
@@ -97,7 +96,6 @@ export const OrderToolbar = memo(function OrderToolbar({
               )
             }
           />
-          <Button type="submit" variant="outline" loading={lookingUp} disabled={!filters.keyword.trim()}>Tra mã đơn</Button>
         </form>
         <FilterDropdown
           icon={CalendarDays}

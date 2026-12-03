@@ -1,4 +1,5 @@
-import { Boxes, ChartColumn, Plus, RefreshCw, type LucideIcon } from 'lucide-react'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { Boxes, ChartColumn, Plus, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { cn } from '@/lib/cn'
@@ -26,9 +27,7 @@ export default function CategoriesPage() {
           <p className="text-sm text-slate-500">Thiết lập nhóm hàng và đơn vị tính dùng chung cho sản phẩm</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={reload} title="Tải lại" aria-label="Tải lại">
-            <RefreshCw className={loading ? 'size-4 animate-spin' : 'size-4'} />
-          </Button>
+          <RefreshButton onRefresh={reload} loading={loading} />
           <Button leftIcon={<Plus className="size-4" />} onClick={openCreate}>
             {tab === 'categories' ? 'Thêm danh mục' : 'Thêm đơn vị'}
           </Button>

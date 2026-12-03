@@ -20,17 +20,22 @@ export function useSessions() {
   const [target, setTarget] = useState<RevokeTarget | null>(null)
   const [revoking, setRevoking] = useState(false)
 
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
     setLoading(true)
     setError(undefined)
-    profileService
-      .sessions()
-      .then((list) => setSessions(sortSessions(list)))
-      .catch((e: unknown) => setError(errorMessage(e, 'Không tải được danh sách thiết bị')))
-      .finally(() => setLoading(false))
+    try {
+      const result = await profileService.sessions()
+      setSessions(sortSessions(result))
+      return true
+    } catch (e) {
+      setError(errorMessage(e, 'Không tải được danh sách thiết bị'))
+      return false
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  useEffect(load, [load])
+  useEffect(() => { void load() }, [load])
 
   const others = useMemo(() => sessions.filter((s) => !s.current), [sessions])
 

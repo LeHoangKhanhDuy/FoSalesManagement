@@ -1,4 +1,5 @@
-import { CalendarDays, Download, FileText, RefreshCw, Store, Tag } from 'lucide-react'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { CalendarDays, Download, FileText, Store, Tag } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { FilterDropdown } from '@/components/ui/Dropdown'
@@ -98,9 +99,7 @@ export function RevenueToolbar({ admin, filters }: { admin: boolean; filters: Re
         onChange={selectChannel}
       />
       <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
-        <Button className="h-11" variant="outline" loading={loading} onClick={reload} leftIcon={<RefreshCw className="size-4" />}>
-          Tải lại
-        </Button>
+        <RefreshButton onRefresh={reload} loading={loading} showLabel className="h-11" />
         <Button className="h-11" variant="outline" disabled={!ready} onClick={exportReport} leftIcon={<Download className="size-4" />}>
           Xuất Excel
         </Button>

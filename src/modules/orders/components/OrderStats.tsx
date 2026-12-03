@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { CircleX, Clock, DollarSign, ReceiptText, type LucideIcon } from 'lucide-react'
 import { RetryButton } from '@/components/common/RetryButton'
 import { cn } from '@/lib/cn'
-import { formatCompact, formatCurrency, formatNumber } from '@/lib/format'
+import { formatCurrency, formatNumber } from '@/lib/format'
 import type { OrderStats as Stats } from '@/modules/orders/types/orders.types'
 
 interface StatItem {
@@ -43,7 +43,7 @@ export const OrderStats = memo(function OrderStats({ stats, loading, error, onRe
   const items: StatItem[] = [
     {
       label: 'Tổng doanh thu',
-      value: formatCompact(stats.revenue),
+      value: formatCurrency(stats.revenue),
       hint: 'Từ đơn đã thanh toán',
       icon: DollarSign,
       tone: 'bg-primary-50 text-primary-600',
@@ -65,7 +65,7 @@ export const OrderStats = memo(function OrderStats({ stats, loading, error, onRe
     {
       label: 'Hủy / Hoàn tiền',
       value: formatNumber(stats.cancelled + stats.refunded),
-      hint: `${formatCurrency(stats.cancelledAmount)} hủy · ${formatCurrency(stats.refundedAmount)} hoàn`,
+      hint: `${formatCurrency(stats.cancelledAmount)} hủy đơn | ${formatCurrency(stats.refundedAmount)} hoàn tiền`,
       icon: CircleX,
       tone: 'bg-rose-50 text-rose-500',
     },

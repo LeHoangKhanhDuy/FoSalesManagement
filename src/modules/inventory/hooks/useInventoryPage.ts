@@ -1,3 +1,4 @@
+import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -93,12 +94,8 @@ export function useInventoryPage() {
   }
 
   const reload = () => {
-    reloadStats()
-    categories.reload()
-    if (tab === 'history') history.reload()
-    else if (tab === 'receipts') receipts.reload()
-    else if (tab === 'purchasing' || tab === 'ordering') purchasing.reload()
-    else reloadStock()
+    const reloadTab = { history: history.reload, receipts: receipts.reload, purchasing: purchasing.reload, ordering: purchasing.reload, stock: reloadStock }[tab]
+    return reloadTogether(reloadStats(), categories.reload(), reloadTab())
   }
 
   return {

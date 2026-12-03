@@ -17,16 +17,21 @@ export function useUnitManager() {
   const [deleteTarget, setDeleteTarget] = useState<UnitRecord | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
     setLoading(true)
-    unitService
-      .list()
-      .then((list) => setItems(sortUnits(list)))
-      .catch((e: unknown) => toast.error(errorMessage(e, 'Không tải được đơn vị tính')))
-      .finally(() => setLoading(false))
+    try {
+      const result = await unitService.list()
+      setItems(sortUnits(result))
+      return true
+    } catch (e) {
+      toast.error(errorMessage(e, 'Không tải được đơn vị tính'))
+      return false
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  useEffect(load, [load])
+  useEffect(() => { void load() }, [load])
 
   const filtered = useMemo(() => items.filter((u) => matchKeyword(keyword, u.name, u.description)), [items, keyword])
 
