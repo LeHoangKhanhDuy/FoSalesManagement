@@ -1,4 +1,5 @@
-import { Download, Plus, RefreshCw } from 'lucide-react'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { Download, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Pagination } from '@/components/ui/Pagination'
@@ -21,13 +22,11 @@ export default function SuppliersPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Nhà cung cấp</h1>
+          <h1 className="text-[22px] font-bold tracking-tight text-slate-900 uppercase">Nhà cung cấp</h1>
           <p className="text-sm text-slate-500">Quản lý thông tin, đơn đặt hàng và công nợ phải trả nhà cung cấp</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={page.reload} title="Tải lại" aria-label="Tải lại">
-            <RefreshCw className={page.reloading ? 'size-4 animate-spin' : 'size-4'} />
-          </Button>
+          <RefreshButton onRefresh={page.reload} loading={page.reloading} />
           <Button variant="outline" leftIcon={<Download className="size-4" />} loading={page.exporting} onClick={page.exportCsv}>
             Xuất Excel
           </Button>

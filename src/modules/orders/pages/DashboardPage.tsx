@@ -1,5 +1,5 @@
-import { Banknote, Package, ReceiptText, RefreshCw, UsersRound } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { Banknote, Package, ReceiptText, UsersRound } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
 import { useQuery } from '@/hooks/useQuery'
 import { formatCurrency, formatNumber } from '@/lib/format'
@@ -21,7 +21,7 @@ export default function DashboardPage() {
           <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Tổng quan kinh doanh</h1>
           <p className="text-sm text-slate-500">Thống kê bán hàng hôm nay</p>
         </div>
-        <Button variant="outline" loading={loading} onClick={reload} leftIcon={<RefreshCw className="size-4" />}>Tải lại</Button>
+        <RefreshButton onRefresh={reload} loading={loading} showLabel />
       </header>
       {error && <p role="alert" className="rounded-lg bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
       {(data || loading) && <div aria-busy={loading} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { Hourglass, PackageX, Boxes, TriangleAlert, Warehouse, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { formatCompact, formatNumber } from '@/lib/format'
+import { formatCurrency, formatNumber } from '@/lib/format'
 import type { InventoryStats as Stats, StockLevelFilter } from '@/modules/inventory/types/inventory.types'
 import { SLOW_DAYS } from '@/modules/inventory/utils/inventory.utils'
 
@@ -14,7 +14,7 @@ interface InventoryStatsProps {
 
 export const InventoryStats = memo(function InventoryStats({ stats, loading, active, onSelect }: InventoryStatsProps) {
   const items: { label: string; value: string; hint: string; icon: LucideIcon; tone: string; level?: StockLevelFilter }[] = [
-    { label: 'Giá trị tồn kho', value: formatCompact(stats.stockValue), hint: 'Tính theo giá vốn', icon: Warehouse, tone: 'bg-primary-50 text-primary-600' },
+    { label: 'Giá trị tồn kho', value: formatCurrency(stats.stockValue), hint: 'Tính theo giá vốn', icon: Warehouse, tone: 'bg-primary-50 text-primary-600' },
     { label: 'Mặt hàng', value: formatNumber(stats.skuCount), hint: `${formatNumber(stats.units)} đơn vị trong kho`, icon: Boxes, tone: 'bg-sky-50 text-sky-600', level: 'all' },
     { label: 'Sắp hết hàng', value: formatNumber(stats.low), hint: 'Dưới mức tối thiểu', icon: TriangleAlert, tone: 'bg-amber-50 text-amber-600', level: 'low' },
     { label: 'Hết hàng', value: formatNumber(stats.out), hint: 'Cần nhập ngay', icon: PackageX, tone: 'bg-rose-50 text-rose-500', level: 'out' },

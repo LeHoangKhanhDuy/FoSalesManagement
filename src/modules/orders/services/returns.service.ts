@@ -2,7 +2,10 @@ import { http } from '@/lib/http'
 import type { Paginated } from '@/types/common'
 import type { OrderReturn } from '@/modules/orders/types/orders.types'
 
+export type RestockStatus = 'all' | 'partial' | 'none'
+
 interface ReturnReceipt extends OrderReturn {
+  restockStatus: RestockStatus | null
   orderCode: string
   orderCreatedAt: string
   customer: { name: string; phone: string | null } | null
@@ -25,7 +28,9 @@ interface ReturnDetail extends ReturnReceipt {
   lines: {
     orderLineId: string
     name: string
-    sku: string
+    barcode: string | null
+    image: string | null
+    categoryId: string | null
     unit: string
     price: number
     quantity: number

@@ -1,3 +1,4 @@
+import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@/hooks/useQuery'
 import { toast } from 'sonner'
@@ -34,12 +35,7 @@ export function useCustomersPage() {
   const stats = summary.data ?? { total: 0, active30: 0, returning: 0, new30: 0, points: 0, birthday: 0 }
   const detailQuery = useQuery(customersService.detail, detailId ?? '', { enabled: !!detailId })
   const attempt = useRef({ signature: '', key: '' })
-  const reload = () => {
-    list.reload()
-    summary.reload()
-    membership.reload()
-    if (detailId) detailQuery.reload()
-  }
+  const reload = () => reloadTogether(list.reload(), summary.reload(), membership.reload(), ...(detailId ? [detailQuery.reload()] : []))
   useEffect(() => {
     const last = Math.max(1, Math.ceil(total / CUSTOMER_PAGE_SIZE))
     if (view === 'customers' && list.data && !list.loading && page > last) setPage(last)

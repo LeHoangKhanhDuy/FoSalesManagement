@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { PackageCheck, PackageX, TriangleAlert, Warehouse, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { formatCompact, formatNumber } from '@/lib/format'
+import { formatCurrency, formatNumber } from '@/lib/format'
 import type { ProductStats as Stats, StockFilter } from '@/modules/products/types/products.types'
 
 interface ProductStatsProps {
@@ -31,7 +31,7 @@ export const ProductStats = memo(function ProductStats({ stats, loading, onStock
     },
     {
       label: 'Giá trị tồn kho',
-      value: formatCompact(stats.inventoryValue),
+      value: formatCurrency(stats.inventoryValue),
       hint: `${formatNumber(stats.inventoryUnits)} đơn vị hàng`,
       icon: Warehouse,
       tone: 'bg-sky-50 text-sky-600',

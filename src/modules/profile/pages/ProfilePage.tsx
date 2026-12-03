@@ -1,3 +1,4 @@
+import { RefreshButton } from '@/components/common/RefreshButton'
 import { CircleAlert, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { AccountActivityCard } from '@/modules/profile/components/AccountActivityCard'
@@ -17,9 +18,7 @@ export default function ProfilePage() {
           <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Hồ sơ cá nhân</h1>
           <p className="text-sm text-slate-500">Quản lý thông tin tài khoản và bảo mật đăng nhập</p>
         </div>
-        <Button variant="outline" size="icon" onClick={reload} title="Tải lại" aria-label="Tải lại">
-          <RefreshCw className={loading ? 'size-4 animate-spin' : 'size-4'} />
-        </Button>
+        <RefreshButton onRefresh={reload} loading={loading} />
       </div>
 
       {error && !profile ? (

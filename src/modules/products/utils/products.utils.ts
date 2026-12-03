@@ -47,7 +47,7 @@ export const EMPTY_FORM: ProductFormValues = {
   barcode: '',
   price: 0,
   originalPrice: 0,
-  costPrice: 0,
+  costPrice: null,
   minStock: LOW_STOCK_THRESHOLD,
   stock: 0,
   image: '',
@@ -72,7 +72,7 @@ export const toListParams = (f: ProductFilters, keyword: string, page: number, p
 export const getStockLevel = (stock: number, minStock = LOW_STOCK_THRESHOLD): StockLevel =>
   stock <= 0 ? 'out' : stock <= minStock ? 'low' : 'ok'
 
-export const calcMargin = (price: number, cost?: number) => (price > 0 && cost ? Math.round(((price - cost) / price) * 100) : null)
+export const calcMargin = (price: number, cost?: number) => (price > 0 && cost != null ? Math.round(((price - cost) / price) * 100) : null)
 
 export const getCategoryName = (categories: Category[], id: string) => categories.find((c) => c.id === id)?.name ?? '—'
 
@@ -88,7 +88,7 @@ export const productToForm = (p: Product, unitIdByName: (name: string) => string
   barcode: p.barcode,
   price: p.price,
   originalPrice: p.originalPrice ?? 0,
-  costPrice: p.costPrice ?? 0,
+  costPrice: p.costPrice ?? null,
   minStock: p.minStock ?? LOW_STOCK_THRESHOLD,
   stock: p.stock,
   image: p.image ?? '',
@@ -99,7 +99,7 @@ export const productToForm = (p: Product, unitIdByName: (name: string) => string
 })
 
 export const initialFormValues = (state: ProductFormMode, unitIdByName: (name: string) => string | undefined): ProductFormValues => {
-  if (state.mode === 'create') return { ...EMPTY_FORM, barcode: generateBarcode() }
+  if (state.mode === 'create') return { ...EMPTY_FORM }
   const base = productToForm(state.product, unitIdByName)
   return state.mode === 'duplicate' ? { ...base, name: `${base.name} (bản sao)`, sku: '', barcode: '', stock: 0 } : base
 }
@@ -111,7 +111,7 @@ const fullPayload = (v: ProductFormValues): ProductPayload => ({
   unitId: v.unitId,
   price: v.price,
   originalPrice: v.originalPrice > v.price ? v.originalPrice : null,
-  costPrice: v.costPrice || null,
+  costPrice: v.costPrice,
   minStock: v.minStock,
   image: v.image.trim() || null,
   imageFit: v.imageFit,
@@ -132,7 +132,7 @@ export const toUpdatePayload = (v: ProductFormValues, original: ProductFormValue
   return v.stock !== original.stock ? { ...changed, stock: v.stock } : changed
 }
 
-export const validateProductForm = (v: ProductFormValues): ProductFormErrors => {
+export const validateProductForm = (v: ProductFormValues, mode: ProductFormMode['mode']): ProductFormErrors => {
   const errors: ProductFormErrors = {}
   const sku = v.sku.trim()
   const barcode = v.barcode.trim()
@@ -141,7 +141,12 @@ export const validateProductForm = (v: ProductFormValues): ProductFormErrors => 
   if (!v.unitId) errors.unitId = 'Vui lòng chọn đơn vị tính'
   if (v.price <= 0) errors.price = 'Giá bán phải lớn hơn 0'
   if (v.originalPrice > 0 && v.originalPrice <= v.price) errors.originalPrice = 'Giá gốc phải lớn hơn giá bán'
-  if (v.costPrice > v.price) errors.costPrice = 'Giá vốn đang cao hơn giá bán'
+  if (mode !== 'edit') {
+    if (!barcode) errors.barcode = 'Vui lòng nhập mã vạch'
+    if (v.costPrice === null) errors.costPrice = 'Vui lòng nhập giá vốn'
+    if (!v.image.trim()) errors.image = 'Vui lòng thêm hình ảnh sản phẩm'
+  }
+  if (v.costPrice !== null && v.costPrice > v.price) errors.costPrice = 'Giá vốn đang cao hơn giá bán'
   if (sku && !/^[A-Za-z0-9._-]{2,32}$/.test(sku)) errors.sku = 'SKU gồm 2–32 ký tự chữ, số, dấu . _ -'
   if (barcode && !/^\d{8,14}$/.test(barcode)) errors.barcode = 'Mã vạch gồm 8–14 chữ số'
   else if (barcode.length === 13 && !isValidEan13(barcode)) errors.barcode = 'Mã EAN-13 sai số kiểm tra (chữ số cuối)'

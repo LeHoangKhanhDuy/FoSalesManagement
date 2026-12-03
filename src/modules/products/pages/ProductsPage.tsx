@@ -1,4 +1,5 @@
-import { Download, Plus, RefreshCw } from 'lucide-react'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { Download, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DeleteProductsModal } from '@/modules/products/components/DeleteProductsModal'
@@ -16,13 +17,11 @@ export default function ProductsPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Quản lý sản phẩm</h1>
+          <h1 className="text-[22px] font-bold tracking-tight text-slate-900 uppercase">Quản lý sản phẩm</h1>
           <p className="text-sm text-slate-500">Quản lý danh sách hàng hóa, giá bán và tồn kho của cửa hàng</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={reload} title="Tải lại" aria-label="Tải lại">
-            <RefreshCw className={list.loading ? 'size-4 animate-spin' : 'size-4'} />
-          </Button>
+          <RefreshButton onRefresh={reload} loading={list.loading} />
           <Button variant="outline" leftIcon={<Download className="size-4" />} loading={exporting} onClick={exportCsv}>
             Xuất Excel
           </Button>

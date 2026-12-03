@@ -23,14 +23,14 @@ export function useProductForm(
     const server = serverError
       ? Object.fromEntries(Object.entries(serverError.errors).filter(([k]) => values[k as keyof ProductFormValues] === serverError.values[k as keyof ProductFormValues]))
       : {}
-    return { ...server, ...(submitted ? validateProductForm(values) : {}) }
-  }, [submitted, values, serverError])
+    return { ...server, ...(submitted ? validateProductForm(values, state.mode) : {}) }
+  }, [submitted, values, serverError, state.mode])
 
   const set: SetProductField = (key, value) => setValues((v) => ({ ...v, [key]: value }))
 
   const submit = () => {
     setSubmitted(true)
-    if (Object.keys(validateProductForm(values)).length > 0) return
+    if (Object.keys(validateProductForm(values, state.mode)).length > 0) return
     onSubmit(values, initial)
   }
 

@@ -1,3 +1,4 @@
+import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -43,8 +44,7 @@ export function useSuppliersPage() {
   )
 
   const refresh = useCallback(() => {
-    reloadList()
-    reloadStats()
+    return reloadTogether(reloadList(), reloadStats())
   }, [reloadList, reloadStats])
 
   const actions = useSupplierActions({
@@ -124,8 +124,7 @@ export function useSuppliersPage() {
     statsLoading: stats.initialLoading,
     categories: categories.data ?? [],
     reload: () => {
-      refresh()
-      categories.reload()
+      return reloadTogether(refresh(), categories.reload())
     },
     reloading: list.loading || stats.loading,
     detail,

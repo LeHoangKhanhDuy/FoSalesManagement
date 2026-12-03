@@ -11,6 +11,7 @@ interface ProductBasicFieldsProps {
   values: ProductFormValues
   errors: ProductFormErrors
   set: SetProductField
+  requireBarcode: boolean
   categories: Category[]
   units: UnitOption[]
 }
@@ -20,12 +21,14 @@ function SelectField({
   placeholder,
   error,
   options,
+  limitVisibleRows,
   onSelect,
 }: {
   value?: string
   placeholder: string
   error?: string
   options: { id: string; name: string }[]
+  limitVisibleRows?: boolean
   onSelect: (id: string) => void
 }) {
   const label = options.find((o) => o.id === value)?.name
@@ -48,9 +51,11 @@ function SelectField({
       }
     >
       {options.length === 0 && <p className="px-3 py-2 text-sm text-slate-400">Chưa có dữ liệu</p>}
-      {options.map((o) => (
-        <DropdownItem key={o.id} label={o.name} active={o.id === value} onClick={() => onSelect(o.id)} />
-      ))}
+      <div className={limitVisibleRows ? 'scrollbar-none grid max-h-[min(25rem,calc(100dvh-3rem))] auto-rows-[2.5rem] overflow-y-auto overscroll-contain' : undefined}>
+        {options.map((o) => (
+          <DropdownItem key={o.id} label={o.name} active={o.id === value} onClick={() => onSelect(o.id)} />
+        ))}
+      </div>
     </Dropdown>
   )
 }
@@ -63,7 +68,7 @@ function GenerateButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-export function ProductBasicFields({ values, errors, set, categories, units }: ProductBasicFieldsProps) {
+export function ProductBasicFields({ values, errors, set, categories, units, requireBarcode }: ProductBasicFieldsProps) {
   const formCategories = categories.filter((c) => c.id !== 'all')
 
   return (
@@ -80,7 +85,7 @@ export function ProductBasicFields({ values, errors, set, categories, units }: P
       </Field>
 
       <Field label="Danh mục" required error={errors.categoryId}>
-        <SelectField value={values.categoryId} placeholder="Chọn danh mục" error={errors.categoryId} options={formCategories} onSelect={(id) => set('categoryId', id)} />
+        <SelectField limitVisibleRows value={values.categoryId} placeholder="Chọn danh mục" error={errors.categoryId} options={formCategories} onSelect={(id) => set('categoryId', id)} />
       </Field>
 
       <Field label="Đơn vị tính" required error={errors.unitId}>
@@ -97,7 +102,7 @@ export function ProductBasicFields({ values, errors, set, categories, units }: P
         />
       </Field>
 
-      <Field label="Mã vạch" error={errors.barcode} hint={<GenerateButton onClick={() => set('barcode', generateBarcode())} />}>
+      <Field label="Mã vạch" required={requireBarcode} error={errors.barcode} hint={<GenerateButton onClick={() => set('barcode', generateBarcode())} />}>
         <input
           inputMode="numeric"
           value={values.barcode}

@@ -1,5 +1,6 @@
+import { RefreshButton } from '@/components/common/RefreshButton'
 import { useMemo } from 'react'
-import { Plus, RefreshCw } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Pagination } from '@/components/ui/Pagination'
@@ -24,9 +25,7 @@ export default function PromotionsPage() {
           <p className="text-sm text-slate-500">Quản lý mã giảm giá và theo dõi lượt sử dụng tại quầy</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={page.reload} title="Tải lại" aria-label="Tải lại">
-            <RefreshCw className={page.loading ? 'size-4 animate-spin' : 'size-4'} />
-          </Button>
+          <RefreshButton onRefresh={page.reload} loading={page.loading} />
           <Button leftIcon={<Plus className="size-4" />} onClick={() => page.openCreate('voucher')}>
             Tạo mã giảm giá
           </Button>
