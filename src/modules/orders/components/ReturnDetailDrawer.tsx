@@ -8,7 +8,7 @@ import { returnsService, type ReturnSummary } from '@/modules/orders/services/re
 export function ReturnDetailDrawer({ receipt, onClose }: { receipt: ReturnSummary; onClose: () => void }) {
   const { data, error, loading, reload } = useQuery(returnsService.detail, receipt.id)
   return (
-    <Drawer open onClose={onClose} title={receipt.code} description={`Phiếu trả hàng · ${formatDateTime(new Date(receipt.createdAt))}`}>
+    <Drawer open onClose={onClose} title={receipt.code} description={`Phiếu trả hàng | ${formatDateTime(new Date(receipt.createdAt))}`}>
       {loading ? <p role="status">Đang tải chi tiết phiếu…</p> : error ? (
         <div role="alert" className="space-y-2"><p>{error}</p><RetryButton onClick={reload} /></div>
       ) : data && (
@@ -29,7 +29,7 @@ export function ReturnDetailDrawer({ receipt, onClose }: { receipt: ReturnSummar
             <ol className="space-y-2">
               {data.lines.map((line, index) => (
                 <li key={line.orderLineId} className="flex justify-between gap-3 rounded-lg border border-slate-200 p-3 text-sm">
-                  <div><p className="font-semibold">{index + 1}. {line.name}</p><p className="text-xs text-slate-500">{line.sku} · {line.restock ? 'Nhập lại kho' : 'Không nhập lại kho'}</p></div>
+                  <div><p className="font-semibold">{index + 1}. {line.name}</p><p className="text-xs text-slate-500">{line.sku} | {line.restock ? 'Nhập lại kho' : 'Không nhập lại kho'}</p></div>
                   <div className="shrink-0 text-right"><strong>{formatCurrency(line.refundAmount)}</strong><p className="text-xs text-slate-500">{line.quantity} {line.unit} × {formatCurrency(line.price)}</p></div>
                 </li>
               ))}
