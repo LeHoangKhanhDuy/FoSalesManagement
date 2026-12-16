@@ -7,6 +7,7 @@ import { MainLayout } from '@/components/layout/MainLayout'
 import { PATHS } from '@/routes/paths'
 
 const RevenuePage = lazy(() => import('@/modules/statistics/pages/RevenuePage'))
+const StoreAdministrationPage = lazy(() => import('@/modules/stores/pages/StoreAdministrationPage'))
 const StoreSettingsPage = lazy(() => import('@/modules/stores/pages/StoreSettingsPage'))
 const LoginPage = lazy(() => import('@/modules/auth/pages/LoginPage'))
 const SalesPage = lazy(() => import('@/modules/sales/pages/SalesPage'))
@@ -157,6 +158,7 @@ export const router = createBrowserRouter([
           </Loadable>
         ),
       },
+      { path: PATHS.storeAdministration, element: <Loadable><StoreAdministrationPage /></Loadable> },
       { path: '/reports/revenue', element: <Navigate to={PATHS.revenueReport} replace /> },
       {
         path: PATHS.settings,

@@ -11,8 +11,8 @@ export function RevenueChart({ points, bars = false }: { points: { label: string
     <svg viewBox="0 0 590 170" className="h-44 w-full" preserveAspectRatio="none" role="img" aria-label={bars ? 'Doanh thu theo giờ Việt Nam' : 'Doanh thu theo thời gian'}>
       <defs>
         <linearGradient id="revenue-area" x2="0" y2="1">
-          <stop stopColor="#22c55e" stopOpacity=".4" />
-          <stop offset="1" stopColor="#22c55e" stopOpacity=".03" />
+          <stop stopColor="var(--color-primary-600)" stopOpacity=".4" />
+          <stop offset="1" stopColor="var(--color-primary-600)" stopOpacity=".03" />
         </linearGradient>
       </defs>
       {[0, 1, 2, 3, 4].map((i) => (
@@ -26,19 +26,19 @@ export function RevenueChart({ points, bars = false }: { points: { label: string
       {!bars && (
         <>
           <path d={path + ' L' + x(points.length - 1) + ' 145 L' + x(0) + ' 145 Z'} fill="url(#revenue-area)" />
-          <path d={path} fill="none" stroke="#16a34a" strokeWidth="2.5" />
+          <path d={path} fill="none" stroke="var(--color-primary-600)" strokeWidth="2.5" />
         </>
       )}
       {points.map((p, i) => (
         <g key={p.label}>
           {bars ? (
-            <rect x={x(i) - 175 / points.length} y={y(p.revenue)} width={350 / points.length} height={145 - y(p.revenue)} rx="2" fill={p.revenue === max ? '#16a34a' : '#86dba4'}>
+            <rect x={x(i) - 175 / points.length} y={y(p.revenue)} width={350 / points.length} height={145 - y(p.revenue)} rx="2" fill={p.revenue === max ? 'var(--color-primary-600)' : 'var(--color-primary-300)'}>
               <title>
                 {p.label} · {money(p.revenue)}
               </title>
             </rect>
           ) : (
-            <circle cx={x(i)} cy={y(p.revenue)} r={points.length > 60 ? 2 : 3} fill="#16a34a">
+            <circle cx={x(i)} cy={y(p.revenue)} r={points.length > 60 ? 2 : 3} fill="var(--color-primary-600)">
               <title>
                 {p.label} · {money(p.revenue)}
               </title>

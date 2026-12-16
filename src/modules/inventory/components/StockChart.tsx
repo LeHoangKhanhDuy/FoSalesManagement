@@ -49,8 +49,8 @@ export function StockChart({ points, minStock, unit }: StockChartProps) {
       >
         <defs>
           <linearGradient id="stock-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#16a34a" stopOpacity={0.18} />
-            <stop offset="100%" stopColor="#16a34a" stopOpacity={0} />
+            <stop offset="0%" stopColor="var(--color-primary-600)" stopOpacity={0.18} />
+            <stop offset="100%" stopColor="var(--color-primary-600)" stopOpacity={0} />
           </linearGradient>
         </defs>
         {ticks.map((t) => (
@@ -66,7 +66,7 @@ export function StockChart({ points, minStock, unit }: StockChartProps) {
           Tối thiểu {minStock}
         </text>
         <path d={area} fill="url(#stock-fill)" />
-        <path d={path} fill="none" stroke="#16a34a" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <path d={path} fill="none" stroke="var(--color-primary-600)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {[0, Math.floor((points.length - 1) / 2), points.length - 1].map((i) => (
           <text key={i} x={xs[i]} y={H - 6} textAnchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'} className="fill-slate-400 text-[10px]">
             {label(points[i].date)}
@@ -75,7 +75,7 @@ export function StockChart({ points, minStock, unit }: StockChartProps) {
         {active && hover !== null && (
           <g>
             <line x1={xs[hover]} x2={xs[hover]} y1={PAD.top} y2={y(0)} stroke="#cbd5e1" strokeDasharray="3 3" />
-            <circle cx={xs[hover]} cy={y(active.stock)} r={5} fill="#16a34a" stroke="#fff" strokeWidth={2} />
+            <circle cx={xs[hover]} cy={y(active.stock)} r={5} fill="var(--color-primary-600)" stroke="#fff" strokeWidth={2} />
           </g>
         )}
       </svg>
