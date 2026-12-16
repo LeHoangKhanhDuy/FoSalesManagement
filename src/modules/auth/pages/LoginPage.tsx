@@ -22,7 +22,7 @@ export default function LoginPage() {
           )}
         </div>
         <div className="relative flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-          <span>Phiên bản 1.0.0</span>
+          <span>Phiên bản 1.0.1</span>
           <a href="tel:19001234" className="flex items-center gap-1.5 font-medium text-slate-500 hover:text-primary-600">
             <Headset className="size-3.5" /> Hỗ trợ 1900 1234
           </a>
