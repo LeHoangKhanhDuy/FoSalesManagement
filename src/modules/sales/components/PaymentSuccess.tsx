@@ -35,7 +35,7 @@ export function PaymentSuccess({ order, printing, onPrint, onClose }: PaymentSuc
         </div>
         <h2 className="mt-4 text-xl font-bold text-slate-900">{pending ? 'Đã tạo đơn — chờ nhận tiền' : 'Thanh toán thành công'}</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Mã đơn <span className="font-semibold text-slate-800">{order.code}</span> · {formatDateTime(new Date(order.createdAt))}
+          Mã đơn <span className="font-semibold text-slate-800">{order.code}</span> | {formatDateTime(new Date(order.createdAt))}
         </p>
         {pending && (
           <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">

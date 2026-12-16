@@ -1,5 +1,5 @@
 import { BadgePercent, Boxes, ScanBarcode, TrendingUp, Users } from 'lucide-react'
-import logo from '@/assets/images/logo.png'
+import logo from '@/assets/images/FoSale_Logo.webp'
 import { APP_SUBTITLE } from '@/lib/constants'
 
 const FEATURES = [
@@ -15,7 +15,7 @@ export function AuthShowcase() {
     <div className="relative hidden overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 p-10 text-white lg:flex lg:flex-col xl:p-14">
       <div className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:linear-gradient(rgba(255,255,255,.5)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.5)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_top_left,black_30%,transparent_75%)]" />
       <div className="pointer-events-none absolute -top-32 -right-24 size-96 rounded-full bg-primary-300/30 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -left-20 size-96 rounded-full bg-emerald-300/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -left-20 size-96 rounded-full bg-primary-300/20 blur-3xl" />
 
       <div className="relative flex items-center gap-3">
         <span className="grid size-12 place-items-center rounded-xl bg-white shadow-lg">
@@ -29,12 +29,12 @@ export function AuthShowcase() {
 
       <div className="relative mt-auto max-w-lg">
         <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20 backdrop-blur">
-          <span className="size-1.5 animate-pulse rounded-full bg-emerald-300" /> Hệ thống bán lẻ cho cửa hàng hiện đại
+          <span className="size-1.5 animate-pulse rounded-full bg-primary-300" /> Hệ thống bán lẻ cho cửa hàng hiện đại
         </p>
         <h2 className="mt-5 text-4xl leading-[1.15] font-extrabold tracking-tight xl:text-[44px]">
           Bán hàng nhanh hơn,
           <br />
-          quản lý <span className="text-emerald-200">thông minh</span> hơn.
+          quản lý <span className="text-primary-200">thông minh</span> hơn.
         </h2>
         <ul className="mt-8 space-y-4">
           {FEATURES.map(({ icon: Icon, title, text }) => (
@@ -55,7 +55,7 @@ export function AuthShowcase() {
         <div className="w-64 animate-slide-up rounded-xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <p className="text-xs text-white/70">Doanh thu hôm nay</p>
-            <span className="flex items-center gap-1 rounded-full bg-emerald-300/20 px-2 py-0.5 text-[11px] font-bold text-emerald-100">
+            <span className="flex items-center gap-1 rounded-full bg-primary-300/20 px-2 py-0.5 text-[11px] font-bold text-primary-100">
               <TrendingUp className="size-3" /> 18%
             </span>
           </div>

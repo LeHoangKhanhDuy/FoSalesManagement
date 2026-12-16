@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { BadgePercent, CalendarClock, HandCoins, Rocket, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { formatCompact, formatNumber } from '@/lib/format'
+import { formatCurrency, formatNumber } from '@/lib/format'
 import type { PromotionTab } from '@/modules/promotions/types/promotions.types'
 
 interface Props {
@@ -24,7 +24,7 @@ export const PromotionStats = memo(function PromotionStats({ stats, loading, onT
     { label: 'Đang chạy', value: formatNumber(stats.running), hint: `${stats.vouchersRunning} mã giảm giá còn hiệu lực`, icon: Rocket, tone: 'bg-primary-50 text-primary-600', tab: 'running' },
     { label: 'Sắp diễn ra', value: formatNumber(stats.scheduled), hint: 'Đã lên lịch', icon: CalendarClock, tone: 'bg-sky-50 text-sky-600', tab: 'scheduled' },
     { label: 'Lượt áp dụng 30 ngày', value: formatNumber(stats.uses30), hint: 'Trên các đơn hàng', icon: BadgePercent, tone: 'bg-violet-50 text-violet-600' },
-    { label: 'Đã giảm cho khách 30 ngày', value: formatCompact(stats.discount30), hint: 'Bao gồm giá trị quà tặng', icon: HandCoins, tone: 'bg-amber-50 text-amber-600' },
+    { label: 'Đã giảm cho khách 30 ngày', value: formatCurrency(stats.discount30), hint: 'Bao gồm giá trị quà tặng', icon: HandCoins, tone: 'bg-amber-50 text-amber-600' },
   ]
   return (
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">

@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 import { APP_NAME, APP_SUBTITLE } from '@/lib/constants'
-import logo from '@/assets/images/logo.png'
+import logo from '@/assets/images/FoSale_Logo.webp'
 
 export function Logo({ collapsed, className }: { collapsed?: boolean; className?: string }) {
   return (

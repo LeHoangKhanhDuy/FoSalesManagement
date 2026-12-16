@@ -7,7 +7,7 @@ import type { RevenueReport } from '@/modules/statistics/services/statistics.ser
 import { money } from '@/modules/statistics/utils/report'
 
 type Method = RevenueReport['paymentMethods'][number]['method']
-const colors = { cash: '#22c55e', transfer: '#38bdf8', card: '#fbbf24', ewallet: '#a78bfa' } satisfies Record<Method, string>
+const colors = { cash: 'var(--color-primary-600)', transfer: '#38bdf8', card: '#fbbf24', ewallet: '#a78bfa' } satisfies Record<Method, string>
 const methods = Object.keys(colors) as Method[]
 const options = [{ value: 'all' as const, label: 'Tất cả phương thức' }, ...methods.map((method) => ({ value: method, label: PAYMENT_METHOD_LABEL[method] }))]
 const percent = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 1 })

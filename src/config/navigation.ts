@@ -66,7 +66,10 @@ export const NAVIGATION: NavGroup[] = [
   },
   {
     title: 'Hệ thống',
-    items: [{ label: 'Cài đặt', path: PATHS.settings, icon: Settings }],
+    items: [
+      { label: 'Cửa hàng và nhân viên', path: PATHS.storeAdministration, roles: ['admin', 'manager'], icon: Users },
+      { label: 'Cài đặt', path: PATHS.settings, icon: Settings },
+    ],
   },
 ]
 
