@@ -1,14 +1,7 @@
-import camOnQuyKhachAudio from '@/assets/audio/CamOnQuyKhach.mp3'
+import checkoutAudio from '@/assets/audio/tingting.mp3'
 import daNhanThanhToanAudio from '@/assets/audio/DaNhanThanhToan.mp3'
 
 type Tone = 'success' | 'complete' | 'warning' | 'error'
-type VoiceClip = 'thankYou' | 'paymentReceived'
-
-const VOICE_CLIPS: Record<VoiceClip, string> = {
-  thankYou: camOnQuyKhachAudio,
-  paymentReceived: daNhanThanhToanAudio,
-}
-
 const PATTERNS: Record<Tone, { freq: number; duration: number; gap?: number }[]> = {
   success: [{ freq: 1320, duration: 0.07 }],
   complete: [
@@ -27,6 +20,7 @@ let ctx: AudioContext | null = null
 export const playTone = (tone: Tone) => {
   try {
     ctx ??= new AudioContext()
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
     let t = ctx.currentTime
     for (const { freq, duration, gap = 0 } of PATTERNS[tone]) {
       const osc = ctx.createOscillator()
@@ -48,16 +42,19 @@ export const playTone = (tone: Tone) => {
 
 let activeAudio: HTMLAudioElement | null = null
 
-export const playVoice = (clip: VoiceClip) => {
+const playClip = (src: string) => {
   try {
     if (activeAudio) {
       activeAudio.pause()
       activeAudio.currentTime = 0
     }
-    const audio = new Audio(VOICE_CLIPS[clip])
+    const audio = new Audio(src)
     activeAudio = audio
     void audio.play().catch(() => {})
   } catch {
     return
   }
 }
+
+export const playCheckout = () => playClip(checkoutAudio)
+export const playPaymentReceived = () => playClip(daNhanThanhToanAudio)
