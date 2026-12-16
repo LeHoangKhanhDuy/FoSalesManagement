@@ -17,5 +17,6 @@ export const PATHS = {
   productReport: '/reports/products',
   staffReport: '/reports/staff',
   profile: '/profile',
+  storeAdministration: '/stores',
   settings: '/settings',
 } as const

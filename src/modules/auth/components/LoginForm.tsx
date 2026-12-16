@@ -50,12 +50,9 @@ export function LoginForm({ onSuccess, onForgot, defaultUsername }: { onSuccess:
           {f.errors.username && <span className="mt-1 block text-xs font-medium text-rose-500">{f.errors.username}</span>}
         </label>
 
-        <div>
-          <span className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-700">
+        <div className="relative">
+          <span className="mb-1.5 block text-xs font-semibold text-slate-700">
             Mật khẩu
-            <button type="button" onClick={onForgot} className="cursor-pointer font-semibold text-primary-600 hover:text-primary-700">
-              Quên mật khẩu?
-            </button>
           </span>
           <label className={fieldClass(f.errors.password)}>
             <LockKeyhole className="size-[18px] text-slate-400" />
@@ -74,6 +71,9 @@ export function LoginForm({ onSuccess, onForgot, defaultUsername }: { onSuccess:
               {f.showPassword ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
             </button>
           </label>
+          <button type="button" onClick={onForgot} className="absolute top-0 right-0 text-xs cursor-pointer font-semibold text-primary-600 hover:text-primary-700">
+            Quên mật khẩu?
+          </button>
           {f.errors.password && <span className="mt-1 block text-xs font-medium text-rose-500">{f.errors.password}</span>}
           {f.capsLock && (
             <span className="mt-1 flex items-center gap-1 text-xs font-medium text-amber-600">

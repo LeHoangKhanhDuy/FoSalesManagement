@@ -3,21 +3,21 @@
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-primary-50: #f0fdf4;
-  --color-primary-100: #dcfce7;
-  --color-primary-200: #bbf7d0;
-  --color-primary-300: #86efac;
-  --color-primary-400: #4ade80;
-  --color-primary-500: #22c55e;
-  --color-primary-600: #16a34a;
-  --color-primary-700: #15803d;
-  --color-primary-800: #166534;
-  --color-primary-900: #14532d;
-  --color-primary-950: #052e16;
+  --color-primary-50: #fff7ed;
+  --color-primary-100: #ffedd5;
+  --color-primary-200: #fed7aa;
+  --color-primary-300: #fdba74;
+  --color-primary-400: #fb923c;
+  --color-primary-500: #fa781c;
+  --color-primary-600: #EC5F0A;
+  --color-primary-700: #bd4506;
+  --color-primary-800: #983807;
+  --color-primary-900: #7c300c;
+  --color-primary-950: #431604;
 
   --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
   --shadow-card: 0 4px 16px -4px rgb(16 24 40 / 0.08);
-  --shadow-primary: 0 8px 20px -6px rgb(22 163 74 / 0.45);
+  --shadow-primary: 0 8px 20px -6px rgb(236 95 10 / 0.45);
 
   --animate-fade-in: fade-in 0.2s ease-out;
   --animate-scale-in: scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
