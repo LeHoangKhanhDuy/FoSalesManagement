@@ -10,6 +10,7 @@ const RevenuePage = lazy(() => import('@/modules/statistics/pages/RevenuePage'))
 const StoreAdministrationPage = lazy(() => import('@/modules/stores/pages/StoreAdministrationPage'))
 const StoreSettingsPage = lazy(() => import('@/modules/stores/pages/StoreSettingsPage'))
 const LoginPage = lazy(() => import('@/modules/auth/pages/LoginPage'))
+const ShiftsPage = lazy(() => import('@/modules/shifts/pages/ShiftsPage'))
 const SalesPage = lazy(() => import('@/modules/sales/pages/SalesPage'))
 const ReturnsPage = lazy(() => import('@/modules/orders/pages/ReturnsPage'))
 const DashboardPage = lazy(() => import('@/modules/orders/pages/DashboardPage'))
@@ -53,6 +54,7 @@ export const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
+      { path: PATHS.shifts, element: <Loadable><ShiftsPage /></Loadable> },
       { path: PATHS.home, element: <Navigate to={PATHS.pos} replace /> },
       {
         path: PATHS.pos,

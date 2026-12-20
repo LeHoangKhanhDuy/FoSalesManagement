@@ -1,4 +1,5 @@
 import {
+  Clock3,
   Bot,
   Boxes,
   ChartColumn,
@@ -36,6 +37,7 @@ export const NAVIGATION: NavGroup[] = [
       { label: 'Bán hàng (POS)', path: PATHS.pos, icon: ShoppingCart },
       { label: 'Quản lý đơn hàng', path: PATHS.orders, icon: ReceiptText },
       { label: 'Trả hàng', path: PATHS.returns, icon: Undo2 },
+      { label: 'Ca làm việc', path: PATHS.shifts, icon: Clock3 },
     ],
   },
   {

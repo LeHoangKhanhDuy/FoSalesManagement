@@ -9,6 +9,7 @@ export interface StoreSettings {
   receiptFooter: string | null
   branchName: string | null
   allowNegativeStock: boolean
+  cashFloat: number | null
   returnDays: number
 }
 
