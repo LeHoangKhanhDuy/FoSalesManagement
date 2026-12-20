@@ -106,7 +106,7 @@ export function ShiftDetail({ s, busy, run }: ShiftProps) {
       )}
       <Metrics s={s} />
       <div className="grid gap-4 lg:grid-cols-[46%_1fr]">
-        <Summary s={s}>
+        <Summary s={s} taken={closed ? s.handover : confirmed ? taken : null}>
           {!closed && !confirmed && (
             <Button variant="soft" size="sm" onClick={() => setModal('entry')}>
               + Thu / chi
@@ -235,7 +235,7 @@ export function ShiftDetail({ s, busy, run }: ShiftProps) {
             <p>
               {code(s)} | {s.cashier.name} | {s.register}
             </p>
-            <Row label="Bàn giao" value={taken} />
+            <p className="py-2">Tổng tiền nộp: <strong className="whitespace-nowrap font-semibold tabular-nums">{money(taken)}</strong></p>
             <p>{difference ? 'Ca lệch quỹ sẽ chuyển sang chờ duyệt. ' : ''}Sau khi kết ca, số liệu sẽ được khóa.</p>
           </>
         )}

@@ -1,6 +1,8 @@
 # FoSales — Sales Management (FE)
 
-Nền tảng bán hàng, quản lý & thống kê của FoTech. Màu chủ đạo `#16A34A`.
+Nền tảng bán hàng, quản lý & thống kê của FoTech. Màu chủ đạo `#EC5F0A`.
+
+Giao diện và bản in chỉ dùng Tailwind CSS v4. Xem [quy tắc tạo kiểu](docs/CODE_STYLE.md#6-tailwind).
 
 **Stack:** React 19 · TypeScript · Vite · TailwindCSS v4 · lucide-react · sonner (toast) · React Router · deploy Vercel
 

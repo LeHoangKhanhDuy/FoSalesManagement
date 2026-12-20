@@ -100,12 +100,15 @@ const submitForm = async (values: SupplierFormValues) => {
 
 ## 6. Tailwind
 
-- Màu chủ đạo dùng token `primary-50..950` (#16A34A), nền xám dùng `slate`.
+- Chỉ dùng utility class Tailwind CSS v4 trong `className`, kể cả cho bản in. Dùng `cn()` để ghép lớp và `print:` cho chế độ in.
+- Không tạo hoặc import stylesheet riêng, CSS Modules, SCSS, CSS-in-JS, thuộc tính `style`, thẻ `<style>` hay mã JavaScript sinh CSS. Không chuyển CSS của component vào `globals.css`.
+
+- Màu chủ đạo dùng token `primary-50..950` (#EC5F0A), nền xám dùng `slate`.
 - Bo góc mặc định `rounded-lg`; thẻ thành viên/hero dùng `rounded-xl`.
 - Kích thước icon: `size-4` (mặc định), `size-5` (nút lớn, stat card), `size-3.5` (badge, text nhỏ).
 - Chữ: tiêu đề trang `text-[22px] font-bold tracking-tight`, label form `text-xs font-semibold text-slate-700`, chú thích `text-xs text-slate-400`, tiêu đề cột bảng `text-[11px] font-semibold tracking-wider uppercase text-slate-500`.
 - Màu ngữ nghĩa: thành công `primary`, cảnh báo `amber`, lỗi/xóa `rose`, thông tin `sky`, đặc biệt `violet`.
-- Màu động (theo dữ liệu, VD màu hạng thành viên) dùng `style={{ ... }}` từ object cấu hình (`TIER_STYLE`), không ghép chuỗi class động.
+- Với màu theo dữ liệu, ánh xạ từng giá trị sang chuỗi class Tailwind đầy đủ trong `Record` để trình biên dịch nhận diện được.
 - Animation có sẵn trong `globals.css`: `animate-fade-in`, `animate-scale-in`, `animate-slide-up`, `animate-slide-in-right`, `animate-slide-out-right`, `animate-dash-march`.
 
 ## 7. Văn phong trên giao diện
