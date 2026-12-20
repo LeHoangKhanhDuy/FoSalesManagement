@@ -42,11 +42,13 @@ export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
       )}
       <div className="hr" />
       <div className="head">
+        <span>STT</span>
         <span>Mặt hàng</span>
         <span>Thành tiền</span>
       </div>
       {lines.map((l, i) => (
         <div key={i} className="item">
+          <span className="line-number">{i + 1}</span>
           <div className="name">
             {l.name}
             {l.isGift && <span className="badge">QUÀ TẶNG</span>}

@@ -12,7 +12,12 @@ export interface ShiftRow {
   version: number
   opening: number
 }
+export type CashCounts = Record<string, number>
+
 export interface Shift extends ShiftRow {
+  reserveConfirmedAt: string | null
+  reserveCounts: CashCounts | null
+  withdrawalCounts: CashCounts | null
   store: { name: string }
   methods: Record<'cash' | 'transfer' | 'card' | 'ewallet' | 'points', number>
   entries: { id: string; reason: string; amount: number }[]
