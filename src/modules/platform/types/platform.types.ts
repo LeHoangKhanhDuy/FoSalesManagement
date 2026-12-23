@@ -4,7 +4,8 @@ export interface Plan {
   id: string
   name: string
   price: number | null
-  days: number | null
+  startDate: string | null
+  endDate: string | null
   active: boolean
   _count: { companies: number }
 }

@@ -1,3 +1,4 @@
+import { planStatus, todayVN } from '@/modules/platform/utils/planDates'
 import { platformApi, type AdminInput } from '@/modules/platform/services/platform.service'
 import { toast } from 'sonner'
 import { useEffect, useState } from 'react'
@@ -6,7 +7,7 @@ import { removeAccents } from '@/lib/format'
 import type { Branch, Company, Entity, Plan, PlanAction, Section } from '@/modules/platform/types/platform.types'
 
 const normalize = (value: string) => removeAccents(value.trim()).toLowerCase()
-const todayVN = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
+
 
 export function usePlatformPage() {
   const [section, setSection] = useState<Section>('overview')
@@ -56,7 +57,7 @@ export function usePlatformPage() {
   const subscriptions = section === 'subscriptions'
   const source: Entity[] = branches ? stores : companies
   const filteredPlans = plans.filter(plan => normalize(plan.name).includes(keyword) &&
-    (!filter || filter === (plan.active ? 'Đang cung cấp' : 'Ngừng cung cấp')))
+    (!filter || filter === planStatus(plan, today)))
 
   const filtered = source.filter(item => {
     if (filter && status(item) !== filter) return false
@@ -94,7 +95,7 @@ export function usePlatformPage() {
       if (target.kind === 'configure') {
         if (!text('name')) return 'Vui lòng nhập tên gói.'
         await platformApi.savePlan({
-          name: text('name'), price: Number(text('price')), days: Number(text('days')), active: form.has('active'),
+          name: text('name'), price: Number(text('price')), startDate: text('startDate'), endDate: text('endDate'), active: form.has('active'),
         }, target.plan?.id)
       } else if (target.kind === 'cancel') {
         await platformApi.cancel(target.company.id)
@@ -143,7 +144,7 @@ export function usePlatformPage() {
   }
 
   return {
-    plans, action, setAction, submitAction, planRows: filteredPlans.slice(start, start + pageSize),
+    today, plans, action, setAction, submitAction, planRows: filteredPlans.slice(start, start + pageSize),
     section, navigate, companies, stores, byId, status, branches, subscriptions, selected, open,
     loading, saving, error, reload, editing, create, save, drawerOpen, query, filter, owner,
     close: () => { if (!saving) setDrawerOpen(false) },

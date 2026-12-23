@@ -4,38 +4,38 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { Field } from '@/components/ui/FormField'
 import { formatCurrency } from '@/lib/format'
 import type { Company, Plan } from '@/modules/platform/types/platform.types'
-
-function addDays(start: string, days: number) {
-  const date = new Date(start + 'T00:00:00')
-  date.setDate(date.getDate() + days)
-  return date
-}
+import { asDate, displayDate, planStatus, todayVN } from '@/modules/platform/utils/planDates'
 
 export function SubscriptionFields({ plans, company }: { plans: Plan[]; company?: Company }) {
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
-  const minimum = company && !company.cancelled && company.expires >= today
-    ? addDays(company.expires, 1) : addDays(today, 0)
-  const available = plans.filter(plan => plan.active)
+  const today = todayVN()
+  const extend = company && !company.cancelled && company.expires >= today
+  const minimum = asDate(extend ? company.expires : today)
+  if (extend && minimum) minimum.setDate(minimum.getDate() + 1)
+  const available = plans.filter(plan => planStatus(plan, today) === 'Đang cung cấp' &&
+    (!extend || (plan.endDate && plan.endDate > company.expires)))
   const initial = available.find(plan => plan.name === company?.plan)
-  const suggest = (plan?: Plan) => plan?.days ? addDays(minimum.toLocaleDateString('sv-SE'), plan.days - 1) : undefined
   const [chosen, setChosen] = useState(initial)
-  const [expires, setExpires] = useState(() => suggest(initial))
+  const [expires, setExpires] = useState(() => asDate(initial?.endDate))
 
-  if (!available.length) return <p className="text-sm text-amber-700">Hãy tạo hoặc bật một gói trong mục Gói dịch vụ trước.</p>
+  if (!available.length) return <p className="text-sm text-amber-700">
+    {extend ? 'Chưa có gói đang cung cấp kết thúc sau hạn hiện tại của công ty.' : 'Chưa có gói khả dụng. Vui lòng kiểm tra thời gian và trạng thái tại Gói dịch vụ.'}
+  </p>
   return <>
     <ChoiceField label="Gói dịch vụ" name="plan" initial={initial?.name ?? ''} placeholder="Chọn gói dịch vụ"
       options={available.map(plan => ({ value: plan.name, label: plan.name }))}
       onChange={value => {
         const plan = available.find(p => p.name === value)
         setChosen(plan)
-        setExpires(suggest(plan))
+        setExpires(asDate(plan?.endDate))
       }} />
-    {chosen && chosen.price !== null && <p className="text-sm text-slate-500">
-      {formatCurrency(chosen.price)} / {chosen.days} ngày
+    {chosen && <p className="text-sm text-slate-500">
+      {chosen.price !== null && formatCurrency(chosen.price) + ' · '}
+      {displayDate(chosen.startDate)} – {displayDate(chosen.endDate)}
     </p>}
     <Field label="Ngày hết hạn" required>
       <input type="hidden" name="expires" value={expires?.toLocaleDateString('sv-SE') ?? ''} />
-      <DatePicker value={expires} onChange={setExpires} minDate={minimum} placeholder="Chọn ngày hết hạn" />
+      <DatePicker disabled={!chosen} value={expires} onChange={setExpires} minDate={minimum}
+        maxDate={asDate(chosen?.endDate)} placeholder="Chọn ngày hết hạn" />
     </Field>
   </>
 }
