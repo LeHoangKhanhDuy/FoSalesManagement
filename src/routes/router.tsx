@@ -42,10 +42,7 @@ export const router = createBrowserRouter([
     path: PATHS.superAdmin,
     element: <RequireAuth platform><Loadable><PlatformPage /></Loadable></RequireAuth>,
   },
-  ...(import.meta.env.DEV ? [{
-    path: '/super-admin-preview',
-    element: <Loadable><PlatformPage preview /></Loadable>,
-  }] : []),
+
   {
     path: PATHS.login,
     element: (

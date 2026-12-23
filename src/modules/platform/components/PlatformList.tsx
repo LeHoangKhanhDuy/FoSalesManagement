@@ -1,14 +1,15 @@
-import { Building2, CircleDot, Search, X } from 'lucide-react'
+import { Ban, Building2, CalendarDays, CircleDot, Ellipsis, Eye, Pencil, Search, Store, X } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { FilterDropdown } from '@/components/ui/Dropdown'
+import { Dropdown, DropdownItem, FilterDropdown } from '@/components/ui/Dropdown'
 import { Input } from '@/components/ui/Input'
 import { Pagination } from '@/components/ui/Pagination'
+import { CompanyLogo } from '@/modules/platform/components/CompanyLogo'
 import type { PlatformState } from '@/modules/platform/hooks/usePlatformPage'
 
 export function PlatformList({ state }: { state: PlatformState }) {
-  const { branches, companies, stores, query, filter, owner, byId, rows, status, subscriptions } = state
+  const { branches, companies, stores, query, filter, owner, byId, rows, status, section } = state
   const headings = branches ? ['Cửa hàng', 'Mã cửa hàng', 'Công ty', 'Địa chỉ']
     : ['Công ty', 'Cửa hàng', 'Gói dịch vụ', 'Ngày hết hạn']
   const filters = Boolean(query || filter || owner)
@@ -27,7 +28,7 @@ export function PlatformList({ state }: { state: PlatformState }) {
           options={[{ value: '', label: 'Tất cả công ty' }, ...companies.map(c => ({ value: c.id, label: c.name }))]} />}
         <FilterDropdown icon={CircleDot} title="Trạng thái" label={filter || 'Trạng thái'} active={!!filter}
           value={filter} onChange={state.changeStatus}
-          options={['', 'Hoạt động', 'Tạm khóa', 'Hết hạn'].map(value => ({ value, label: value || 'Tất cả' }))} />
+          options={['', 'Hoạt động', 'Tạm khóa', 'Hết hạn', 'Đã hủy gói'].map(value => ({ value, label: value || 'Tất cả' }))} />
         {filters && <Button variant="ghost" onClick={() => state.navigate(state.section)}>Xóa lọc</Button>}
       </div>
       <div className="overflow-x-auto">
@@ -42,8 +43,13 @@ export function PlatformList({ state }: { state: PlatformState }) {
                 <tr key={item.id} onClick={() => state.open(item)} className="cursor-pointer hover:bg-slate-50">
                   <td className="px-4 py-3 text-slate-500">{state.start + index + 1}</td>
                   <td className="px-4 py-3 font-semibold">
-                    <button className="text-left hover:text-primary-600">{item.name}</button>
-                    {item.kind === 'company' && <p className="text-xs font-normal text-slate-500">{item.email}</p>}
+                    <div className="flex items-center gap-3">
+                      {item.kind === 'company' && <CompanyLogo company={item} />}
+                      <div>
+                        <button className="text-left hover:text-primary-600 cursor-pointer">{item.name}</button>
+                        {item.kind === 'company' && <p className="text-xs font-normal text-slate-500">{item.email}</p>}
+                      </div>
+                    </div>
                   </td>
                   {item.kind === 'branch' ? <>
                     <td className="px-4">{item.code}</td><td className="px-4">{byId.get(item.companyId)?.name}</td>
@@ -52,11 +58,27 @@ export function PlatformList({ state }: { state: PlatformState }) {
                     <td className="px-4">{counts.get(item.id) ?? 0}</td><td className="px-4">{item.plan}</td>
                     <td className="px-4">{item.expires.split('-').reverse().join('/')}</td>
                   </>}
-                  <td className="px-4"><Badge dot tone={label === 'Hoạt động' ? 'success' : label === 'Hết hạn' ? 'warning' : 'neutral'}>{label}</Badge></td>
-                  <td className="px-4">
-                    <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); state.open(item, true) }}>
-                      {subscriptions ? 'Gia hạn' : 'Chỉnh sửa'}
-                    </Button>
+                  <td className="px-4"><Badge dot tone={label === 'Đã hủy gói' ? 'danger' : label === 'Hoạt động' ? 'success' : label === 'Hết hạn' ? 'warning' : 'neutral'}>{label}</Badge></td>
+                  <td className="w-24 px-4" onClick={event => event.stopPropagation()}>
+                    <Dropdown align="end" trigger={
+                      <button type="button" aria-label={'Thao tác với ' + item.name}
+                        className="mx-auto grid size-8 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                        <Ellipsis className="size-4" />
+                      </button>
+                    }>
+                      <DropdownItem icon={Eye} label="Xem chi tiết" onClick={() => state.open(item)} />
+                      <DropdownItem icon={Pencil} label="Chỉnh sửa"
+                        onClick={() => state.open(item, true)} />
+                      {section === 'companies' && item.kind === 'company' && <>
+                        <DropdownItem icon={CalendarDays} label={item.cancelled ? 'Đăng ký lại' : 'Gia hạn gói'}
+                          onClick={() => state.setAction({ kind: 'renew', company: item })} />
+                        {!item.cancelled && <DropdownItem icon={Ban} label="Hủy gói" danger
+                          onClick={() => state.setAction({ kind: 'cancel', company: item })} />}
+                      </>}
+                      {item.kind === 'company' && (
+                        <DropdownItem icon={Store} label="Cửa hàng trực thuộc" onClick={() => state.navigate('stores', item.id)} />
+                      )}
+                    </Dropdown>
                   </td>
                 </tr>
               )

@@ -2,6 +2,8 @@ import { Building2, CalendarDays, LayoutDashboard, LogOut, Plus, ShieldCheck, St
 import { Logo } from '@/components/common/Logo'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/modules/auth/hooks/useAuth'
+import { PlanList } from '@/modules/platform/components/PlanList'
+import { PlanDialog } from '@/modules/platform/components/PlanDialog'
 import { PlatformDrawer } from '@/modules/platform/components/PlatformDrawer'
 import { PlatformList } from '@/modules/platform/components/PlatformList'
 import { PlatformStats } from '@/modules/platform/components/PlatformStats'
@@ -11,7 +13,7 @@ const sections = {
   overview: { title: 'Tổng quan hệ thống', icon: LayoutDashboard, subtitle: 'Theo dõi công ty, cửa hàng và tình trạng sử dụng FoSales.' },
   companies: { title: 'Công ty', icon: Building2, subtitle: 'Quản lý thông tin, tài khoản liên hệ và quyền hoạt động của từng công ty.' },
   stores: { title: 'Cửa hàng', icon: Store, subtitle: 'Tra cứu và quản lý các cửa hàng trực thuộc từng công ty.' },
-  subscriptions: { title: 'Gói dịch vụ', icon: CalendarDays, subtitle: 'Theo dõi và gia hạn dịch vụ theo thứ tự ngày hết hạn gần nhất.' },
+  subscriptions: { title: 'Gói dịch vụ', icon: CalendarDays, subtitle: 'Cấu hình giá, thời hạn và trạng thái cung cấp của từng gói.' },
 } as const
 
 function Account() {
@@ -24,7 +26,7 @@ function Account() {
   )
 }
 
-export default function PlatformPage({ preview = false }: { preview?: boolean }) {
+export default function PlatformPage() {
   const state = usePlatformPage()
   const { section, selected, branches, companies } = state
   const { title, subtitle } = sections[section]
@@ -49,7 +51,7 @@ export default function PlatformPage({ preview = false }: { preview?: boolean })
       <div className="min-w-0 flex-1">
         <header className="flex h-16 items-center justify-between border-b border-slate-100 bg-white px-5">
           <span className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-5 text-primary-600" />Super Admin</span>
-          {preview ? 'Xem thử giao diện' : <Account />}
+          <Account />
         </header>
         <main className="flex flex-col gap-4 p-4 lg:p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -57,17 +59,19 @@ export default function PlatformPage({ preview = false }: { preview?: boolean })
               <h1 className="text-[22px] font-bold tracking-tight uppercase">{title}</h1>
               <p className="text-slate-500">{subtitle}</p>
             </div>
-            <Button leftIcon={<Plus className="size-4" />} onClick={state.create}>
-              {branches && companies.length ? 'Thêm cửa hàng' : 'Thêm công ty'}
+            <Button disabled={state.loading || !!state.error} leftIcon={<Plus className="size-4" />} onClick={state.create}>
+              {state.subscriptions ? 'Thêm gói dịch vụ' : branches && companies.length ? 'Thêm cửa hàng' : 'Thêm công ty'}
             </Button>
           </div>
-          <p className="rounded-lg bg-amber-50 px-4 py-3 text-xs text-amber-800">
-            Bản giao diện chưa kết nối máy chủ. Dữ liệu chỉ dùng để xem thử và sẽ mất khi tải lại trang.
-          </p>
-          {section === 'overview' && <PlatformStats state={state} />}
+          {state.loading && <p role="status">Đang tải dữ liệu...</p>}
+          {state.error && <div role="alert" className="flex items-center gap-3 text-rose-600">
+            {state.error}<Button variant="outline" onClick={state.reload}>Thử lại</Button>
+          </div>}
+          {!state.loading && !state.error && section === 'overview' && <PlatformStats state={state} />}
           {section === 'overview' && <h2 className="font-bold">Danh sách công ty</h2>}
-          <PlatformList state={state} />
-          {selected && <PlatformDrawer state={state} item={selected} />}
+          {!state.loading && !state.error && (state.subscriptions ? <PlanList state={state} /> : <PlatformList state={state} />)}
+          {state.action && <PlanDialog state={state} action={state.action} />}
+          {selected && <PlatformDrawer key={selected.id || selected.kind} state={state} item={selected} />}
         </main>
       </div>
     </div>

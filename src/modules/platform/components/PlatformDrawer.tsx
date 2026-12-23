@@ -1,18 +1,27 @@
 import { useState, type FormEvent } from 'react'
 import { Drawer } from '@/components/ui/Drawer'
 import { Button } from '@/components/ui/Button'
+import { ChoiceField } from '@/components/ui/ChoiceField'
+import { SubscriptionFields } from '@/modules/platform/components/SubscriptionFields'
+import { PhoneField } from '@/components/ui/PhoneField'
 import { Field, inputClass } from '@/components/ui/FormField'
+import { CompanyLogo, CompanyLogoField } from '@/modules/platform/components/CompanyLogo'
 import type { PlatformState } from '@/modules/platform/hooks/usePlatformPage'
 import type { Entity } from '@/modules/platform/types/platform.types'
 
+
 export function PlatformDrawer({ state, item }: { state: PlatformState; item: Entity }) {
+  const [logo, setLogo] = useState<File | null>()
   const [error, setError] = useState('')
   const { companies, stores, editing, close, open, save, navigate } = state
+  const [companyId, setCompanyId] = useState(item.kind === 'branch' ? item.companyId : '')
+
+  const firstStore = !item.id && !!companyId && !stores.some(store => store.companyId === companyId)
   const company = item.kind === 'company'
   const title = (item.id ? 'Chỉnh sửa ' : 'Thêm ') + (company ? 'công ty' : 'cửa hàng')
   const linked = stores.filter(s => s.companyId === item.id)
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const get = (key: string) => String(form.get(key) ?? '').trim()
@@ -21,9 +30,15 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
     if (!name || (!company && (!get('code') || !get('address')))) {
       return setError('Vui lòng nhập đầy đủ thông tin bắt buộc.')
     }
-    const result = save(item.kind === 'company'
-      ? { ...item, name, active, email: get('email'), plan: get('plan'), expires: get('expires') }
-      : { ...item, name, active, companyId: item.id ? item.companyId : get('companyId'), code: get('code'), address: get('address') })
+    if (company && !item.id && (!get('plan') || !get('expires'))) return setError('Vui lòng chọn gói và ngày hết hạn.')
+    if (!company && !companyId) return setError('Vui lòng chọn công ty.')
+    if (firstStore && !get('username')) return setError('Vui lòng nhập tên đăng nhập.')
+    const admin = firstStore ? {
+      username: get('username'), phone: get('phone'), password: String(form.get('password') ?? ''),
+    } : undefined
+    const result = await save(item.kind === 'company'
+      ? { ...item, name, active, email: get('email'), plan: item.plan || get('plan'), expires: item.expires || get('expires') }
+      : { ...item, name, active, companyId, code: get('code'), address: get('address') }, admin, logo)
     setError(result ?? '')
   }
 
@@ -32,15 +47,16 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
     : [['Công ty', state.byId.get(item.companyId)?.name], ['Mã cửa hàng', item.code], ['Địa chỉ', item.address]]
 
   return (
-    <Drawer open title={editing ? title : item.name} onClose={close} footer={
+    <Drawer open={state.drawerOpen} onExited={state.onExited} title={editing ? title : item.name} onClose={close} footer={
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={close}>Đóng</Button>
-        {editing ? <Button form="platform-form" type="submit">Lưu thay đổi</Button>
+        {editing ? <Button loading={state.saving} form="platform-form" type="submit">Lưu thay đổi</Button>
           : <Button onClick={() => open(item, true)}>Chỉnh sửa</Button>}
       </div>
     }>
       {!editing ? (
         <div className="space-y-5">
+          {item.kind === 'company' && <CompanyLogo company={item} size="large" />}
           <dl className="space-y-4 rounded-lg bg-slate-50 p-4 text-sm">
             {[...details, ['Trạng thái', state.status(item)]].map(([key, value]) => (
               <div key={key}><dt className="text-xs text-slate-500">{key}</dt><dd className="break-words font-medium">{value}</dd></div>
@@ -50,6 +66,20 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
         </div>
       ) : (
         <form id="platform-form" onSubmit={submit} className="space-y-4">
+          {item.kind === 'branch' && (
+            <ChoiceField
+              label="Công ty"
+              name="companyId"
+              placeholder="Chọn công ty"
+              initial={item.companyId}
+              disabled={!!item.id}
+              onChange={setCompanyId}
+              options={companies.map(({ id, name }) => ({ value: id, label: name }))}
+            />
+          )}
+          {item.kind === 'company' && (
+            <CompanyLogoField company={item} file={logo} onChange={setLogo} disabled={state.saving} />
+          )}
           <Field label={company ? 'Tên công ty' : 'Tên cửa hàng'} required>
             <input className={inputClass()} name="name" required defaultValue={item.name} />
           </Field>
@@ -57,27 +87,24 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
             <Field label="Email quản trị" required>
               <input className={inputClass()} type="email" name="email" required defaultValue={item.email} />
             </Field>
-            <Field label="Gói dịch vụ" required>
-              <select className={inputClass()} name="plan" defaultValue={item.plan}>
-                {['Dùng thử', 'Cơ bản', 'Nâng cao', 'Doanh nghiệp'].map(plan => <option key={plan}>{plan}</option>)}
-              </select>
-            </Field>
-            <Field label="Ngày hết hạn" required>
-              <input className={inputClass()} type="date" name="expires" required defaultValue={item.expires} />
-            </Field>
+            {!item.id && <SubscriptionFields plans={state.plans} />}
           </> : <>
-            <Field label="Công ty" required>
-              <select className={inputClass()} name="companyId" required disabled={!!item.id} defaultValue={item.companyId}>
-                <option value="">Chọn công ty</option>
-                {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </Field>
             <Field label="Mã cửa hàng" required>
               <input className={inputClass()} name="code" required defaultValue={item.code} />
             </Field>
             <Field label="Địa chỉ" required>
               <input className={inputClass()} name="address" required defaultValue={item.address} />
             </Field>
+            {firstStore && <fieldset className="space-y-3 border-t border-slate-100 pt-3">
+              <legend className="font-semibold">Quản trị viên công ty</legend>
+              <Field label="Tên đăng nhập" required>
+                <input name="username" autoComplete="off" required maxLength={64} className={inputClass()} />
+              </Field>
+              <PhoneField />
+              <Field label="Mật khẩu" required>
+                <input name="password" type="password" autoComplete="new-password" required maxLength={128} className={inputClass()} />
+              </Field>
+            </fieldset>}
           </>}
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="active" defaultChecked={item.active} className="size-4 accent-primary-600" />

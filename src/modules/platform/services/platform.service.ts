@@ -1,0 +1,41 @@
+import { http } from '@/lib/http'
+import type { Entity, Plan } from '@/modules/platform/types/platform.types'
+
+export interface AdminInput {
+  username: string
+  phone: string
+  password: string
+}
+
+interface SavedEntity {
+  id: string
+  logoVersion?: string | null
+}
+
+function companyBody(company: Entity & { kind: 'company' }, logo?: File | null) {
+  const { name, plan, active, email, expires } = company
+  const fields = company.id ? { name, active, email } : { name, plan, active, email, expires }
+  if (!logo) return logo === null ? { ...fields, removeLogo: true } : fields
+  const form = new FormData()
+  form.append('company', JSON.stringify(fields))
+  form.append('logo', logo)
+  return form
+}
+
+const base = '/api/platform'
+
+export const platformApi = {
+  plans: () => http.get<Plan[]>(base + '/plans'),
+  savePlan(data: Omit<Plan, 'id' | '_count'>, id?: string) {
+    return id ? http.patch(base + '/plans/' + id, data) : http.post(base + '/plans', data)
+  },
+  renew: (id: string, plan: string, expires: string) => http.post(base + '/companies/' + id + '/renew', { plan, expires }),
+  cancel: (id: string) => http.post(base + '/companies/' + id + '/cancel'),
+  list: () => http.get<Entity[]>(base),
+  save(item: Entity, admin?: AdminInput, logo?: File | null) {
+    const { kind, id, ...fields } = item
+    const url = base + (kind === 'company' ? '/companies' : '/stores')
+    const body = item.kind === 'company' ? companyBody(item, logo) : { ...fields, ...admin }
+    return id ? http.patch<SavedEntity>(url + '/' + id, body) : http.post<SavedEntity>(url, body)
+  },
+}

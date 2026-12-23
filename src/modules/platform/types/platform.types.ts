@@ -1,7 +1,22 @@
 export type Section = 'overview' | 'companies' | 'stores' | 'subscriptions'
 
+export interface Plan {
+  id: string
+  name: string
+  price: number | null
+  days: number | null
+  active: boolean
+  _count: { companies: number }
+}
+
+export type PlanAction =
+  | { kind: 'configure'; plan?: Plan }
+  | { kind: 'renew' | 'cancel'; company: Company }
+
 export interface Company {
+  cancelled?: boolean
   kind: 'company'
+  logoVersion?: string | null
   id: string
   name: string
   email: string

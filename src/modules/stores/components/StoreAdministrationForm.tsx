@@ -1,7 +1,7 @@
-import { useState, type FormEventHandler } from 'react'
-import { ChevronDown } from 'lucide-react'
+import type { FormEventHandler } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Dropdown, DropdownItem } from '@/components/ui/Dropdown'
+import { ChoiceField } from '@/components/ui/ChoiceField'
+import { PhoneField } from '@/components/ui/PhoneField'
 import { Field, inputClass } from '@/components/ui/FormField'
 import { Modal } from '@/components/ui/Modal'
 import type { Editor } from '@/modules/stores/hooks/useStoreAdministration'
@@ -15,30 +15,6 @@ interface Props {
   saving: boolean
   onClose: () => void
   onSubmit: FormEventHandler<HTMLFormElement>
-}
-
-function ChoiceField({ label, name, initial, options }: {
-  label: string
-  name: string
-  initial: string
-  options: { value: string; label: string }[]
-}) {
-  const [value, setValue] = useState(initial)
-  return (
-    <Field label={label} required>
-      <input type="hidden" name={name} value={value} />
-      <Dropdown align="start" trigger={
-        <button type="button" className={inputClass() + ' flex items-center justify-between gap-2 text-left'}>
-          <span className="truncate">{options.find(option => option.value === value)?.label ?? label}</span>
-          <ChevronDown className="size-4 shrink-0 text-slate-400" />
-        </button>
-      }>
-        <div className="scrollbar-none grid max-h-[min(25rem,calc(100dvh-6rem))] auto-rows-[2.5rem] overflow-y-auto overscroll-contain">
-          {options.map(option => <DropdownItem key={option.value} label={option.label} active={option.value === value} onClick={() => setValue(option.value)} />)}
-        </div>
-      </Dropdown>
-    </Field>
-  )
 }
 
 export function StoreAdministrationForm({ editor, stores, selected, admin, saving, onClose, onSubmit }: Props) {
@@ -57,9 +33,7 @@ export function StoreAdministrationForm({ editor, stores, selected, admin, savin
           <input name="name" className={inputClass()} required minLength={2} maxLength={staff ? 100 : 150} defaultValue={member?.name ?? store?.name} />
         </Field>
         {staff ? <>
-          <Field label="Số điện thoại" required>
-            <input name="phone" type="tel" required pattern="0[0-9]{9}" defaultValue={member?.phone} className={inputClass()} />
-          </Field>
+          <PhoneField defaultValue={member?.phone} />
           {!member && <Field label="Mật khẩu ban đầu" required>
             <input type="password" autoComplete="new-password" name="password" required minLength={8} maxLength={128} placeholder="Ít nhất 8 ký tự, gồm chữ và số" className={inputClass()} />
           </Field>}
