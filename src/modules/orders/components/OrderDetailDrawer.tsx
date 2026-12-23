@@ -70,7 +70,7 @@ const buildTimeline = (s: OrderSummary, d: OrderDetail | null) => {
   if (s.status !== 'pending' && s.status !== 'cancelled')
     items.push({ label: 'Đã thanh toán', time: d?.completedAt ?? confirmedAt ?? s.createdAt, icon: CircleCheck, tone: 'bg-primary-50 text-primary-600' })
   d?.returns.forEach((r) =>
-    items.push({ label: `Hoàn ${formatCurrency(r.refundTotal)} · ${r.code}`, time: r.createdAt, icon: Undo2, tone: 'bg-rose-50 text-rose-500' }),
+    items.push({ label: `Hoàn ${formatCurrency(r.refundTotal)} | ${r.code}`, time: r.createdAt, icon: Undo2, tone: 'bg-rose-50 text-rose-500' }),
   )
   if (s.status === 'cancelled') items.push({ label: 'Đã hủy đơn', time: d?.cancelledAt ?? s.updatedAt, icon: Ban, tone: 'bg-slate-100 text-slate-500' })
   return items

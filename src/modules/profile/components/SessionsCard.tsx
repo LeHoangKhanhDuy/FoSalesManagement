@@ -27,7 +27,7 @@ function SessionRow({ session, onRevoke }: { session: AuthSessionItem; onRevoke:
           {session.remember && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Ghi nhớ</span>}
         </p>
         <p className="mt-0.5 truncate text-xs text-slate-500">
-          IP {session.ip} · {session.current ? 'Đang hoạt động' : `Hoạt động ${timeAgo(session.lastUsedAt).toLowerCase()}`}
+          IP {session.ip} | {session.current ? 'Đang hoạt động' : `Hoạt động ${timeAgo(session.lastUsedAt).toLowerCase()}`}
         </p>
         <p className="text-[11px] text-slate-400">Đăng nhập lúc {formatDateTimeVi(session.createdAt)}</p>
       </div>

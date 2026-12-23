@@ -67,7 +67,7 @@ export function CompanyLogoField({ company, file, onChange, disabled }: {
             {hasImage && <Button type="button" size="sm" variant="danger" disabled={disabled}
               onClick={() => { setError(''); onChange(null) }}>Xóa logo</Button>}
           </div>
-          <p className="text-xs text-slate-500">PNG, JPG, WebP hoặc GIF · Tối đa 5 MB</p>
+          <p className="text-xs text-slate-500">PNG, JPG, WebP hoặc GIF | Tối đa 5 MB</p>
         </div>
       </div>
     </Field>

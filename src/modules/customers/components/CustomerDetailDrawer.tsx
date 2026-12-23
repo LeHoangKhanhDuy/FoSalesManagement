@@ -30,7 +30,7 @@ export function CustomerDetailDrawer({ customer: open, settings, onClose, onEdit
   const info = [
     { icon: Phone, value: formatPhone(c.phone), href: `tel:${c.phone}` },
     c.email && { icon: Mail, value: c.email, href: `mailto:${c.email}` },
-    { icon: Cake, value: c.birthday ? `${formatBirthday(c.birthday)}${age !== null ? ` (${age} tuổi)` : ''}${isBirthdayMonth(c) ? ' · Sinh nhật tháng này' : ''}` : 'Chưa có ngày sinh' },
+    { icon: Cake, value: c.birthday ? `${formatBirthday(c.birthday)}${age !== null ? ` (${age} tuổi)` : ''}${isBirthdayMonth(c) ? ' | Sinh nhật tháng này' : ''}` : 'Chưa có ngày sinh' },
     c.gender && { icon: UserRound, value: GENDER[c.gender] },
     c.address && { icon: MapPin, value: c.address },
     c.note && { icon: StickyNote, value: c.note },

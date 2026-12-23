@@ -21,7 +21,7 @@ export function CancelPurchaseOrderModal({ order, onClose, onConfirm }: Props) {
       open
       onClose={onClose}
       title="Hủy đơn đặt hàng"
-      description={`${order.code} · ${order.supplierName}`}
+      description={`${order.code} | ${order.supplierName}`}
       className="max-w-md"
       footer={
         <>

@@ -34,6 +34,8 @@ export type SupplierFormState = { mode: 'create' } | { mode: 'edit'; supplier: S
 
 ## 3. Component
 
+- Khi hiển thị nhiều thông tin trên cùng một dòng, dùng dấu gạch đứng có khoảng trắng hai bên (` | `). Ví dụ `Mã cửa hàng | Tên cửa hàng` và `Họ tên | Tên đăng nhập | Số điện thoại`. Không dùng dấu chấm hoặc chấm giữa để ngăn cách các trường.
+
 - Function component, **named export** (`export function SupplierTable`). Riêng page dùng `export default`.
 - Props khai báo `interface Props` (hoặc `<Tên>Props`) ngay trên component.
 - Component chỉ render và gọi callback; không gọi service, không giữ logic nghiệp vụ.

@@ -166,7 +166,7 @@ export const router = createBrowserRouter([
           </Loadable>
         ),
       },
-      { path: PATHS.storeAdministration, element: <Loadable><StoreAdministrationPage /></Loadable> },
+      { path: PATHS.storeAdministration + '/:storeId?', element: <Loadable><StoreAdministrationPage /></Loadable> },
       { path: '/reports/revenue', element: <Navigate to={PATHS.revenueReport} replace /> },
       {
         path: PATHS.settings,

@@ -28,7 +28,7 @@ export function ReceivingCheckIn({ order, draft, receiving }: { order: PurchaseO
         {[
           { icon: Truck, label: 'Nhà cung cấp', value: order.supplierName },
           { icon: CalendarClock, label: 'Ngày giao dự kiến', value: new Date(order.expectedDate).toLocaleDateString('vi-VN') },
-          { icon: Boxes, label: 'Cần nhận', value: `${draft.lines.length} SP · ${remainingQty} đv` },
+          { icon: Boxes, label: 'Cần nhận', value: `${draft.lines.length} SP | ${remainingQty} đv` },
         ].map(({ icon: Icon, label, value }) => (
           <div key={label} className="rounded-lg bg-white p-4">
             <Icon className="size-5 text-primary-600" />
@@ -39,7 +39,7 @@ export function ReceivingCheckIn({ order, draft, receiving }: { order: PurchaseO
       </div>
 
       <div className="rounded-lg bg-white p-6">
-        <h2 className="text-lg font-bold text-slate-900">Bước 1 · Tiếp nhận hàng</h2>
+        <h2 className="text-lg font-bold text-slate-900">Bước 1 | Tiếp nhận hàng</h2>
         <p className="text-sm text-slate-500">Đối chiếu chứng từ giao hàng và kiểm tra bao bì bên ngoài trước khi kiểm đếm</p>
         <div className="mt-5 grid grid-cols-2 gap-4">
           <Field label="Số phiếu giao / hóa đơn NCC" required error={docError} className="col-span-2">

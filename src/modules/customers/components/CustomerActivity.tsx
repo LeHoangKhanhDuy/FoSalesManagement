@@ -22,7 +22,7 @@ export function CustomerOrders({ orders }: { orders: OrderRecord[] }) {
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-slate-800">{o.code}</p>
               <p className="truncate text-xs text-slate-400">
-                {formatDateTime(new Date(o.createdAt))} · {o.totals.itemCount} sản phẩm
+                {formatDateTime(new Date(o.createdAt))} | {o.totals.itemCount} sản phẩm
               </p>
             </div>
             <p className="text-sm font-bold text-slate-900">{formatCurrency(o.totals.total)}</p>
@@ -51,10 +51,10 @@ export function PointHistory({ logs }: { logs: PointLog[] }) {
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-800">
                 <span className={meta.tone}>{meta.label}</span>
-                {l.refCode && <span className="font-normal text-slate-500"> · {l.refCode}</span>}
+                {l.refCode && <span className="font-normal text-slate-500"> | {l.refCode}</span>}
               </p>
               <p className="truncate text-xs text-slate-400">
-                {formatDateTime(new Date(l.createdAt))} · {l.reason ?? l.createdBy}
+                {formatDateTime(new Date(l.createdAt))} | {l.reason ?? l.createdBy}
               </p>
             </div>
             <div className="text-right">

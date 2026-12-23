@@ -34,7 +34,7 @@ export function PromotionDetailDrawer({ promotion: open, names, onClose, onEdit,
     ['Ưu đãi', offerText(p, names)],
     ['Áp dụng cho', appliesText(p, names)],
     ['Thời gian', periodText(p)],
-    ['Giới hạn', [p.usageLimit ? `${p.usageLimit} lượt` : 'Không giới hạn lượt', p.perCustomerLimit ? `${p.perCustomerLimit} lần/khách` : ''].filter(Boolean).join(' · ')],
+    ['Giới hạn', [p.usageLimit ? `${p.usageLimit} lượt` : 'Không giới hạn lượt', p.perCustomerLimit ? `${p.perCustomerLimit} lần/khách` : ''].filter(Boolean).join(' | ')],
   ]
   if (p.kind === 'voucher') info.push(['Dùng chung', p.stackable ? 'Được dùng chung với giảm theo hóa đơn' : 'Không dùng chung, chọn ưu đãi có lợi hơn'])
   if (p.description) info.push(['Mô tả', p.description])
@@ -136,7 +136,7 @@ export function PromotionDetailDrawer({ promotion: open, names, onClose, onEdit,
                     <ReceiptText className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-800">{o.orderCode}{o.revokedAt && " · Đã thu hồi"}</p>
+                    <p className="text-sm font-semibold text-slate-800">{o.orderCode}{o.revokedAt && " | Đã thu hồi"}</p>
                     <p className="truncate text-xs text-slate-400">
                       {formatDateTime(new Date(o.createdAt))} | {o.customer?.name ?? 'Khách lẻ'}
                     </p>

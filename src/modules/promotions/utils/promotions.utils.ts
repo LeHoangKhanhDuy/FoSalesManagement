@@ -62,7 +62,7 @@ export const discountText = (type: DiscountType, value: number, max?: number) =>
 export const describePromotion = (p: Pick<Promotion, 'kind' | 'discountType' | 'discountValue' | 'maxDiscount' | 'minOrder' | 'buyQty' | 'giftQty'>, names?: { buy?: string; gift?: string }) => {
   if (p.kind === 'gift') return `Mua ${p.buyQty ?? 1} ${names?.buy ?? 'sản phẩm'} tặng ${p.giftQty ?? 1} ${names?.gift ?? 'sản phẩm'}`
   const base = discountText(p.discountType, p.discountValue, p.discountType === 'percent' ? p.maxDiscount : undefined)
-  return p.minOrder ? `${base} · Đơn từ ${formatCurrency(p.minOrder)}` : base
+  return p.minOrder ? `${base} | Đơn từ ${formatCurrency(p.minOrder)}` : base
 }
 
 export const scopeText = (scope: PromotionScope, categoryName: (id: string) => string, productName: (id: string) => string) => {

@@ -46,7 +46,7 @@ function ShiftView({ id }: { id: string }) {
   const { data, loading, error, reload, register, setRegister, settings, cashFloat, busy, run } = useShift(id)
   if (!data && settings.error) return <Button onClick={() => settings.reload()}>Tải lại cài đặt cửa hàng</Button>
   if (loading || (!error && !data && !settings.data)) return <p>Đang tải ca…</p>
-  if (error) return <Button onClick={() => reload()}>{error} · Thử lại</Button>
+  if (error) return <Button onClick={() => reload()}>{error} | Thử lại</Button>
   if (data)
     return (
       <>

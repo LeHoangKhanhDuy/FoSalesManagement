@@ -52,7 +52,7 @@ const Cell = ({ children, className }: { children: ReactNode; className?: string
 
 const shortDate = (iso: string) => {
   const d = new Date(iso)
-  return `${formatTime(d)} · ${formatDate(d).replace(/^[^,]+,\s*/, '')}`
+  return `${formatTime(d)} | ${formatDate(d).replace(/^[^,]+,\s*/, '')}`
 }
 
 function RowActions({ order, printing, onView, onAction, onPrint }: Pick<OrdersTableProps, 'onView' | 'onAction' | 'onPrint'> & { order: OrderSummary; printing: boolean }) {

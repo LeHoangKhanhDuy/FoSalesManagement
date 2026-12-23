@@ -141,7 +141,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
         tone: result === 'ok' ? 'success' : result === 'complete' ? 'complete' : result === 'over' ? 'warning' : 'error',
         title:
           result === 'extra' ? 'Hàng không có trong đơn' : result === 'over' ? 'Vượt số lượng đặt' : result === 'complete' ? 'Đã đủ số lượng' : `+${quantity} ${next.unit.toLowerCase()}`,
-        detail: result === 'extra' ? `${next.name} · đã quét ${next.scannedQty}` : `${next.name} · ${next.scannedQty}/${next.expectedQty}`,
+        detail: result === 'extra' ? `${next.name} | đã quét ${next.scannedQty}` : `${next.name} | ${next.scannedQty}/${next.expectedQty}`,
         productId,
       })
     },

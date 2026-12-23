@@ -5,20 +5,18 @@ import { toast } from 'sonner'
 import { useQuery } from '@/hooks/useQuery'
 import { errorMessage } from '@/lib/http'
 import type { StoreContext } from '@/modules/stores/hooks/useStoreSettings'
-import { ALL_STORES, administration, type StoreSummary, type StaffChanges, type StaffMember } from '@/modules/stores/services/storeAdministration.service'
+import { administration, type StoreSummary, type StaffChanges, type StaffMember } from '@/modules/stores/services/storeAdministration.service'
 
-export type Editor = { kind: 'store'; store?: StoreSummary } | { kind: 'staff'; storeId: string; member?: StaffMember }
+export type Editor = { kind: 'store'; store?: StoreSummary; manager?: StaffMember } | { kind: 'staff'; storeId: string; member?: StaffMember }
 const textValue = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
 
-export function useStoreAdministration(admin: boolean, home: string) {
+export function useStoreAdministration(admin: boolean, home: string, storeId?: string) {
   const context = useOutletContext<StoreContext>()
   const stores = useQuery(administration.list, null)
-  const [selected, setSelected] = useState(home)
   const [editor, setEditor] = useState<Editor | null>(null)
   const [saving, setSaving] = useState(false)
-  const staff = useQuery(administration.staff, selected, { enabled: !!selected })
-  const allStores = admin && selected === ALL_STORES
-  const store = stores.data?.find(item => item.id === selected)
+  const store = stores.data?.find(item => item.id === storeId)
+  const staff = useQuery(administration.staff, store?.id ?? '', { enabled: !!store })
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,8 +26,16 @@ export function useStoreAdministration(admin: boolean, home: string) {
     try {
       if (editor.kind === 'store') {
         const fields = { code: textValue(data, 'code'), name: textValue(data, 'name'), address: textValue(data, 'address') }
+        const { manager } = editor
+        const newPassword = String(data.get('newPassword') ?? '')
+        const name = textValue(data, 'managerName')
+        const phone = textValue(data, 'phone')
+        const changed = manager && (name !== manager.name || phone !== manager.phone || newPassword)
         const updated = editor.store
-          ? await administration.editStore(editor.store.id, fields)
+          ? await administration.editStore(editor.store.id, {
+              ...fields,
+              manager: changed ? { id: manager.id, name, phone, newPassword: newPassword || undefined } : undefined,
+            })
           : await administration.createStore({
               ...fields, username: textValue(data, 'username'), phone: textValue(data, 'phone'),
               password: String(data.get('password') ?? ''),
@@ -38,8 +44,7 @@ export function useStoreAdministration(admin: boolean, home: string) {
           const session = authStore.get()
           if (session) authStore.set({ ...session, user: { ...session.user, storeId: updated.id } })
         }
-        await stores.reload()
-        setSelected(updated.id)
+        await Promise.all([stores.reload(), changed && staff.reload()])
         if (updated.id === home) context.reload()
       } else if (!editor.member) {
         const storeId = editor.storeId
@@ -51,8 +56,7 @@ export function useStoreAdministration(admin: boolean, home: string) {
         })
         setEditor(null)
         toast.success(`Đã tạo tài khoản ${created.username}`)
-        if (allStores || storeId === selected) await staff.reload()
-        else setSelected(storeId)
+        await staff.reload()
         return
       } else {
         const original = editor.member
@@ -79,6 +83,6 @@ export function useStoreAdministration(admin: boolean, home: string) {
     }
   }
 
-  const reload = async () => (await Promise.all([stores.reload(), selected ? staff.reload() : true])).every(Boolean)
-  return { stores, staff, allStores, selected, setSelected, store, editor, setEditor, saving, save, reload }
+  const reload = async () => (await Promise.all([stores.reload(), store ? staff.reload() : true])).every(Boolean)
+  return { stores, staff, store, editor, setEditor, saving, save, reload }
 }

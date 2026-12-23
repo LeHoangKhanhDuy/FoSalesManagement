@@ -68,7 +68,7 @@ export function PlanDialog({ state, action }: { state: PlatformState; action: Pl
         </> : <>
           <div className="rounded-lg bg-slate-50 p-4">
             <p className="font-semibold">{action.company.name}</p>
-            <p className="text-slate-500">{action.company.plan} · {action.company.cancelled ? 'Đã hủy' :
+            <p className="text-slate-500">{action.company.plan} | {action.company.cancelled ? 'Đã hủy' :
               'Hết hạn ' + action.company.expires.split('-').reverse().join('/')}</p>
           </div>
           {cancel ? <p>Toàn bộ cửa hàng của công ty sẽ ngừng truy cập ngay khi hủy gói. Dữ liệu vẫn được giữ lại.</p>

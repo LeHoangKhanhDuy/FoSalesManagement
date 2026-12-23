@@ -122,7 +122,7 @@ export function MovementHistory({ history }: { history: History }) {
                     </Td>
                     <Td className="max-w-[240px]">
                       {m.refCode && <p className="truncate font-medium text-slate-700">{m.refCode}</p>}
-                      {(m.reason || m.note) && <p className="truncate text-xs text-slate-400">{[m.reason, m.note].filter(Boolean).join(' · ')}</p>}
+                      {(m.reason || m.note) && <p className="truncate text-xs text-slate-400">{[m.reason, m.note].filter(Boolean).join(' | ')}</p>}
                       {!m.refCode && !m.reason && !m.note && <span className="text-slate-300">—</span>}
                     </Td>
                     <Td className="whitespace-nowrap text-slate-600">{m.createdBy}</Td>

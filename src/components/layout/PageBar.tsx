@@ -40,7 +40,7 @@ export function PageBar() {
         {pathname === PATHS.pos && <ShiftLink />}
       </nav>
       <p className="text-xs text-slate-500 first-letter:uppercase">
-        {formatDate(now)} <span className="mx-1 text-slate-300">·</span>
+        {formatDate(now)} <span className="mx-1 text-slate-300">|</span>
         <span className="font-semibold text-slate-900">{formatTime(now)}</span>
       </p>
     </div>

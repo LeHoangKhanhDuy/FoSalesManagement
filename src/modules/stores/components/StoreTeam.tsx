@@ -14,6 +14,7 @@ interface Props {
 }
 
 export function StoreTeam({ store, members, admin, loading, onEdit }: Props) {
+  const managers = members.filter(member => member.role === 'manager')
   const employees = members.filter(member => member.role === 'cashier')
   const edit = (member?: StaffMember) => onEdit({ kind: 'staff', storeId: store.id, member })
 
@@ -21,18 +22,23 @@ export function StoreTeam({ store, members, admin, loading, onEdit }: Props) {
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <h2 className="font-bold text-slate-900">{store.code} · {store.name}</h2>
+          <h2 className="font-bold text-slate-900">{store.code} | {store.name}</h2>
           <p className="text-sm text-slate-500">{store.address}</p>
         </div>
-        {admin && <Button variant="outline" leftIcon={<Pencil className="size-4" />} onClick={() => onEdit({ kind: 'store', store })}>Sửa cửa hàng</Button>}
+        {admin && !loading && managers.length > 0 && (
+          <div className="min-w-0 text-sm sm:ml-auto">
+            <p className="text-xs font-medium text-slate-500">Quản lý cửa hàng</p>
+            {managers.map(manager => (
+              <div key={manager.id} className="flex items-center gap-2">
+                <span className="break-all">{[manager.name !== store.name && manager.name, manager.username, manager.phone].filter(Boolean).join(' | ')}</span>
+                {managers.length > 1 && <Button size="icon-sm" variant="ghost" aria-label={'Sửa ' + manager.username} onClick={() => edit(manager)}><Pencil className="size-4" /></Button>}
+              </div>
+            ))}
+          </div>
+        )}
+        {admin && <Button variant="outline" disabled={loading} leftIcon={<Pencil className="size-4" />}
+          onClick={() => onEdit({ kind: 'store', store, manager: managers.length === 1 ? managers[0] : undefined })}>Sửa cửa hàng</Button>}
       </div>
-      {admin && !loading && members.filter(member => member.role === 'manager').map(manager => (
-        <div key={manager.id} className="flex flex-wrap items-center gap-3 border-t border-slate-100 px-4 py-2 text-sm">
-          <span className="font-semibold">Quản lý cửa hàng</span>
-          <span>{manager.name} · {manager.username} · {manager.phone}</span>
-          <Button className="ml-auto" size="icon-sm" variant="ghost" aria-label={'Sửa tài khoản ' + manager.username} onClick={() => edit(manager)}><Pencil className="size-4" /></Button>
-        </div>
-      ))}
       <div className="flex items-center justify-between border-t border-slate-100 p-4">
         <h3 className="text-sm font-semibold">Nhân viên{!loading && ' (' + employees.length + ')'}</h3>
         {admin && <Button variant="outline" leftIcon={<UserPlus className="size-4" />} onClick={() => edit()}>Thêm nhân viên</Button>}
