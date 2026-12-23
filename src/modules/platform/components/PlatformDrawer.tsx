@@ -5,7 +5,7 @@ import { ChoiceField } from '@/components/ui/ChoiceField'
 import { displayDate } from '@/modules/platform/utils/planDates'
 import { SubscriptionFields } from '@/modules/platform/components/SubscriptionFields'
 import { PhoneField } from '@/components/ui/PhoneField'
-import { Field, inputClass } from '@/components/ui/FormField'
+import { DisabledField, Field, inputClass } from '@/components/ui/FormField'
 import { CompanyLogo, CompanyLogoField } from '@/modules/platform/components/CompanyLogo'
 import type { PlatformState } from '@/modules/platform/hooks/usePlatformPage'
 import type { Entity } from '@/modules/platform/types/platform.types'
@@ -41,9 +41,14 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
     if (needsAdmin && !get('username')) return setError('Vui lòng nhập tên đăng nhập.')
     const newPassword = String(form.get('newPassword') ?? '')
     if (newPassword && !newPassword.trim()) return setError('Mật khẩu mới không được chỉ chứa khoảng trắng.')
+    const phone = get('phone')
+    const phoneChanged = item.kind === 'company' && phone !== item.adminUser?.phone
     const admin = needsAdmin ? {
-      username: get('username'), phone: get('phone'), password: String(form.get('password') ?? ''),
-    } : newPassword ? { newPassword } : undefined
+      username: get('username'), phone, password: String(form.get('password') ?? ''),
+    } : phoneChanged || newPassword ? {
+      ...(phoneChanged && { phone }),
+      ...(newPassword && { newPassword }),
+    } : undefined
     const result = await save(item.kind === 'company'
       ? { ...item, name, active, email: get('email'), plan: item.plan || get('plan'), startDate: get('startDate') || null, expires: get('expires') }
       : { ...item, name, active, companyId, code: get('code'), address: get('address') }, admin, logo)
@@ -88,15 +93,20 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
           {item.kind === 'company' && (
             <CompanyLogoField company={item} file={logo} onChange={setLogo} disabled={state.saving} />
           )}
-          <Field label={company ? 'Tên công ty' : 'Tên cửa hàng'} required>
-            <input className={inputClass()} name="name" required defaultValue={item.name} />
-          </Field>
           {item.kind === 'company' ? <>
-            <Field label="Email quản trị" required>
-              <input className={inputClass()} type="email" name="email" required defaultValue={item.email} />
-            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Tên công ty" required>
+                <input className={inputClass()} name="name" required defaultValue={item.name} />
+              </Field>
+              <Field label="Email quản trị" required>
+                <input className={inputClass()} type="email" name="email" required defaultValue={item.email} />
+              </Field>
+            </div>
             <SubscriptionFields plans={state.plans} company={item.id ? item : undefined} editing={!!item.id} />
           </> : <>
+            <Field label="Tên cửa hàng" required>
+              <input className={inputClass()} name="name" required defaultValue={item.name} />
+            </Field>
             <Field label="Mã cửa hàng" required>
               <input className={inputClass()} name="code" required defaultValue={item.code} />
             </Field>
@@ -107,12 +117,8 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
           {item.kind === 'company' && item.adminUserId && (
             <fieldset className="space-y-3 border-t border-slate-100 pt-3">
               <legend className="font-semibold">Quản trị viên công ty</legend>
-              <Field label="Tên đăng nhập">
-                <input readOnly value={item.adminUser?.username ?? '—'} className={inputClass()} />
-              </Field>
-              <Field label="Số điện thoại">
-                <input readOnly value={item.adminUser?.phone ?? '—'} className={inputClass()} />
-              </Field>
+              <DisabledField label="Tên đăng nhập" value={item.adminUser?.username} />
+              <PhoneField defaultValue={item.adminUser?.phone} />
               <Field label="Mật khẩu mới">
                 <input name="newPassword" type="password" autoComplete="new-password" maxLength={128}
                   placeholder="Để trống để giữ mật khẩu hiện tại" className={inputClass()} />

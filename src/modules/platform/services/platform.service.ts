@@ -1,7 +1,7 @@
 import { http } from '@/lib/http'
 import type { Entity, Plan } from '@/modules/platform/types/platform.types'
 
-export type AdminInput = { newPassword: string } | {
+export type AdminInput = { phone?: string; newPassword?: string } | {
   username: string
   phone: string
   password: string

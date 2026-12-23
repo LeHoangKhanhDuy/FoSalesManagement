@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChoiceField } from '@/components/ui/ChoiceField'
 import { DatePicker } from '@/components/ui/DatePicker'
-import { Field } from '@/components/ui/FormField'
+import { DisabledField, Field } from '@/components/ui/FormField'
 import { formatCurrency } from '@/lib/format'
 import type { Company, Plan } from '@/modules/platform/types/platform.types'
 import { asDate, cycles, todayVN } from '@/modules/platform/utils/planDates'
@@ -17,6 +17,10 @@ export function SubscriptionFields({ plans, company, editing }: Props) {
   const available = plans.filter(plan => plan.active && plan.billingCycle)
   const initial = available.find(plan => plan.name === company?.plan)
   const [chosen, setChosen] = useState(initial)
+  const plan = editing ? plans.find(item => item.name === company?.plan) : chosen
+  const pricing = plan?.billingCycle
+    ? cycles[plan.billingCycle] + (plan.price ? ' | ' + formatCurrency(plan.price) : '')
+    : undefined
   const extend = !editing && company && !company.cancelled && company.expires >= today
   const [start, setStart] = useState(() => asDate(editing || extend ? company?.startDate : today))
   const [end, setEnd] = useState(() => asDate(editing ? company?.expires : undefined))
@@ -25,14 +29,15 @@ export function SubscriptionFields({ plans, company, editing }: Props) {
   const minEnd = editing || !minimum || (start && start > minimum) ? start : minimum
 
   return <>
-    {editing ? <p className="text-sm text-slate-600">Gói dịch vụ · {company?.plan}</p>
+    {editing ? <div className="grid gap-3 sm:grid-cols-2">
+      <DisabledField label="Gói dịch vụ" value={company?.plan} />
+      <DisabledField label="Chu kỳ và giá gói" value={pricing} />
+    </div>
       : available.length ? <ChoiceField label="Gói dịch vụ" name="plan" initial={initial?.name ?? ''} placeholder="Chọn gói dịch vụ"
         options={available.map(plan => ({ value: plan.name, label: plan.name }))}
         onChange={value => setChosen(available.find(plan => plan.name === value))} />
       : <p className="text-sm text-amber-700">Chưa có gói dịch vụ đang cung cấp.</p>}
-    {chosen?.billingCycle && <p className="text-sm text-slate-500">
-      {cycles[chosen.billingCycle]}{chosen.price ? ' · ' + formatCurrency(chosen.price) : ''}
-    </p>}
+    {!editing && pricing && <p className="text-sm text-slate-500">{pricing}</p>}
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label="Ngày bắt đầu" required={!editing || !!company?.startDate}>
         <input type="hidden" name="startDate" value={start?.toLocaleDateString('sv-SE') ?? ''} />
