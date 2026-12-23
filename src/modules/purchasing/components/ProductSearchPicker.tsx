@@ -79,7 +79,7 @@ export function ProductSearchPicker({ products, selectedIds, onSelect }: Product
                   <ProductThumb categoryId={p.categoryId} image={p.image} fit={p.imageFit} alt={p.name} size="sm" className="size-9" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-slate-800">{p.name}</span>
-                    <ProductCode sku={p.sku} barcode={p.barcode} extra={`Tồn ${p.stock} · Giá vốn ${formatCurrency(p.costPrice ?? 0)}`} />
+                    <ProductCode sku={p.sku} barcode={p.barcode} extra={`Tồn ${p.stock} | Giá vốn ${formatCurrency(p.costPrice ?? 0)}`} />
                   </span>
                   <span className={cn('flex items-center gap-1 text-xs font-semibold', added ? 'text-slate-400' : 'text-primary-600')}>
                     <Plus className="size-3.5" /> {added ? 'Thêm SL' : 'Thêm'}

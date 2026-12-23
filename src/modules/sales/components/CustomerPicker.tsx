@@ -58,7 +58,7 @@ export function CustomerPicker({ customer, onChange }: CustomerPickerProps) {
             </Badge>
           </div>
           <p className="flex items-center gap-1 text-xs text-slate-500">
-            {customer.phone} · <Star className="size-3 fill-amber-400 text-amber-400" /> {formatNumber(customer.points)} điểm
+            {customer.phone} | <Star className="size-3 fill-amber-400 text-amber-400" /> {formatNumber(customer.points)} điểm
           </p>
         </div>
         <button
@@ -83,7 +83,7 @@ export function CustomerPicker({ customer, onChange }: CustomerPickerProps) {
           <UserRound className="size-4" />
         </span>
         <span className="flex-1 text-slate-500">
-          Khách lẻ <span className="text-slate-400">· Chọn khách hàng (F3)</span>
+          Khách lẻ <span className="text-slate-400">| Chọn khách hàng (F3)</span>
         </span>
         <ChevronDown className="size-4 text-slate-400" />
       </button>

@@ -120,7 +120,7 @@ export function StockDetailDrawer({ item: openItem, series, movements: openMovem
         </div>
       </div>
       <p className="mt-3 text-xs text-slate-500">
-        Giá trị tồn: <span className="font-semibold text-slate-800">{formatCurrency(item.stockValue)}</span> · Đơn vị:{' '}
+        Giá trị tồn: <span className="font-semibold text-slate-800">{formatCurrency(item.stockValue)}</span> | Đơn vị:{' '}
         <span className="font-semibold text-slate-800">{item.unit}</span>
       </p>
 
@@ -147,7 +147,7 @@ export function StockDetailDrawer({ item: openItem, series, movements: openMovem
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs text-slate-500">{m.refCode ?? m.reason ?? '—'}</p>
                   <p className="text-[11px] text-slate-400">
-                    {formatDateTime(new Date(m.createdAt))} · {m.createdBy}
+                    {formatDateTime(new Date(m.createdAt))} | {m.createdBy}
                   </p>
                 </div>
                 <div className="text-right">

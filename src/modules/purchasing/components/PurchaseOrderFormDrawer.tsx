@@ -87,7 +87,7 @@ function FormContent({ state, open, products, suppliers, saving, onClose, onSubm
         </div>
         {supplier && (
           <p className="mt-2 text-xs text-slate-500">
-            {supplier.code} · Hạn thanh toán {supplier.paymentTermDays} ngày
+            {supplier.code} | Hạn thanh toán {supplier.paymentTermDays} ngày
           </p>
         )}
       </FormSection>

@@ -35,7 +35,7 @@ Màu hạng thành viên khai báo ở `TIER_STYLE` (`modules/customers/utils/cu
 | `Modal` | Xác nhận, form nhỏ (≤ 5 trường) |
 | `Badge`, `Avatar`, `Card`, `EmptyState`, `Pagination`, `Switch`, `Checkbox`, `Kbd`, `ImageDropzone` | |
 
-Component dùng chung ngoài kit: `Logo`, `ProductCode` (hiển thị `SKU · ▥ barcode · thông tin thêm` – **mọi chỗ hiển thị sản phẩm phải có barcode**).
+Component dùng chung ngoài kit: `Logo`, `ProductCode` (hiển thị `SKU | ▥ barcode | thông tin thêm` – **mọi chỗ hiển thị sản phẩm phải có barcode**).
 
 ## 3. Bố cục trang danh sách (chuẩn)
 
@@ -47,7 +47,7 @@ Component dùng chung ngoài kit: `Logo`, `ProductCode` (hiển thị `SKU · �
    ├ Toolbar: [🔍 Tìm kiếm ............] [Lọc trạng thái ▾] [Lọc khác ▾] [Sắp xếp ▾] [Đặt lại]
    ├ Bảng
    └ Pagination
-Drawer form · Drawer chi tiết · Modal xác nhận
+Drawer form | Drawer chi tiết | Modal xác nhận
 ```
 
 Khung code:

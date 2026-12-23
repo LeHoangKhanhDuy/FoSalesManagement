@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useDebounce } from '@/hooks/useDebounce'
 import { removeAccents } from '@/lib/format'
+import { watchCatalog } from '@/modules/sales/services/catalog-stream'
 import { salesService } from '@/modules/sales/services/sales.service'
 import type { Category, CategoryId, Product } from '@/modules/sales/types/sales.types'
 
@@ -17,17 +18,40 @@ export function useProducts() {
   const debouncedKeyword = useDebounce(keyword, 200)
 
   useEffect(() => {
-    let mounted = true
-    Promise.all([salesService.getProducts(), salesService.getCategories()])
-      .then(([p, c]) => {
-        if (!mounted) return
-        setProducts(p)
-        setCategories(c)
-      })
-      .catch(() => toast.error('Không tải được danh sách sản phẩm'))
-      .finally(() => mounted && setLoading(false))
+    let disposed = false
+    let revision = 0
+    let timer: number
+    let loaded = false
+
+    function schedule(delay = 120) {
+      const current = ++revision
+      window.clearTimeout(timer)
+      timer = window.setTimeout(async () => {
+        try {
+          const [items, groups] = await Promise.all([salesService.getProducts(), salesService.getCategories()])
+          if (disposed || current !== revision) return
+          loaded = true
+          setProducts(items)
+          setCategories(groups)
+          setCategoryId((id) => groups.some((group) => group.id === id) ? id : 'all')
+        } catch {
+          if (disposed || current !== revision) return
+          if (!loaded) toast.error('Không tải được danh sách sản phẩm', { id: 'catalog-load' })
+          setLoading(false)
+          schedule(10000)
+        } finally {
+          if (!disposed && current === revision) setLoading(false)
+        }
+      }, delay)
+    }
+
+    // The ready event also covers missed changes after a reconnect.
+    schedule(1000)
+    const stop = watchCatalog(() => schedule())
     return () => {
-      mounted = false
+      disposed = true
+      window.clearTimeout(timer)
+      stop()
     }
   }, [])
 

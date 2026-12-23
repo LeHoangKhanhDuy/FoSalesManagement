@@ -20,7 +20,7 @@ export function DeleteSupplierModal({ supplier, summary, hasOrders, deleting, on
       open
       onClose={onClose}
       title={hasOrders ? 'Không thể xóa nhà cung cấp' : 'Xóa nhà cung cấp?'}
-      description={`${supplier.code} · ${supplier.name}`}
+      description={`${supplier.code} | ${supplier.name}`}
       className="max-w-md"
       footer={
         <>

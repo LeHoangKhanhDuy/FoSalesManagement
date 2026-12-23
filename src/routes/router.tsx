@@ -6,6 +6,7 @@ import { GuestOnly, RequireAuth } from '@/components/common/RouteGuards'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { PATHS } from '@/routes/paths'
 
+const PlatformPage = lazy(() => import('@/modules/platform/pages/PlatformPage'))
 const RevenuePage = lazy(() => import('@/modules/statistics/pages/RevenuePage'))
 const StoreAdministrationPage = lazy(() => import('@/modules/stores/pages/StoreAdministrationPage'))
 const StoreSettingsPage = lazy(() => import('@/modules/stores/pages/StoreSettingsPage'))
@@ -37,6 +38,11 @@ const Loadable = ({ children }: { children: ReactNode }) => (
 )
 
 export const router = createBrowserRouter([
+  {
+    path: PATHS.superAdmin,
+    element: <RequireAuth platform><Loadable><PlatformPage /></Loadable></RequireAuth>,
+  },
+
   {
     path: PATHS.login,
     element: (
@@ -160,7 +166,7 @@ export const router = createBrowserRouter([
           </Loadable>
         ),
       },
-      { path: PATHS.storeAdministration, element: <Loadable><StoreAdministrationPage /></Loadable> },
+      { path: PATHS.storeAdministration + '/:storeId?', element: <Loadable><StoreAdministrationPage /></Loadable> },
       { path: '/reports/revenue', element: <Navigate to={PATHS.revenueReport} replace /> },
       {
         path: PATHS.settings,

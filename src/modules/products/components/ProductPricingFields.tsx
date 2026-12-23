@@ -1,3 +1,4 @@
+import { useAuth } from '@/modules/auth/hooks/useAuth'
 import { Field, inputClass, NumberInput } from '@/components/ui/FormField'
 import { cn } from '@/lib/cn'
 import { formatCurrency, formatNumber } from '@/lib/format'
@@ -13,6 +14,7 @@ interface ProductPricingFieldsProps {
 }
 
 export function ProductPricingFields({ values, errors, set, isEdit }: ProductPricingFieldsProps) {
+  const { user } = useAuth()
   const margin = calcMargin(values.price, values.costPrice ?? undefined)
   const profit = values.price && values.costPrice !== null ? values.price - values.costPrice : null
   const discount = values.originalPrice > values.price && values.price > 0 ? Math.round((1 - values.price / values.originalPrice) * 100) : null
@@ -45,9 +47,9 @@ export function ProductPricingFields({ values, errors, set, isEdit }: ProductPri
             <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-slate-400">đ</span>
           </div>
         </Field>
-        <Field label={isEdit ? 'Tồn kho' : 'Tồn kho ban đầu'} hint={isEdit ? 'Thay đổi sẽ ghi phiếu điều chỉnh' : undefined}>
+        {user?.storeId ? <Field label={isEdit ? 'Tồn kho' : 'Tồn kho ban đầu'} hint={isEdit ? 'Thay đổi sẽ ghi phiếu điều chỉnh' : undefined}>
           <NumberInput value={values.stock} onChange={(v) => set('stock', v)} />
-        </Field>
+        </Field> : <p className="text-xs text-slate-500">Tạo cửa hàng để nhập tồn kho.</p>}
         <Field label="Tồn tối thiểu" hint="Cảnh báo sắp hết khi ≤ mức này">
           <NumberInput value={values.minStock} onChange={(v) => set('minStock', v)} />
         </Field>

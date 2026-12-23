@@ -53,7 +53,7 @@ export function SupplierDetailDrawer({ supplier: open, categories, onClose, onEd
           <span className="min-w-0">
             <span className="block truncate">{supplier.name}</span>
             <span className="block text-xs font-medium text-slate-400">
-              {supplier.code} · Hạn thanh toán {termLabel(supplier.paymentTermDays).toLowerCase()}
+              {supplier.code} | Hạn thanh toán {termLabel(supplier.paymentTermDays).toLowerCase()}
             </span>
           </span>
         </span>
@@ -87,7 +87,7 @@ export function SupplierDetailDrawer({ supplier: open, categories, onClose, onEd
           <PauseCircle className="mt-0.5 size-4 shrink-0" />
           <span>
             Đang tạm ngưng: <span className="font-semibold">{supplier.suspendReason || 'Không ghi lý do'}</span>
-            {supplier.suspendedUntil && ` · dự kiến mở lại ${new Date(supplier.suspendedUntil).toLocaleDateString('vi-VN')}`}. Không thể tạo đơn đặt hàng mới.
+            {supplier.suspendedUntil && ` | dự kiến mở lại ${new Date(supplier.suspendedUntil).toLocaleDateString('vi-VN')}`}. Không thể tạo đơn đặt hàng mới.
           </span>
         </p>
       )}

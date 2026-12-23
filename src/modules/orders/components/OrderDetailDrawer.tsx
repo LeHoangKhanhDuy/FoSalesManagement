@@ -70,7 +70,7 @@ const buildTimeline = (s: OrderSummary, d: OrderDetail | null) => {
   if (s.status !== 'pending' && s.status !== 'cancelled')
     items.push({ label: 'Đã thanh toán', time: d?.completedAt ?? confirmedAt ?? s.createdAt, icon: CircleCheck, tone: 'bg-primary-50 text-primary-600' })
   d?.returns.forEach((r) =>
-    items.push({ label: `Hoàn ${formatCurrency(r.refundTotal)} · ${r.code}`, time: r.createdAt, icon: Undo2, tone: 'bg-rose-50 text-rose-500' }),
+    items.push({ label: `Hoàn ${formatCurrency(r.refundTotal)} | ${r.code}`, time: r.createdAt, icon: Undo2, tone: 'bg-rose-50 text-rose-500' }),
   )
   if (s.status === 'cancelled') items.push({ label: 'Đã hủy đơn', time: d?.cancelledAt ?? s.updatedAt, icon: Ban, tone: 'bg-slate-100 text-slate-500' })
   return items
@@ -103,7 +103,7 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
   const status = ORDER_STATUS[view.status]
   const inactive = view.status === 'cancelled' || view.status === 'refunded'
   const role = authStore.get()?.user.role
-  const canReturnItems = (role === 'admin' || role === 'manager') && availableActions(view).includes('refund')
+  const canReturnItems = availableActions(view).includes('refund')
   const totals = view.totals
   const orderPromos = order?.promotions.filter((p) => p.kind === 'order') ?? []
   const orderPromoTotal = orderPromos.reduce((s, p) => s + p.amount, 0)
@@ -128,6 +128,7 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
             <Button variant="outline" onClick={() => onReturnItems(order)}>Trả theo sản phẩm</Button>
           )}
           {availableActions(view).map((a) => {
+            if (a === 'refund' && role === 'cashier') return null
             const { label, variant } = ACTION_BUTTONS[a]
             return (
               <Button key={a} variant={variant} onClick={() => onAction(view, a, order?.payments)}>

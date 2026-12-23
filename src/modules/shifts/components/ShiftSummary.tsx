@@ -126,7 +126,7 @@ export function Slip({ s }: { s: Shift }) {
       <div className="text-center text-[13px] font-extrabold uppercase">{s.store.name}</div>
       <div className="text-center text-base font-bold">PHIẾU KẾT CA</div>
       <div className="text-center font-bold">
-        {code(s)} · {status(s)}
+        {code(s)} | {status(s)}
       </div>
       <div className="my-1 border-t border-dashed border-black" />
       <div className={cn(line, 'font-bold')}>

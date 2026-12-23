@@ -72,7 +72,7 @@ export function ProductImageField({ values, errors, set }: ProductImageFieldProp
                   <ImagePlus className="size-[18px]" />
                 </span>
                 <p className="text-xs font-semibold text-slate-700">Kéo thả hoặc bấm để chọn</p>
-                <p className="text-[10px] text-slate-400">PNG, JPG, WEBP · tối đa 5MB</p>
+                <p className="text-[10px] text-slate-400">PNG, JPG, WEBP | tối đa 5MB</p>
               </div>
             )}
 
@@ -118,7 +118,7 @@ export function ProductImageField({ values, errors, set }: ProductImageFieldProp
             <div className="flex h-10 items-center gap-2 rounded-lg border border-primary-100 bg-primary-50/60 px-3 text-sm">
               <ImagePlus className="size-4 shrink-0 text-primary-600" />
               <span className="min-w-0 flex-1 truncate font-medium text-primary-800">
-                Ảnh đã tải lên · {Math.max(1, Math.round(dataUrlSize(image) / 1024))} KB
+                Ảnh đã tải lên | {Math.max(1, Math.round(dataUrlSize(image) / 1024))} KB
               </span>
               <button
                 type="button"

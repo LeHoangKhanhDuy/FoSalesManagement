@@ -37,7 +37,12 @@ export function useCheckout(invoice: Invoice, onCreated: (order: OrderDetail) =>
     [invoice.items, invoice.customer?.id, invoice.voucher?.code, points],
   )
 
-  const quote = useQuery(ordersService.quote, request, { errorText: 'Không lấy được báo giá từ máy chủ' })
+  // Prices invalidate the quote locally. The server always calculates the actual amount.
+  const quote = useQuery(
+    ({ payload }) => ordersService.quote(payload),
+    { payload: request, prices: invoice.items.map((item) => item.price) },
+    { enabled: !order, errorText: 'Không lấy được báo giá từ máy chủ' },
+  )
   const syncing = quote.loading || redeemPoints !== points
 
   const submit = async (payments: PaymentInput[]) => {

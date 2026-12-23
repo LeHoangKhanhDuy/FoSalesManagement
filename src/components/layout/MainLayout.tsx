@@ -1,3 +1,4 @@
+import { useAuth } from '@/modules/auth/hooks/useAuth'
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Header } from '@/components/layout/Header'
@@ -9,7 +10,8 @@ import { storesService } from '@/modules/stores/services/stores.service'
 export function MainLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const store = useQuery(storesService.current, null, { errorText: 'Không tải được thông tin cửa hàng' })
+  const { user } = useAuth()
+  const store = useQuery(storesService.current, null, { enabled: !!user?.storeId, errorText: 'Không tải được thông tin cửa hàng' })
 
   return (
     <div className="flex min-h-dvh bg-slate-50">

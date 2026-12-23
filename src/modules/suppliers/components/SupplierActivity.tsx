@@ -55,11 +55,11 @@ export function SupplierLedger({ list }: { list: PagedList<LedgerEntry> }) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-800">
-                  {e.code} <span className="font-normal text-slate-500">· {e.label}</span>
+                  {e.code} <span className="font-normal text-slate-500">| {e.label}</span>
                 </p>
                 <p className="text-xs text-slate-400">
                   {formatDateTime(new Date(e.at))}
-                  {e.dueAt && <span className={cn(overdue && 'font-semibold text-rose-500')}> · Hạn {new Date(e.dueAt).toLocaleDateString('vi-VN')}</span>}
+                  {e.dueAt && <span className={cn(overdue && 'font-semibold text-rose-500')}> | Hạn {new Date(e.dueAt).toLocaleDateString('vi-VN')}</span>}
                 </p>
               </div>
               <div className="text-right">
@@ -92,12 +92,12 @@ export function SupplierPayments({ list }: { list: PagedList<SupplierPayment> })
                 <p className="truncate text-sm font-semibold text-slate-800">
                   {p.code}{' '}
                   <span className="font-normal text-slate-500">
-                    · {p.method === 'cash' ? 'Tiền mặt' : `Chuyển khoản${p.reference ? ` · ${p.reference}` : ''}`}
+                    | {p.method === 'cash' ? 'Tiền mặt' : `Chuyển khoản${p.reference ? ` | ${p.reference}` : ''}`}
                   </span>
                 </p>
                 <p className="truncate text-xs text-slate-400">
-                  {formatDateTime(new Date(p.paidAt))} · {p.paidBy}
-                  {p.note && ` · ${p.note}`}
+                  {formatDateTime(new Date(p.paidAt))} | {p.paidBy}
+                  {p.note && ` | ${p.note}`}
                 </p>
               </div>
               <p className="text-sm font-bold text-primary-600">{formatCurrency(p.amount)}</p>

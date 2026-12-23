@@ -36,7 +36,7 @@ export const SupplierStats = memo(function SupplierStats({ stats, loading, onSho
     {
       label: 'Nhà cung cấp',
       value: formatNumber(stats.total),
-      hint: stats.suspended ? `${stats.active} đang hợp tác · ${stats.suspended} tạm ngưng` : `${stats.active} đang hợp tác`,
+      hint: stats.suspended ? `${stats.active} đang hợp tác | ${stats.suspended} tạm ngưng` : `${stats.active} đang hợp tác`,
       icon: Truck,
       tone: 'bg-primary-50 text-primary-600',
     },

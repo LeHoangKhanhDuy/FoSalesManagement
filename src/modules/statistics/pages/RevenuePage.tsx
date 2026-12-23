@@ -23,7 +23,7 @@ function RevenueDashboard({ admin }: { admin: boolean }) {
           <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Thống kê doanh thu</h1>
           <p className="text-sm text-slate-500">Theo dõi doanh thu, lợi nhuận và hiệu quả bán hàng theo thời gian</p>
           <p className="hidden print:block">
-            {label} · {stores.find((s) => s.id === store)?.name ?? (admin ? 'Toàn hệ thống' : stores[0]?.name)} · {channels[channel] ?? 'Tất cả kênh bán'}
+            {label} | {stores.find((s) => s.id === store)?.name ?? (admin ? 'Toàn hệ thống' : stores[0]?.name)} | {channels[channel] ?? 'Tất cả kênh bán'}
           </p>
         </div>
       </header>

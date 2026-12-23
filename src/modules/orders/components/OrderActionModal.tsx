@@ -51,8 +51,8 @@ function OrderActionContent({ target: { order, action, returnableLines }, submit
     confirm: `Đã nhận ${formatCurrency(order.pendingAmount || order.totals.due)}`,
   }[action]
   const hint = {
-    cancel: 'Hoàn kho, trả lượt voucher và điểm đã dùng · Không thể hoàn tác',
-    refund: 'Trả toàn bộ hàng còn lại, nhập lại kho, thu hồi điểm · Không thể hoàn tác',
+    cancel: 'Hoàn kho, trả lượt voucher và điểm đã dùng | Không thể hoàn tác',
+    refund: 'Trả toàn bộ hàng còn lại, nhập lại kho, thu hồi điểm | Không thể hoàn tác',
     confirm: 'Đơn chuyển sang hoàn thành và cộng điểm cho khách',
   }[action]
 
@@ -92,7 +92,7 @@ function OrderActionContent({ target: { order, action, returnableLines }, submit
                 <label className="flex items-center justify-between gap-3 text-sm">
                   <span>
                     <span className="block font-semibold text-slate-800">{line.name}</span>
-                    <span className="text-xs text-slate-500">{line.barcode} · Còn {remaining} {line.unit}{line.isGift && ' · Quà tặng'}</span>
+                    <span className="text-xs text-slate-500">{line.barcode} | Còn {remaining} {line.unit}{line.isGift && ' | Quà tặng'}</span>
                   </span>
                   <input type="number" min={0} max={max} step={1} placeholder="0" aria-label={`Số lượng trả ${line.name}`}
                     className={cn(fieldClass, 'h-9 w-20 text-right')} value={quantities[line.id] || ''}
@@ -118,7 +118,7 @@ function OrderActionContent({ target: { order, action, returnableLines }, submit
         <div className="min-w-0 text-sm">
           <p className="font-semibold text-slate-900">{headline}</p>
           <p className="text-xs text-slate-500">
-            {order.customer?.name ?? 'Khách lẻ'} · {hint}
+            {order.customer?.name ?? 'Khách lẻ'} | {hint}
           </p>
         </div>
       </div>

@@ -7,7 +7,7 @@ export function DamagePhoto({ url, name }: { url: string; name: string }) {
   const src = new URL(url, API_BASE_URL || window.location.origin).href
   return (
     <a href={src} target="_blank" rel="noreferrer">
-      <img src={src} alt={`Ảnh hàng lỗi · ${name}`} className="size-9 rounded-md border border-slate-200 object-cover" />
+      <img src={src} alt={`Ảnh hàng lỗi | ${name}`} className="size-9 rounded-md border border-slate-200 object-cover" />
     </a>
   )
 }

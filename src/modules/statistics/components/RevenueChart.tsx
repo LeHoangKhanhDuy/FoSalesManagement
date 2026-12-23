@@ -34,13 +34,13 @@ export function RevenueChart({ points, bars = false }: { points: { label: string
           {bars ? (
             <rect x={x(i) - 175 / points.length} y={y(p.revenue)} width={350 / points.length} height={145 - y(p.revenue)} rx="2" fill={p.revenue === max ? 'var(--color-primary-600)' : 'var(--color-primary-300)'}>
               <title>
-                {p.label} · {money(p.revenue)}
+                {p.label} | {money(p.revenue)}
               </title>
             </rect>
           ) : (
             <circle cx={x(i)} cy={y(p.revenue)} r={points.length > 60 ? 2 : 3} fill="var(--color-primary-600)">
               <title>
-                {p.label} · {money(p.revenue)}
+                {p.label} | {money(p.revenue)}
               </title>
             </circle>
           )}

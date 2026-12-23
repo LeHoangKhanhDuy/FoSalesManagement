@@ -31,7 +31,7 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      <OrderStats stats={stats.data} loading={stats.loading} error={stats.error} onRetry={stats.reload} />
+      {stats.visible && <OrderStats stats={stats.data} loading={stats.loading} error={stats.error} onRetry={stats.reload} />}
 
       <Card className="overflow-hidden">
         <OrderToolbar
