@@ -7,7 +7,7 @@ import { errorMessage } from '@/lib/http'
 import type { StoreContext } from '@/modules/stores/hooks/useStoreSettings'
 import { ALL_STORES, administration, type StoreSummary, type StaffChanges, type StaffMember } from '@/modules/stores/services/storeAdministration.service'
 
-export type Editor = { kind: 'store'; store?: StoreSummary } | { kind: 'staff'; member?: StaffMember }
+export type Editor = { kind: 'store'; store?: StoreSummary } | { kind: 'staff'; storeId: string; member?: StaffMember }
 const textValue = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
 
 export function useStoreAdministration(admin: boolean, home: string) {
@@ -42,11 +42,11 @@ export function useStoreAdministration(admin: boolean, home: string) {
         setSelected(updated.id)
         if (updated.id === home) context.reload()
       } else if (!editor.member) {
-        const storeId = textValue(data, 'storeId')
+        const storeId = editor.storeId
         const created = await administration.createStaff(storeId, {
           name: textValue(data, 'name'),
           phone: textValue(data, 'phone'),
-          role: textValue(data, 'role') as StaffMember['role'],
+          role: 'cashier',
           password: String(data.get('password') ?? ''),
         })
         setEditor(null)
@@ -64,10 +64,8 @@ export function useStoreAdministration(admin: boolean, home: string) {
         if (admin) {
           const password = String(data.get('newPassword') ?? '')
           if (password) changes.newPassword = password
-          const role = textValue(data, 'role') as StaffMember['role']
           const storeId = textValue(data, 'storeId')
-          if (role !== original.role) changes.role = role
-          if (storeId !== original.storeId) changes.storeId = storeId
+          if (original.role === 'cashier' && storeId !== original.storeId) changes.storeId = storeId
         }
         if (Object.keys(changes).length) await administration.updateStaff(original, changes)
         await staff.reload()

@@ -6,23 +6,23 @@ import { PhoneField } from '@/components/ui/PhoneField'
 import { Field, inputClass } from '@/components/ui/FormField'
 import { Modal } from '@/components/ui/Modal'
 import type { Editor } from '@/modules/stores/hooks/useStoreAdministration'
-import { roleNames, type StoreSummary } from '@/modules/stores/services/storeAdministration.service'
+import type { StoreSummary } from '@/modules/stores/services/storeAdministration.service'
 
 interface Props {
   editor: Editor
   stores: StoreSummary[]
-  selected: string
   admin: boolean
   saving: boolean
   onClose: () => void
   onSubmit: FormEventHandler<HTMLFormElement>
 }
 
-export function StoreAdministrationForm({ editor, stores, selected, admin, saving, onClose, onSubmit }: Props) {
+export function StoreAdministrationForm({ editor, stores, admin, saving, onClose, onSubmit }: Props) {
   const staff = editor.kind === 'staff'
   const member = staff ? editor.member : undefined
   const store = editor.kind === 'store' ? editor.store : undefined
-  const title = staff ? (member ? 'Chỉnh sửa nhân sự' : 'Thêm nhân viên') : (store ? 'Sửa cửa hàng' : 'Thêm cửa hàng')
+  const branch = staff ? stores.find(item => item.id === editor.storeId) : undefined
+  const title = staff ? (member?.role === 'manager' ? 'Sửa tài khoản quản lý' : member ? 'Sửa nhân viên' : 'Thêm nhân viên') : (store ? 'Sửa cửa hàng' : 'Thêm cửa hàng')
 
   return (
     <Modal open title={title} onClose={onClose} footer={<>
@@ -31,6 +31,7 @@ export function StoreAdministrationForm({ editor, stores, selected, admin, savin
     </>}>
       <form id="store-admin-form" onSubmit={onSubmit} className="grid gap-4">
         {staff ? <>
+          {branch && <p className="text-sm font-semibold text-slate-700">{branch.code} · {branch.name}</p>}
           <Field label="Họ tên" required>
             <input name="name" className={inputClass()} required minLength={2} maxLength={100} defaultValue={member?.name} />
           </Field>
@@ -41,12 +42,10 @@ export function StoreAdministrationForm({ editor, stores, selected, admin, savin
           {admin && member && <Field label="Mật khẩu mới" hint="Để trống để giữ mật khẩu hiện tại">
             <input type="password" autoComplete="new-password" name="newPassword" maxLength={128} className={inputClass()} />
           </Field>}
-          {admin && <div className="grid gap-4 sm:grid-cols-2">
-            <ChoiceField label="Cửa hàng" name="storeId" initial={member?.storeId ?? selected}
-              options={stores.map(item => ({ value: item.id, label: `${item.code} | ${item.name}` }))} />
-            <ChoiceField label="Vai trò" name="role" initial={member?.role ?? 'cashier'}
-              options={Object.entries(roleNames).map(([value, label]) => ({ value, label }))} />
-          </div>}
+          {admin && member?.role === 'cashier' && (
+            <ChoiceField label="Cửa hàng" name="storeId" initial={member.storeId}
+              options={stores.map(item => ({ value: item.id, label: item.code + ' | ' + item.name }))} />
+          )}
         </> : <>
           <div className="grid gap-4 sm:grid-cols-2">
             <StoreField name="name" defaultValue={store?.name} />

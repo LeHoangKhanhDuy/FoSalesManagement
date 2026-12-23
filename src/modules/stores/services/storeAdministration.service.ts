@@ -3,7 +3,7 @@ import { http } from '@/lib/http'
 export interface StoreSummary { id: string; code: string; name: string; address: string | null }
 interface StoreInput { name: string; code: string; address: string }
 interface BranchLogin { username: string; password: string; phone: string }
-export type StaffChanges = Partial<Pick<StaffMember, 'role' | 'storeId' | 'name' | 'phone'>> & { newPassword?: string }
+export type StaffChanges = Partial<Pick<StaffMember, 'storeId' | 'name' | 'phone'>> & { newPassword?: string }
 export interface StaffMember {
   id: string
   username: string
@@ -20,7 +20,7 @@ export const administration = {
   staff: (storeId: string) => http.get<StaffMember[]>(storeId === ALL_STORES ? base + '/staff' : `${base}/${storeId}/staff`),
   createStore: (data: StoreInput & BranchLogin) => http.post<StoreSummary>(base, data),
   editStore: (id: string, data: StoreInput) => http.patch<StoreSummary>(base + '/' + id, data),
-  createStaff: (storeId: string, data: Pick<StaffMember, 'name' | 'phone' | 'role'> & { password: string }) =>
+  createStaff: (storeId: string, data: Pick<StaffMember, 'name' | 'phone'> & { password: string; role: 'cashier' }) =>
     http.post<StaffMember>(`${base}/${storeId}/staff`, data),
   updateStaff: (member: StaffMember, changes: StaffChanges) =>
     http.patch<StaffMember>(`${base}/${member.storeId}/staff/${member.id}`, changes),
