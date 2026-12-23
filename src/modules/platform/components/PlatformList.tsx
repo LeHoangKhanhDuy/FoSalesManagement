@@ -5,13 +5,14 @@ import { Card } from '@/components/ui/Card'
 import { Dropdown, DropdownItem, FilterDropdown } from '@/components/ui/Dropdown'
 import { Input } from '@/components/ui/Input'
 import { Pagination } from '@/components/ui/Pagination'
+import { displayDate } from '@/modules/platform/utils/planDates'
 import { CompanyLogo } from '@/modules/platform/components/CompanyLogo'
 import type { PlatformState } from '@/modules/platform/hooks/usePlatformPage'
 
 export function PlatformList({ state }: { state: PlatformState }) {
   const { branches, companies, stores, query, filter, owner, byId, rows, status, section } = state
   const headings = branches ? ['Cửa hàng', 'Mã cửa hàng', 'Công ty', 'Địa chỉ']
-    : ['Công ty', 'Cửa hàng', 'Gói dịch vụ', 'Ngày hết hạn']
+    : ['Công ty', 'Cửa hàng', 'Gói dịch vụ', 'Ngày bắt đầu', 'Ngày kết thúc']
   const filters = Boolean(query || filter || owner)
   const counts = new Map<string, number>()
   for (const store of stores) counts.set(store.companyId, (counts.get(store.companyId) ?? 0) + 1)
@@ -28,7 +29,7 @@ export function PlatformList({ state }: { state: PlatformState }) {
           options={[{ value: '', label: 'Tất cả công ty' }, ...companies.map(c => ({ value: c.id, label: c.name }))]} />}
         <FilterDropdown icon={CircleDot} title="Trạng thái" label={filter || 'Trạng thái'} active={!!filter}
           value={filter} onChange={state.changeStatus}
-          options={['', 'Hoạt động', 'Tạm khóa', 'Hết hạn', 'Đã hủy gói'].map(value => ({ value, label: value || 'Tất cả' }))} />
+          options={['', 'Hoạt động', 'Tạm khóa', 'Chưa bắt đầu', 'Hết hạn', 'Đã hủy gói'].map(value => ({ value, label: value || 'Tất cả' }))} />
         {filters && <Button variant="ghost" onClick={() => state.navigate(state.section)}>Xóa lọc</Button>}
       </div>
       <div className="overflow-x-auto">
@@ -56,7 +57,8 @@ export function PlatformList({ state }: { state: PlatformState }) {
                     <td className="px-4">{item.address}</td>
                   </> : <>
                     <td className="px-4">{counts.get(item.id) ?? 0}</td><td className="px-4">{item.plan}</td>
-                    <td className="px-4">{item.expires.split('-').reverse().join('/')}</td>
+                    <td className="px-4">{displayDate(item.startDate)}</td>
+                    <td className="px-4">{displayDate(item.expires)}</td>
                   </>}
                   <td className="px-4"><Badge dot tone={label === 'Đã hủy gói' ? 'danger' : label === 'Hoạt động' ? 'success' : label === 'Hết hạn' ? 'warning' : 'neutral'}>{label}</Badge></td>
                   <td className="w-24 px-4" onClick={event => event.stopPropagation()}>

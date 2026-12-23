@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Drawer } from '@/components/ui/Drawer'
 import { Button } from '@/components/ui/Button'
 import { ChoiceField } from '@/components/ui/ChoiceField'
+import { displayDate } from '@/modules/platform/utils/planDates'
 import { SubscriptionFields } from '@/modules/platform/components/SubscriptionFields'
 import { PhoneField } from '@/components/ui/PhoneField'
 import { Field, inputClass } from '@/components/ui/FormField'
@@ -30,20 +31,25 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
     if (!name || (!company && (!get('code') || !get('address')))) {
       return setError('Vui lòng nhập đầy đủ thông tin bắt buộc.')
     }
-    if (company && !item.id && (!get('plan') || !get('expires'))) return setError('Vui lòng chọn gói và ngày hết hạn.')
+    if (item.kind === 'company') {
+      if (!item.id && !get('plan')) return setError('Vui lòng chọn gói dịch vụ.')
+      if (!get('expires') || (!get('startDate') && (!item.id || item.startDate || get('expires') !== item.expires))) {
+        return setError('Vui lòng chọn ngày bắt đầu và ngày kết thúc.')
+      }
+    }
     if (!company && !companyId) return setError('Vui lòng chọn công ty.')
     if (firstStore && !get('username')) return setError('Vui lòng nhập tên đăng nhập.')
     const admin = firstStore ? {
       username: get('username'), phone: get('phone'), password: String(form.get('password') ?? ''),
     } : undefined
     const result = await save(item.kind === 'company'
-      ? { ...item, name, active, email: get('email'), plan: item.plan || get('plan'), expires: item.expires || get('expires') }
+      ? { ...item, name, active, email: get('email'), plan: item.plan || get('plan'), startDate: get('startDate') || null, expires: get('expires') }
       : { ...item, name, active, companyId, code: get('code'), address: get('address') }, admin, logo)
     setError(result ?? '')
   }
 
   const details = item.kind === 'company'
-    ? [['Email quản trị', item.email], ['Gói dịch vụ', item.plan], ['Ngày hết hạn', item.expires.split('-').reverse().join('/')]]
+    ? [['Email quản trị', item.email], ['Gói dịch vụ', item.plan], ['Ngày bắt đầu', displayDate(item.startDate)], ['Ngày kết thúc', displayDate(item.expires)]]
     : [['Công ty', state.byId.get(item.companyId)?.name], ['Mã cửa hàng', item.code], ['Địa chỉ', item.address]]
 
   return (
@@ -87,7 +93,7 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
             <Field label="Email quản trị" required>
               <input className={inputClass()} type="email" name="email" required defaultValue={item.email} />
             </Field>
-            {!item.id && <SubscriptionFields plans={state.plans} />}
+            <SubscriptionFields plans={state.plans} company={item.id ? item : undefined} editing={!!item.id} />
           </> : <>
             <Field label="Mã cửa hàng" required>
               <input className={inputClass()} name="code" required defaultValue={item.code} />

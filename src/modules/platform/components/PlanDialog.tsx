@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { DatePicker } from '@/components/ui/DatePicker'
-import { asDate } from '@/modules/platform/utils/planDates'
+import { ChoiceField } from '@/components/ui/ChoiceField'
+import { cycles } from '@/modules/platform/utils/planDates'
 import { Button } from '@/components/ui/Button'
 import { Field, inputClass } from '@/components/ui/FormField'
 import { Modal } from '@/components/ui/Modal'
@@ -12,9 +12,7 @@ import type { PlanAction } from '@/modules/platform/types/platform.types'
 export function PlanDialog({ state, action }: { state: PlatformState; action: PlanAction }) {
   const [error, setError] = useState('')
   const [price, setPrice] = useState<number | null>(action.kind === 'configure' ? action.plan?.price ?? null : null)
-  const plan = action.kind === 'configure' ? action.plan : undefined
-  const [start, setStart] = useState(() => asDate(plan?.startDate))
-  const [end, setEnd] = useState(() => asDate(plan?.endDate))
+  const [cycle, setCycle] = useState<string>(action.kind === 'configure' ? action.plan?.billingCycle ?? 'free' : 'free')
   const cancel = action.kind === 'cancel'
   const title = action.kind === 'configure' ? (action.plan ? 'Chỉnh sửa gói dịch vụ' : 'Thêm gói dịch vụ')
     : cancel ? 'Hủy gói dịch vụ' : action.company.cancelled ? 'Đăng ký lại gói' : 'Gia hạn gói dịch vụ'
@@ -24,12 +22,8 @@ export function PlanDialog({ state, action }: { state: PlatformState; action: Pl
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     if (action.kind === 'configure') {
-      if (price === null || price > 2147483647) return setError('Giá gói phải từ 0đ đến 2.147.483.647đ.')
-      if (!start || !end) return setError('Vui lòng chọn ngày bắt đầu và ngày kết thúc.')
-      if (end < start) return setError('Ngày kết thúc không được trước ngày bắt đầu.')
-      form.set('startDate', start.toLocaleDateString('sv-SE'))
-      form.set('endDate', end.toLocaleDateString('sv-SE'))
-      form.set('price', String(price))
+      if (cycle !== 'free' && (!price || price > 2147483647)) return setError('Giá gói phải từ 1đ đến 2.147.483.647đ.')
+      form.set('price', cycle === 'free' ? '0' : String(price))
     }
     const result = await state.submitAction(action, form)
     setError(result ?? '')
@@ -48,28 +42,22 @@ export function PlanDialog({ state, action }: { state: PlatformState; action: Pl
             <input name="name" required maxLength={40} defaultValue={action.plan?.name} className={inputClass()} />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Giá gói" required className="sm:col-span-2">
+            <ChoiceField label="Hình thức tính phí" name="billingCycle" initial={cycle} onChange={setCycle}
+              options={Object.entries(cycles).map(([value, label]) => ({ value, label }))} />
+            <Field label="Giá gói" required={cycle !== 'free'}>
               <div className="relative">
                 <input
                   aria-label="Giá gói"
                   inputMode="numeric"
                   required
                   placeholder="0"
-                  value={price === null ? '' : formatNumber(price)}
+                  disabled={cycle === 'free'}
+                  value={cycle === 'free' ? '0' : price === null ? '' : formatNumber(price)}
                   onChange={({ target }) => setPrice(/\d/.test(target.value) ? parseNumber(target.value) : null)}
                   className={inputClass() + ' pr-8 text-right font-semibold'}
                 />
                 <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-slate-400">đ</span>
               </div>
-            </Field>
-            <Field label="Ngày bắt đầu" required>
-              <DatePicker value={start} onChange={date => {
-                setStart(date)
-                if (date && end && date > end) setEnd(undefined)
-              }} placeholder="Chọn ngày bắt đầu" />
-            </Field>
-            <Field label="Ngày kết thúc" required>
-              <DatePicker value={end} onChange={setEnd} minDate={start} align="end" placeholder="Chọn ngày kết thúc" />
             </Field>
           </div>
           <label className="flex cursor-pointer items-center gap-2">

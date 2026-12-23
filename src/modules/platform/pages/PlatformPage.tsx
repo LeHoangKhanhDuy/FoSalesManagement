@@ -13,7 +13,7 @@ const sections = {
   overview: { title: 'Tổng quan hệ thống', icon: LayoutDashboard, subtitle: 'Theo dõi công ty, cửa hàng và tình trạng sử dụng FoSales.' },
   companies: { title: 'Công ty', icon: Building2, subtitle: 'Quản lý thông tin, tài khoản liên hệ và quyền hoạt động của từng công ty.' },
   stores: { title: 'Cửa hàng', icon: Store, subtitle: 'Tra cứu và quản lý các cửa hàng trực thuộc từng công ty.' },
-  subscriptions: { title: 'Gói dịch vụ', icon: CalendarDays, subtitle: 'Cấu hình giá, thời hạn và trạng thái cung cấp của từng gói.' },
+  subscriptions: { title: 'Gói dịch vụ', icon: CalendarDays, subtitle: 'Cấu hình giá, hình thức tính phí và trạng thái cung cấp của từng gói.' },
 } as const
 
 function Account() {

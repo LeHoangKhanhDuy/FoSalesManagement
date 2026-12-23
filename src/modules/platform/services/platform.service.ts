@@ -13,8 +13,8 @@ interface SavedEntity {
 }
 
 function companyBody(company: Entity & { kind: 'company' }, logo?: File | null) {
-  const { name, plan, active, email, expires } = company
-  const fields = company.id ? { name, active, email } : { name, plan, active, email, expires }
+  const { name, plan, active, email, startDate, expires } = company
+  const fields = { name, active, email, ...(!company.id && { plan }), ...(startDate && { startDate, expires }) }
   if (!logo) return logo === null ? { ...fields, removeLogo: true } : fields
   const form = new FormData()
   form.append('company', JSON.stringify(fields))
@@ -29,7 +29,7 @@ export const platformApi = {
   savePlan(data: Omit<Plan, 'id' | '_count'>, id?: string) {
     return id ? http.patch(base + '/plans/' + id, data) : http.post(base + '/plans', data)
   },
-  renew: (id: string, plan: string, expires: string) => http.post(base + '/companies/' + id + '/renew', { plan, expires }),
+  renew: (id: string, plan: string, startDate: string, expires: string) => http.post(base + '/companies/' + id + '/renew', { plan, startDate, expires }),
   cancel: (id: string) => http.post(base + '/companies/' + id + '/cancel'),
   list: () => http.get<Entity[]>(base),
   save(item: Entity, admin?: AdminInput, logo?: File | null) {

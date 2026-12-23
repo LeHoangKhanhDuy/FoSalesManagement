@@ -4,38 +4,47 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { Field } from '@/components/ui/FormField'
 import { formatCurrency } from '@/lib/format'
 import type { Company, Plan } from '@/modules/platform/types/platform.types'
-import { asDate, displayDate, planStatus, todayVN } from '@/modules/platform/utils/planDates'
+import { asDate, cycles, todayVN } from '@/modules/platform/utils/planDates'
 
-export function SubscriptionFields({ plans, company }: { plans: Plan[]; company?: Company }) {
+interface Props {
+  plans: Plan[]
+  company?: Company
+  editing?: boolean
+}
+
+export function SubscriptionFields({ plans, company, editing }: Props) {
   const today = todayVN()
-  const extend = company && !company.cancelled && company.expires >= today
-  const minimum = asDate(extend ? company.expires : today)
-  if (extend && minimum) minimum.setDate(minimum.getDate() + 1)
-  const available = plans.filter(plan => planStatus(plan, today) === 'Đang cung cấp' &&
-    (!extend || (plan.endDate && plan.endDate > company.expires)))
+  const available = plans.filter(plan => plan.active && plan.billingCycle)
   const initial = available.find(plan => plan.name === company?.plan)
   const [chosen, setChosen] = useState(initial)
-  const [expires, setExpires] = useState(() => asDate(initial?.endDate))
+  const extend = !editing && company && !company.cancelled && company.expires >= today
+  const [start, setStart] = useState(() => asDate(editing || extend ? company?.startDate : today))
+  const [end, setEnd] = useState(() => asDate(editing ? company?.expires : undefined))
+  const minimum = asDate(extend ? company.expires : today)
+  if (minimum && extend) minimum.setDate(minimum.getDate() + 1)
+  const minEnd = editing || !minimum || (start && start > minimum) ? start : minimum
 
-  if (!available.length) return <p className="text-sm text-amber-700">
-    {extend ? 'Chưa có gói đang cung cấp kết thúc sau hạn hiện tại của công ty.' : 'Chưa có gói khả dụng. Vui lòng kiểm tra thời gian và trạng thái tại Gói dịch vụ.'}
-  </p>
   return <>
-    <ChoiceField label="Gói dịch vụ" name="plan" initial={initial?.name ?? ''} placeholder="Chọn gói dịch vụ"
-      options={available.map(plan => ({ value: plan.name, label: plan.name }))}
-      onChange={value => {
-        const plan = available.find(p => p.name === value)
-        setChosen(plan)
-        setExpires(asDate(plan?.endDate))
-      }} />
-    {chosen && <p className="text-sm text-slate-500">
-      {chosen.price !== null && formatCurrency(chosen.price) + ' · '}
-      {displayDate(chosen.startDate)} – {displayDate(chosen.endDate)}
+    {editing ? <p className="text-sm text-slate-600">Gói dịch vụ · {company?.plan}</p>
+      : available.length ? <ChoiceField label="Gói dịch vụ" name="plan" initial={initial?.name ?? ''} placeholder="Chọn gói dịch vụ"
+        options={available.map(plan => ({ value: plan.name, label: plan.name }))}
+        onChange={value => setChosen(available.find(plan => plan.name === value))} />
+      : <p className="text-sm text-amber-700">Chưa có gói dịch vụ đang cung cấp.</p>}
+    {chosen?.billingCycle && <p className="text-sm text-slate-500">
+      {cycles[chosen.billingCycle]}{chosen.price ? ' · ' + formatCurrency(chosen.price) : ''}
     </p>}
-    <Field label="Ngày hết hạn" required>
-      <input type="hidden" name="expires" value={expires?.toLocaleDateString('sv-SE') ?? ''} />
-      <DatePicker disabled={!chosen} value={expires} onChange={setExpires} minDate={minimum}
-        maxDate={asDate(chosen?.endDate)} placeholder="Chọn ngày hết hạn" />
-    </Field>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Field label="Ngày bắt đầu" required={!editing || !!company?.startDate}>
+        <input type="hidden" name="startDate" value={start?.toLocaleDateString('sv-SE') ?? ''} />
+        <DatePicker value={start} onChange={date => {
+          setStart(date)
+          if (date && end && date > end) setEnd(undefined)
+        }} placeholder="Chọn ngày bắt đầu" />
+      </Field>
+      <Field label="Ngày kết thúc" required>
+        <input type="hidden" name="expires" value={end?.toLocaleDateString('sv-SE') ?? ''} />
+        <DatePicker value={end} onChange={setEnd} minDate={minEnd} align="end" placeholder="Chọn ngày kết thúc" />
+      </Field>
+    </div>
   </>
 }

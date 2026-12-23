@@ -51,13 +51,14 @@ export function usePlatformPage() {
     const company = item.kind === 'company' ? item : byId.get(item.companyId)
     if (company?.cancelled) return 'Đã hủy gói'
     if (!item.active || !company?.active) return 'Tạm khóa'
+    if (company.startDate && company.startDate > today) return 'Chưa bắt đầu'
     return company.expires < today ? 'Hết hạn' : 'Hoạt động'
   }
   const branches = section === 'stores'
   const subscriptions = section === 'subscriptions'
   const source: Entity[] = branches ? stores : companies
   const filteredPlans = plans.filter(plan => normalize(plan.name).includes(keyword) &&
-    (!filter || filter === planStatus(plan, today)))
+    (!filter || filter === planStatus(plan)))
 
   const filtered = source.filter(item => {
     if (filter && status(item) !== filter) return false
@@ -95,13 +96,13 @@ export function usePlatformPage() {
       if (target.kind === 'configure') {
         if (!text('name')) return 'Vui lòng nhập tên gói.'
         await platformApi.savePlan({
-          name: text('name'), price: Number(text('price')), startDate: text('startDate'), endDate: text('endDate'), active: form.has('active'),
+          name: text('name'), price: Number(text('price')), billingCycle: text('billingCycle') as Plan['billingCycle'], active: form.has('active'),
         }, target.plan?.id)
       } else if (target.kind === 'cancel') {
         await platformApi.cancel(target.company.id)
       } else {
-        if (!text('plan') || !text('expires')) return 'Vui lòng chọn gói và ngày hết hạn.'
-        await platformApi.renew(target.company.id, text('plan'), text('expires'))
+        if (!text('plan') || !text('startDate') || !text('expires')) return 'Vui lòng chọn gói, ngày bắt đầu và ngày kết thúc.'
+        await platformApi.renew(target.company.id, text('plan'), text('startDate'), text('expires'))
       }
       setAction(undefined)
       reload()
@@ -119,7 +120,7 @@ export function usePlatformPage() {
     if (branches && companies.length) {
       open({ ...base, kind: 'branch', companyId: owner, address: '', code: '' }, true)
     } else {
-      open({ ...base, kind: 'company', email: '', plan: '', expires: '' }, true)
+      open({ ...base, kind: 'company', email: '', plan: '', startDate: null, expires: '' }, true)
     }
   }
 

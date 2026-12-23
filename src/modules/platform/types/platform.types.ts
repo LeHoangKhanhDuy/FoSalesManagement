@@ -4,8 +4,7 @@ export interface Plan {
   id: string
   name: string
   price: number | null
-  startDate: string | null
-  endDate: string | null
+  billingCycle: 'free' | 'monthly' | 'yearly' | null
   active: boolean
   _count: { companies: number }
 }
@@ -22,6 +21,7 @@ export interface Company {
   name: string
   email: string
   plan: string
+  startDate: string | null
   expires: string
   active: boolean
 }
