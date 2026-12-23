@@ -13,7 +13,7 @@ interface Props {
 }
 
 export function StoreToolbar({ stores, selected, admin, onSelect, onEdit }: Props) {
-  const options = stores.map(store => ({ value: store.id, label: `${store.code} · ${store.name}` }))
+  const options = stores.map(store => ({ value: store.id, label: `${store.code} | ${store.name}` }))
   return (
     <div className="flex flex-wrap items-center gap-2.5 p-4">
       <FilterDropdown icon={Store} title="Cửa hàng" label={options.find(o => o.value === selected?.id)?.label ?? 'Chọn cửa hàng'}

@@ -15,7 +15,7 @@ export function RequireAuth({ children, platform = false }: { children: ReactNod
     )
   }
   if (!isAuthenticated) return <Navigate to={PATHS.login} replace state={{ from: location.pathname }} />
-  if (session?.user.role === 'admin' && !session.user.storeId && location.pathname !== PATHS.storeAdministration) {
+  if (session?.user.role === 'admin' && !session.user.storeId && ![PATHS.storeAdministration, PATHS.products, PATHS.categories].some(path => path === location.pathname)) {
     return <Navigate to={PATHS.storeAdministration} replace />
   }
   const isPlatformAdmin = session?.user.role === 'super_admin'

@@ -1,3 +1,4 @@
+import { StoreField } from '@/modules/stores/components/StoreField'
 import type { FormEventHandler } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChoiceField } from '@/components/ui/ChoiceField'
@@ -29,23 +30,38 @@ export function StoreAdministrationForm({ editor, stores, selected, admin, savin
       <Button type="submit" form="store-admin-form" loading={saving}>Lưu</Button>
     </>}>
       <form id="store-admin-form" onSubmit={onSubmit} className="grid gap-4">
-        <Field label={staff ? 'Họ tên' : 'Tên cửa hàng'} required>
-          <input name="name" className={inputClass()} required minLength={2} maxLength={staff ? 100 : 150} defaultValue={member?.name ?? store?.name} />
-        </Field>
         {staff ? <>
+          <Field label="Họ tên" required>
+            <input name="name" className={inputClass()} required minLength={2} maxLength={100} defaultValue={member?.name} />
+          </Field>
           <PhoneField defaultValue={member?.phone} />
           {!member && <Field label="Mật khẩu ban đầu" required>
             <input type="password" autoComplete="new-password" name="password" required minLength={8} maxLength={128} placeholder="Ít nhất 8 ký tự, gồm chữ và số" className={inputClass()} />
           </Field>}
+          {admin && member && <Field label="Mật khẩu mới" hint="Để trống để giữ mật khẩu hiện tại">
+            <input type="password" autoComplete="new-password" name="newPassword" maxLength={128} className={inputClass()} />
+          </Field>}
           {admin && <div className="grid gap-4 sm:grid-cols-2">
             <ChoiceField label="Cửa hàng" name="storeId" initial={member?.storeId ?? selected}
-              options={stores.map(item => ({ value: item.id, label: `${item.code} · ${item.name}` }))} />
+              options={stores.map(item => ({ value: item.id, label: `${item.code} | ${item.name}` }))} />
             <ChoiceField label="Vai trò" name="role" initial={member?.role ?? 'cashier'}
               options={Object.entries(roleNames).map(([value, label]) => ({ value, label }))} />
           </div>}
-        </> : <Field label="Mã cửa hàng" required>
-          <input name="code" required maxLength={64} defaultValue={store?.code} className={inputClass()} />
-        </Field>}
+        </> : <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <StoreField name="name" defaultValue={store?.name} />
+            <StoreField name="code" defaultValue={store?.code} />
+          </div>
+          <StoreField name="address" defaultValue={store?.address} />
+          {!store && <fieldset className="grid gap-3 border-t border-slate-100 pt-3">
+            <legend className="font-semibold">Tài khoản quản lý cửa hàng</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <StoreField name="username" />
+              <StoreField name="password" />
+            </div>
+            <PhoneField />
+          </fieldset>}
+        </>}
       </form>
     </Modal>
   )

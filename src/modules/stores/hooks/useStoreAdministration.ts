@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { useQuery } from '@/hooks/useQuery'
 import { errorMessage } from '@/lib/http'
 import type { StoreContext } from '@/modules/stores/hooks/useStoreSettings'
-import { administration, type StoreSummary, type StaffMember } from '@/modules/stores/services/storeAdministration.service'
+import { administration, type StoreSummary, type StaffChanges, type StaffMember } from '@/modules/stores/services/storeAdministration.service'
 
 export type Editor = { kind: 'store'; store?: StoreSummary } | { kind: 'staff'; member?: StaffMember }
 const textValue = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
@@ -26,7 +26,13 @@ export function useStoreAdministration(admin: boolean, home: string) {
     setSaving(true)
     try {
       if (editor.kind === 'store') {
-        const updated = await administration.saveStore({ code: textValue(data, 'code'), name: textValue(data, 'name') }, editor.store?.id)
+        const fields = { code: textValue(data, 'code'), name: textValue(data, 'name'), address: textValue(data, 'address') }
+        const updated = editor.store
+          ? await administration.editStore(editor.store.id, fields)
+          : await administration.createStore({
+              ...fields, username: textValue(data, 'username'), phone: textValue(data, 'phone'),
+              password: String(data.get('password') ?? ''),
+            })
         if (!home) {
           const session = authStore.get()
           if (session) authStore.set({ ...session, user: { ...session.user, storeId: updated.id } })
@@ -49,12 +55,14 @@ export function useStoreAdministration(admin: boolean, home: string) {
         return
       } else {
         const original = editor.member
-        const changes: Partial<Pick<StaffMember, 'role' | 'storeId' | 'name' | 'phone'>> = {}
+        const changes: StaffChanges = {}
         const name = textValue(data, 'name')
         const phone = textValue(data, 'phone')
         if (name !== original.name) changes.name = name
         if (phone !== original.phone) changes.phone = phone
         if (admin) {
+          const password = String(data.get('newPassword') ?? '')
+          if (password) changes.newPassword = password
           const role = textValue(data, 'role') as StaffMember['role']
           const storeId = textValue(data, 'storeId')
           if (role !== original.role) changes.role = role

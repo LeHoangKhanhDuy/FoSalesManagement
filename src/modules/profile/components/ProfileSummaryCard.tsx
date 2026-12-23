@@ -11,7 +11,7 @@ export function ProfileSummaryCard({ profile }: { profile: Profile }) {
   const rows = [
     { icon: AtSign, label: 'Tên đăng nhập', value: profile.username },
     { icon: Phone, label: 'Số điện thoại', value: formatPhoneDisplay(profile.phone) },
-    { icon: Store, label: 'Chi nhánh', value: profile.store ? `${profile.store.name} · ${profile.store.code}` : '—' },
+    { icon: Store, label: 'Chi nhánh', value: profile.store ? `${profile.store.name} | ${profile.store.code}` : '—' },
     { icon: CalendarDays, label: 'Tham gia', value: new Date(profile.createdAt).toLocaleDateString('vi-VN') },
   ]
   return (
