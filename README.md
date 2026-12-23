@@ -1,6 +1,34 @@
 # FoSales — Sales Management (FE)
 
-Nền tảng bán hàng, quản lý & thống kê của FoTech. Màu chủ đạo `#EC5F0A`.
+FoSales là nền tảng quản lý bán lẻ dạng SaaS cho nhiều công ty và chi nhánh. Mỗi công ty có dữ liệu riêng. Các cửa hàng cùng công ty dùng chung danh mục sản phẩm và giá bán, đồng thời theo dõi tồn kho, giao dịch và nhân viên theo từng cửa hàng.
+
+## Hướng dẫn sử dụng
+
+### Đăng nhập trên máy phát triển
+
+1. Khởi động API trong dự án **FoSale-BE** bằng `npm run start:dev` với PostgreSQL đã cấu hình.
+2. Trong dự án frontend, chạy `npm install` lần đầu, sau đó chạy `npm run dev`. Để trống `VITE_API_BASE_URL` để Vite chuyển các yêu cầu `/api` đến `http://localhost:3000`.
+3. Mở [trang đăng nhập](http://localhost:5173/login), nhập tài khoản theo vai trò bên dưới. Đăng xuất trước khi chuyển sang vai trò khác.
+
+### Tài khoản test trên môi trường local
+
+| Vai trò | Tên đăng nhập | Mật khẩu test dự kiến | Phạm vi |
+| --- | --- | --- | --- |
+| Super Admin | `superadmin` | `123456` | Toàn nền tảng FoSales |
+| Admin công ty | `store@ftm` | `123456` | Các cửa hàng của FoTech |
+| Quản lý cửa hàng | `store@dbp01` | `123456` | FTM0001, FoTechMart Điện Biên Phủ |
+| Nhân viên | `store0001` | `123456` | FTM0001, FoTechMart Điện Biên Phủ |
+
+> Chỉ dùng cho kiểm thử local. Tên đăng nhập và vai trò đã được đối chiếu với dữ liệu hiện có. Mật khẩu mẫu chưa được xác nhận qua đăng nhập. Trên máy mới, các tài khoản trên không tự tạo khi chạy frontend. Mật khẩu Super Admin do `SUPER_ADMIN_PASSWORD` quy định lúc khởi tạo. Không dùng mật khẩu mẫu cho môi trường thật.
+
+### Thao tác theo vai trò
+
+- **Super Admin** được chuyển đến [Quản trị SaaS](http://localhost:5173/super-admin) sau khi đăng nhập. Tạo gói dịch vụ, thêm công ty, chọn gói và thời hạn sử dụng, sau đó cấp tài khoản admin công ty.
+- **Admin công ty** vào **Hệ thống → Cửa hàng và nhân viên** để tạo chi nhánh và cấp tài khoản quản lý. Mở từng cửa hàng để thêm nhân viên. Thiết lập danh mục, sản phẩm và giá bán dùng chung cho các chi nhánh.
+- **Quản lý cửa hàng** theo dõi tồn kho, đặt hàng, quản lý hoạt động bán hàng và xem báo cáo trong phạm vi chi nhánh được giao.
+- **Nhân viên** vào **Bán hàng (POS)** để quét sản phẩm và thanh toán. Để trả hàng, mở **Quản lý đơn hàng → Chi tiết đơn → Trả theo sản phẩm**, sau đó tra cứu phiếu ở **Trả hàng**. Để nhận hàng, vào **Nhận hàng**, quét mã phiếu giao rồi nhấn Enter, kiểm đếm và xác nhận nhập kho hoặc lưu tạm để tiếp tục sau.
+
+## Công nghệ và giao diện
 
 Giao diện và bản in chỉ dùng Tailwind CSS v4. Xem [quy tắc tạo kiểu](docs/CODE_STYLE.md#6-tailwind).
 
@@ -22,7 +50,7 @@ npm run build      # type-check + build ra dist/
 npm run preview
 ```
 
-Copy `.env.example` → `.env.local` khi kết nối BE:
+Khi dùng API từ xa, sao chép `.env.example` thành `.env.local` và đặt địa chỉ máy chủ, ví dụ
 
 ```
 VITE_API_BASE_URL=https://api.fosales.vn
@@ -69,4 +97,3 @@ Tạo module mới: copy cấu trúc `modules/sales` → `modules/<ten-module>`,
 ## Deploy Vercel
 
 Đã có `vercel.json` (SPA rewrite). Import repo trên Vercel → Framework: Vite → Deploy.
-# FoSalesManagement
