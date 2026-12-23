@@ -14,7 +14,7 @@ import { PATHS } from '@/routes/paths'
 export default function StoreAdministrationPage() {
   const { user } = useAuth()
   if (!user || user.role === 'cashier') return <Navigate to={PATHS.pos} replace />
-  return <Administration admin={user.role === 'admin'} home={user.storeId} />
+  return <Administration admin={user.role === 'admin'} home={user.storeId ?? ''} />
 }
 
 function Administration({ admin, home }: { admin: boolean; home: string }) {
@@ -35,6 +35,7 @@ function Administration({ admin, home }: { admin: boolean; home: string }) {
         <StoreToolbar stores={stores} selected={page.store} admin={admin} onSelect={page.setSelected} onEdit={page.setEditor} />
         {error ? <EmptyState icon={<Users />} title="Không tải được dữ liệu" description={error}
           action={<Button variant="outline" onClick={page.reload}>Thử lại</Button>} /> :
+          !home && !stores.length ? <EmptyState icon={<Users />} title="Tạo cửa hàng đầu tiên" description="Chọn Thêm cửa hàng để bắt đầu quản lý cửa hàng và nhân viên của công ty." /> :
           <StaffTable rows={page.staff.data?.filter(member => member.storeId === page.selected) ?? []}
             loading={page.staff.loading} onEdit={member => page.setEditor({ kind: 'staff', member })} />}
       </Card>

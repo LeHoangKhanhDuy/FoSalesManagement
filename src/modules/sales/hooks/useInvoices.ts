@@ -20,7 +20,17 @@ const initState = (): InvoiceState => {
 
 export function useInvoices(promotions: Promotion[], products: Product[], memberOf: (tier: Customer['tier']) => { tier: string; label: string; discountPercent: number } | null) {
   const [state, setState] = useLocalStorage<InvoiceState>(invoiceStorageKey(authStore.get()!.draftId ?? authStore.get()!.user.id), initState)
-  const active = state.invoices.find((i) => i.id === state.activeId) ?? state.invoices[0] ?? createInvoice(1)
+  const invoices = useMemo(() => {
+    const catalog = new Map(products.map((product) => [product.id, product]))
+    return state.invoices.map((invoice) => ({
+      ...invoice,
+      items: invoice.items.map((item) => {
+        const product = catalog.get(item.productId)
+        return product ? { ...item, ...productToCartItem(product), quantity: item.quantity } : item
+      }),
+    }))
+  }, [state.invoices, products])
+  const active = invoices.find((i) => i.id === state.activeId) ?? invoices[0] ?? createInvoice(1)
   const pricing = useMemo(
     () => priceCart({ items: active.items, promotions, voucher: active.voucher ?? null, member: active.customer ? memberOf(active.customer.tier) : null, products }),
     [active.items, active.voucher, active.customer, promotions, products, memberOf],
@@ -135,7 +145,7 @@ export function useInvoices(promotions: Promotion[], products: Product[], member
   const switchInvoice = useCallback((id: string) => setState((s) => ({ ...s, activeId: id })), [setState])
 
   return {
-    invoices: state.invoices,
+    invoices,
     active,
     totals,
     pricing,

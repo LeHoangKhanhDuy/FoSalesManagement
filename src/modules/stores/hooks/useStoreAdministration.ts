@@ -1,3 +1,4 @@
+import { authStore } from '@/modules/auth/utils/auth.utils'
 import { useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -15,7 +16,7 @@ export function useStoreAdministration(admin: boolean, home: string) {
   const [selected, setSelected] = useState(home)
   const [editor, setEditor] = useState<Editor | null>(null)
   const [saving, setSaving] = useState(false)
-  const staff = useQuery(administration.staff, selected)
+  const staff = useQuery(administration.staff, selected, { enabled: !!selected })
   const store = stores.data?.find(item => item.id === selected)
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -26,6 +27,10 @@ export function useStoreAdministration(admin: boolean, home: string) {
     try {
       if (editor.kind === 'store') {
         const updated = await administration.saveStore({ code: textValue(data, 'code'), name: textValue(data, 'name') }, editor.store?.id)
+        if (!home) {
+          const session = authStore.get()
+          if (session) authStore.set({ ...session, user: { ...session.user, storeId: updated.id } })
+        }
         await stores.reload()
         setSelected(updated.id)
         if (updated.id === home) context.reload()
@@ -67,6 +72,6 @@ export function useStoreAdministration(admin: boolean, home: string) {
     }
   }
 
-  const reload = async () => (await Promise.all([stores.reload(), staff.reload()])).every(Boolean)
+  const reload = async () => (await Promise.all([stores.reload(), selected ? staff.reload() : true])).every(Boolean)
   return { stores, staff, selected, setSelected, store, editor, setEditor, saving, save, reload }
 }

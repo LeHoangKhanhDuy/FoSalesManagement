@@ -14,6 +14,8 @@ export type PlanAction =
   | { kind: 'renew' | 'cancel'; company: Company }
 
 export interface Company {
+  adminUser?: { username: string; phone: string } | null
+  adminUserId?: string | null
   cancelled?: boolean
   kind: 'company'
   logoVersion?: string | null

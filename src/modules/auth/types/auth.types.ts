@@ -6,7 +6,7 @@ export interface AuthUser {
   phone: string
   name: string
   role: UserRole
-  storeId: string
+  storeId: string | null
 }
 
 export interface AuthSession {

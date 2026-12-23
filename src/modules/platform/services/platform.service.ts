@@ -1,7 +1,7 @@
 import { http } from '@/lib/http'
 import type { Entity, Plan } from '@/modules/platform/types/platform.types'
 
-export interface AdminInput {
+export type AdminInput = { newPassword: string } | {
   username: string
   phone: string
   password: string
@@ -12,9 +12,9 @@ interface SavedEntity {
   logoVersion?: string | null
 }
 
-function companyBody(company: Entity & { kind: 'company' }, logo?: File | null) {
+function companyBody(company: Entity & { kind: 'company' }, admin: AdminInput | undefined, logo?: File | null) {
   const { name, plan, active, email, startDate, expires } = company
-  const fields = { name, active, email, ...(!company.id && { plan }), ...(startDate && { startDate, expires }) }
+  const fields = { ...admin, name, active, email, ...(!company.id && { plan }), ...(startDate && { startDate, expires }) }
   if (!logo) return logo === null ? { ...fields, removeLogo: true } : fields
   const form = new FormData()
   form.append('company', JSON.stringify(fields))
@@ -35,7 +35,7 @@ export const platformApi = {
   save(item: Entity, admin?: AdminInput, logo?: File | null) {
     const { kind, id, ...fields } = item
     const url = base + (kind === 'company' ? '/companies' : '/stores')
-    const body = item.kind === 'company' ? companyBody(item, logo) : { ...fields, ...admin }
+    const body = item.kind === 'company' ? companyBody(item, admin, logo) : fields
     return id ? http.patch<SavedEntity>(url + '/' + id, body) : http.post<SavedEntity>(url, body)
   },
 }

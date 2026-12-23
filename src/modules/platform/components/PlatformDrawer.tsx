@@ -17,7 +17,7 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
   const { companies, stores, editing, close, open, save, navigate } = state
   const [companyId, setCompanyId] = useState(item.kind === 'branch' ? item.companyId : '')
 
-  const firstStore = !item.id && !!companyId && !stores.some(store => store.companyId === companyId)
+  const needsAdmin = item.kind === 'company' && !item.adminUserId
   const company = item.kind === 'company'
   const title = (item.id ? 'Chỉnh sửa ' : 'Thêm ') + (company ? 'công ty' : 'cửa hàng')
   const linked = stores.filter(s => s.companyId === item.id)
@@ -38,10 +38,12 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
       }
     }
     if (!company && !companyId) return setError('Vui lòng chọn công ty.')
-    if (firstStore && !get('username')) return setError('Vui lòng nhập tên đăng nhập.')
-    const admin = firstStore ? {
+    if (needsAdmin && !get('username')) return setError('Vui lòng nhập tên đăng nhập.')
+    const newPassword = String(form.get('newPassword') ?? '')
+    if (newPassword && !newPassword.trim()) return setError('Mật khẩu mới không được chỉ chứa khoảng trắng.')
+    const admin = needsAdmin ? {
       username: get('username'), phone: get('phone'), password: String(form.get('password') ?? ''),
-    } : undefined
+    } : newPassword ? { newPassword } : undefined
     const result = await save(item.kind === 'company'
       ? { ...item, name, active, email: get('email'), plan: item.plan || get('plan'), startDate: get('startDate') || null, expires: get('expires') }
       : { ...item, name, active, companyId, code: get('code'), address: get('address') }, admin, logo)
@@ -101,17 +103,33 @@ export function PlatformDrawer({ state, item }: { state: PlatformState; item: En
             <Field label="Địa chỉ" required>
               <input className={inputClass()} name="address" required defaultValue={item.address} />
             </Field>
-            {firstStore && <fieldset className="space-y-3 border-t border-slate-100 pt-3">
-              <legend className="font-semibold">Quản trị viên công ty</legend>
-              <Field label="Tên đăng nhập" required>
-                <input name="username" autoComplete="off" required maxLength={64} className={inputClass()} />
-              </Field>
-              <PhoneField />
-              <Field label="Mật khẩu" required>
-                <input name="password" type="password" autoComplete="new-password" required maxLength={128} className={inputClass()} />
-              </Field>
-            </fieldset>}
           </>}
+          {item.kind === 'company' && item.adminUserId && (
+            <fieldset className="space-y-3 border-t border-slate-100 pt-3">
+              <legend className="font-semibold">Quản trị viên công ty</legend>
+              <Field label="Tên đăng nhập">
+                <input readOnly value={item.adminUser?.username ?? '—'} className={inputClass()} />
+              </Field>
+              <Field label="Số điện thoại">
+                <input readOnly value={item.adminUser?.phone ?? '—'} className={inputClass()} />
+              </Field>
+              <Field label="Mật khẩu mới">
+                <input name="newPassword" type="password" autoComplete="new-password" maxLength={128}
+                  placeholder="Để trống để giữ mật khẩu hiện tại" className={inputClass()} />
+              </Field>
+              <p className="text-xs text-slate-500">Khi đổi mật khẩu, quản trị viên sẽ đăng xuất khỏi tất cả thiết bị.</p>
+            </fieldset>
+          )}
+          {needsAdmin && <fieldset className="space-y-3 border-t border-slate-100 pt-3">
+            <legend className="font-semibold">Quản trị viên công ty</legend>
+            <Field label="Tên đăng nhập" required>
+              <input name="username" autoComplete="off" required maxLength={64} className={inputClass()} />
+            </Field>
+            <PhoneField />
+            <Field label="Mật khẩu" required>
+              <input name="password" type="password" autoComplete="new-password" required maxLength={128} className={inputClass()} />
+            </Field>
+          </fieldset>}
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="active" defaultChecked={item.active} className="size-4 accent-primary-600" />
             Cho phép hoạt động
