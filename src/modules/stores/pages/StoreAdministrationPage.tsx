@@ -28,18 +28,18 @@ function Administration({ admin, home }: { admin: boolean; home: string }) {
         <h1 className="text-[22px] font-bold tracking-tight text-slate-900 uppercase">Cửa hàng và nhân viên</h1>
         <div className="flex items-center gap-2">
           <RefreshButton onRefresh={page.reload} loading={page.stores.loading || page.staff.loading} />
-          {admin && <Button disabled={!page.store} leftIcon={<Plus className="size-4" />} onClick={() => page.setEditor({ kind: 'staff' })}>Thêm nhân viên</Button>}
+          {admin && <Button disabled={!stores.length} leftIcon={<Plus className="size-4" />} onClick={() => page.setEditor({ kind: 'staff' })}>Thêm nhân viên</Button>}
         </div>
       </header>
       <Card className="overflow-hidden">
-        <StoreToolbar stores={stores} selected={page.store} admin={admin} onSelect={page.setSelected} onEdit={page.setEditor} />
+        <StoreToolbar allStores={page.allStores} stores={stores} selected={page.store} admin={admin} onSelect={page.setSelected} onEdit={page.setEditor} />
         {error ? <EmptyState icon={<Users />} title="Không tải được dữ liệu" description={error}
           action={<Button variant="outline" onClick={page.reload}>Thử lại</Button>} /> :
           !home && !stores.length ? <EmptyState icon={<Users />} title="Tạo cửa hàng đầu tiên" description="Chọn Thêm cửa hàng để bắt đầu quản lý cửa hàng và nhân viên của công ty." /> :
-          <StaffTable rows={page.staff.data?.filter(member => member.storeId === page.selected) ?? []}
+          <StaffTable stores={page.allStores ? stores : undefined} rows={page.staff.data?.filter(member => page.allStores || member.storeId === page.selected) ?? []}
             loading={page.staff.loading} onEdit={member => page.setEditor({ kind: 'staff', member })} />}
       </Card>
-      {page.editor && <StoreAdministrationForm editor={page.editor} stores={stores} selected={page.selected} admin={admin}
+      {page.editor && <StoreAdministrationForm editor={page.editor} stores={stores} selected={page.allStores ? home : page.selected} admin={admin}
         saving={page.saving} onClose={() => !page.saving && page.setEditor(null)} onSubmit={page.save} />}
     </section>
   )

@@ -13,10 +13,11 @@ export interface StaffMember {
   storeId: string
 }
 export const roleNames = { manager: 'Quản lý cửa hàng', cashier: 'Nhân viên' }
+export const ALL_STORES = 'all'
 const base = '/api/stores'
 export const administration = {
   list: () => http.get<StoreSummary[]>(base),
-  staff: (storeId: string) => http.get<StaffMember[]>(`${base}/${storeId}/staff`),
+  staff: (storeId: string) => http.get<StaffMember[]>(storeId === ALL_STORES ? base + '/staff' : `${base}/${storeId}/staff`),
   createStore: (data: StoreInput & BranchLogin) => http.post<StoreSummary>(base, data),
   editStore: (id: string, data: StoreInput) => http.patch<StoreSummary>(base + '/' + id, data),
   createStaff: (storeId: string, data: Pick<StaffMember, 'name' | 'phone' | 'role'> & { password: string }) =>

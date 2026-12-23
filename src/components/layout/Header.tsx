@@ -102,13 +102,13 @@ export function Header({ onOpenMenu, store, storeLoading }: Props) {
               <div className="px-2.5 py-2">
                 <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
                 <p className="truncate text-xs text-slate-400">
-                  @{user?.username} · {roleLabel}
+                  @{user?.username} | {roleLabel}
                 </p>
               </div>
               <div className="my-1 h-px bg-slate-100" />
               {[
                 { icon: UserRound, label: 'Hồ sơ của tôi', path: PATHS.profile },
-                { icon: Settings, label: 'Cài đặt', path: PATHS.settings },
+                { icon: Settings, label: 'Cài đặt cửa hàng', path: PATHS.settings },
               ].map(({ icon: Icon, label, path }) => (
                 <button
                   key={label}

@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { useQuery } from '@/hooks/useQuery'
 import { errorMessage } from '@/lib/http'
 import type { StoreContext } from '@/modules/stores/hooks/useStoreSettings'
-import { administration, type StoreSummary, type StaffChanges, type StaffMember } from '@/modules/stores/services/storeAdministration.service'
+import { ALL_STORES, administration, type StoreSummary, type StaffChanges, type StaffMember } from '@/modules/stores/services/storeAdministration.service'
 
 export type Editor = { kind: 'store'; store?: StoreSummary } | { kind: 'staff'; member?: StaffMember }
 const textValue = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
@@ -17,6 +17,7 @@ export function useStoreAdministration(admin: boolean, home: string) {
   const [editor, setEditor] = useState<Editor | null>(null)
   const [saving, setSaving] = useState(false)
   const staff = useQuery(administration.staff, selected, { enabled: !!selected })
+  const allStores = admin && selected === ALL_STORES
   const store = stores.data?.find(item => item.id === selected)
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -50,7 +51,7 @@ export function useStoreAdministration(admin: boolean, home: string) {
         })
         setEditor(null)
         toast.success(`Đã tạo tài khoản ${created.username}`)
-        if (storeId === selected) await staff.reload()
+        if (allStores || storeId === selected) await staff.reload()
         else setSelected(storeId)
         return
       } else {
@@ -81,5 +82,5 @@ export function useStoreAdministration(admin: boolean, home: string) {
   }
 
   const reload = async () => (await Promise.all([stores.reload(), selected ? staff.reload() : true])).every(Boolean)
-  return { stores, staff, selected, setSelected, store, editor, setEditor, saving, save, reload }
+  return { stores, staff, allStores, selected, setSelected, store, editor, setEditor, saving, save, reload }
 }
