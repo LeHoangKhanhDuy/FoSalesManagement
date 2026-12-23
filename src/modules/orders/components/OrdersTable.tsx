@@ -1,3 +1,4 @@
+import { authStore } from '@/modules/auth/utils/auth.utils'
 import { memo, type ReactNode } from 'react'
 import { Ban, CircleCheck, Ellipsis, Eye, PackageSearch, Printer, RotateCcw, Undo2 } from 'lucide-react'
 import { RetryButton } from '@/components/common/RetryButton'
@@ -56,7 +57,8 @@ const shortDate = (iso: string) => {
 }
 
 function RowActions({ order, printing, onView, onAction, onPrint }: Pick<OrdersTableProps, 'onView' | 'onAction' | 'onPrint'> & { order: OrderSummary; printing: boolean }) {
-  const actions = availableActions(order)
+  const role = authStore.get()?.user.role
+  const actions = availableActions(order).filter(action => action !== 'refund' || role !== 'cashier')
   return (
     <div className="flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
       <Dropdown

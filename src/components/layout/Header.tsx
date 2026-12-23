@@ -1,3 +1,4 @@
+import { canAccessPage } from '@/config/navigation'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -22,6 +23,7 @@ export function Header({ onOpenMenu, store, storeLoading }: Props) {
   const searchRef = useRef<HTMLInputElement>(null)
   const { user, roleLabel, initials, logout } = useAuth()
   const navigate = useNavigate()
+  const canConfigure = canAccessPage(user?.role, PATHS.settings)
 
   const handleLogout = async () => {
     if (loggingOut) return
@@ -51,9 +53,10 @@ export function Header({ onOpenMenu, store, storeLoading }: Props) {
       </button>
 
       <button
+        disabled={!canConfigure}
         onClick={() => navigate(PATHS.settings)}
         aria-label="Xem thông tin cửa hàng"
-        className="flex h-12 cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 shadow-soft hover:border-slate-300"
+        className="flex h-12 enabled:cursor-pointer disabled:cursor-default items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 shadow-soft hover:border-slate-300"
       >
         <span className="grid size-8 place-items-center rounded-lg bg-primary-50 text-primary-600"><Store className="size-[18px]" /></span>
         <span className="hidden text-left leading-tight sm:block">
@@ -109,7 +112,7 @@ export function Header({ onOpenMenu, store, storeLoading }: Props) {
               {[
                 { icon: UserRound, label: 'Hồ sơ của tôi', path: PATHS.profile },
                 { icon: Settings, label: 'Cài đặt cửa hàng', path: PATHS.settings },
-              ].map(({ icon: Icon, label, path }) => (
+              ].filter(item => canAccessPage(user?.role, item.path)).map(({ icon: Icon, label, path }) => (
                 <button
                   key={label}
                   onClick={() => {

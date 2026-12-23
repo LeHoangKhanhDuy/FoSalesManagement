@@ -1,3 +1,4 @@
+import { canAccessPage } from '@/config/navigation'
 import { Fragment, type ReactNode } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { Navigate, useLocation } from 'react-router-dom'
@@ -20,6 +21,7 @@ export function RequireAuth({ children, platform = false }: { children: ReactNod
   }
   const isPlatformAdmin = session?.user.role === 'super_admin'
   if (platform !== isPlatformAdmin) return <Navigate to={isPlatformAdmin ? PATHS.superAdmin : PATHS.pos} replace />
+  if (!platform && !canAccessPage(session?.user.role, location.pathname)) return <Navigate to={PATHS.pos} replace />
   return <Fragment key={session?.draftId}>{children}</Fragment>
 }
 

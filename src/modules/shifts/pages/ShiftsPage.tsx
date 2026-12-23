@@ -1,3 +1,5 @@
+import { canAccessPage } from '@/config/navigation'
+import { useAuth } from '@/modules/auth/hooks/useAuth'
 import { Link, useSearchParams } from 'react-router-dom'
 import { History } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -43,6 +45,7 @@ export default function ShiftsPage() {
 }
 
 function ShiftView({ id }: { id: string }) {
+  const { user } = useAuth()
   const { data, loading, error, reload, register, setRegister, settings, cashFloat, busy, run } = useShift(id)
   if (!data && settings.error) return <Button onClick={() => settings.reload()}>Tải lại cài đặt cửa hàng</Button>
   if (loading || (!error && !data && !settings.data)) return <p>Đang tải ca…</p>
@@ -79,9 +82,9 @@ function ShiftView({ id }: { id: string }) {
       {cashFloat == null ? (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
           Admin cần thiết lập mức tiền giữ trong két tại{' '}
-          <Link className="underline" to={PATHS.settings}>
+          {canAccessPage(user?.role, PATHS.settings) ? <Link className="underline" to={PATHS.settings}>
             Cài đặt cửa hàng
-          </Link>{' '}
+          </Link> : 'Cài đặt cửa hàng'}{' '}
           trước khi mở ca.
         </p>
       ) : (

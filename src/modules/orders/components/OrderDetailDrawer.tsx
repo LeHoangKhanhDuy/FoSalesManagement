@@ -103,7 +103,7 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
   const status = ORDER_STATUS[view.status]
   const inactive = view.status === 'cancelled' || view.status === 'refunded'
   const role = authStore.get()?.user.role
-  const canReturnItems = (role === 'admin' || role === 'manager') && availableActions(view).includes('refund')
+  const canReturnItems = availableActions(view).includes('refund')
   const totals = view.totals
   const orderPromos = order?.promotions.filter((p) => p.kind === 'order') ?? []
   const orderPromoTotal = orderPromos.reduce((s, p) => s + p.amount, 0)
@@ -128,6 +128,7 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
             <Button variant="outline" onClick={() => onReturnItems(order)}>Trả theo sản phẩm</Button>
           )}
           {availableActions(view).map((a) => {
+            if (a === 'refund' && role === 'cashier') return null
             const { label, variant } = ACTION_BUTTONS[a]
             return (
               <Button key={a} variant={variant} onClick={() => onAction(view, a, order?.payments)}>

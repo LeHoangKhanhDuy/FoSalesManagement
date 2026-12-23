@@ -1,3 +1,4 @@
+import { useAuth } from '@/modules/auth/hooks/useAuth'
 import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
@@ -26,7 +27,9 @@ export function useOrdersPage() {
   )
 
   const list = useQuery(ordersService.list, { ...query, page, pageSize: PAGE_SIZE }, { errorText: 'Không tải được danh sách đơn hàng' })
-  const stats = useQuery(ordersService.stats, rangeParams, { errorText: 'Không tải được thống kê đơn hàng' })
+  const { user } = useAuth()
+  const canViewStats = user?.role === 'admin' || user?.role === 'manager'
+  const stats = useQuery(ordersService.stats, rangeParams, { enabled: canViewStats, errorText: 'Không tải được thống kê đơn hàng' })
   const detail = useOrderDetail()
   const printer = useReceiptPrinter()
 
@@ -36,11 +39,11 @@ export function useOrdersPage() {
   const selectedId = detail.summary?.id
   const refresh = useCallback(
     (orderId?: string) => {
-      const requests = reloadTogether(reloadList(), reloadStats())
+      const requests = canViewStats ? reloadTogether(reloadList(), reloadStats()) : reloadList()
       if (orderId && orderId === selectedId) reloadDetail()
       return requests
     },
-    [reloadList, reloadStats, reloadDetail, selectedId],
+    [canViewStats, reloadList, reloadStats, reloadDetail, selectedId],
   )
 
   const actions = useOrderActions({ onDone: refresh })
@@ -99,7 +102,7 @@ export function useOrdersPage() {
     },
     page,
     setPage,
-    stats: { data: stats.data, loading: stats.initialLoading, error: stats.error, reload: stats.reload },
+    stats: { visible: canViewStats, data: stats.data, loading: stats.initialLoading, error: stats.error, reload: stats.reload },
     detail,
     actions,
     printer,
