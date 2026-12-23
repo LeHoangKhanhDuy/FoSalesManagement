@@ -1,4 +1,5 @@
 export const PATHS = {
+  superAdmin: '/super-admin',
   home: '/',
   login: '/login',
   dashboard: '/dashboard',

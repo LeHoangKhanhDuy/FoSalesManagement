@@ -5,7 +5,7 @@ import { initialsOf, ROLE_LABEL } from '@/modules/auth/utils/auth.utils'
 import type { Profile } from '@/modules/profile/types/profile.types'
 import { formatPhoneDisplay } from '@/modules/profile/utils/profile.utils'
 
-const ROLE_TONE = { admin: 'primary', manager: 'info', cashier: 'neutral' } as const
+const ROLE_TONE = { super_admin: 'primary', admin: 'primary', manager: 'info', cashier: 'neutral' } as const
 
 export function ProfileSummaryCard({ profile }: { profile: Profile }) {
   const rows = [

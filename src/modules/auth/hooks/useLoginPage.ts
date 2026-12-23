@@ -16,7 +16,7 @@ export function useLoginPage() {
   const onSuccess = () => {
     const user = authStore.get()?.user
     if (user) toast.success(`${greeting()}, ${user.name}!`)
-    navigate(from && from !== '/login' ? from : PATHS.pos, { replace: true })
+    navigate(user?.role === 'super_admin' ? PATHS.superAdmin : from && from !== '/login' ? from : PATHS.pos, { replace: true })
   }
 
   const onResetDone = (account: string) => {
