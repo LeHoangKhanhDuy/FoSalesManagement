@@ -21,7 +21,6 @@ type RequestOptions = Omit<RequestInit, 'body'> & {
 }
 
 const CSRF_COOKIE = 'fs_csrf'
-// Only mirror the CSRF value returned by the API. Session cookies stay HttpOnly.
 const csrfKey = API_BASE_URL && new URL(API_BASE_URL).origin !== window.location.origin
   ? 'fosales_csrf:' + API_BASE_URL
   : null
@@ -59,6 +58,8 @@ const csrfToken = () => {
     return csrfFallback
   }
 }
+
+export const hasSessionCsrf = () => Boolean(csrfToken())
 
 const rememberCsrf = (data: unknown) => {
   const token = (data as { csrfToken?: unknown } | null)?.csrfToken
@@ -143,6 +144,7 @@ async function parse(res: Response) {
 async function runRefresh(force: boolean): Promise<RefreshResult> {
   const exec = async (): Promise<RefreshResult> => {
     if (force ? accessJustIssued() : !accessNearExpiry()) return 'ok'
+    if (!hasSessionCsrf()) return 'invalid'
     const res = await send('/api/auth/refresh', { method: 'POST' })
     if (res.ok) {
       rememberCsrf(await parse(res))
