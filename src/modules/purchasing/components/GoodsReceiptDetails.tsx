@@ -1,5 +1,4 @@
-import { createPortal } from 'react-dom'
-import { Printer } from 'lucide-react'
+import { PrintPurchaseButton } from '@/modules/purchasing/components/print/PrintPurchaseButton'
 import { DamagePhoto } from '@/modules/purchasing/components/DamagePhotoField'
 import { ProductCode } from '@/components/common/ProductCode'
 import { Drawer } from '@/components/ui/Drawer'
@@ -48,18 +47,12 @@ export function GoodsReceiptDetails({ row, onClose }: { row: ReceiptRow; onClose
   return (
     <>
       <Drawer open onClose={onClose} title={row.code} description="Phiếu nhập kho" className="max-w-[640px]"
-        footer={<Button variant="outline" disabled={!data || loading || !!error} leftIcon={<Printer className="size-4" />} onClick={() => window.print()}>In phiếu nhập</Button>}>
+        footer={data && !loading && !error && <PrintPurchaseButton orderId={row.poId} receipt={data} />}>
         {loading ? <p role="status">Đang tải chi tiết phiếu…</p> : error ? (
           <div role="alert">{error} <Button variant="outline" onClick={reload}>Thử lại</Button></div>
         ) : content}
       </Drawer>
-      {data && !loading && !error && createPortal(
-        <article className="goods-receipt-print">
-          <h1 className="mb-4 text-center text-xl font-bold">Phiếu nhập kho | {data.code}</h1>
-          {content}
-        </article>,
-        document.body,
-      )}
+
     </>
   )
 }

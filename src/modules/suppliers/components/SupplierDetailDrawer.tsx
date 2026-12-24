@@ -8,11 +8,13 @@ import { cn } from '@/lib/cn'
 import { formatCurrency, formatPhone } from '@/lib/format'
 import type { Category } from '@/modules/sales/types/sales.types'
 import { SupplierLedger, SupplierPayments, SupplierProducts } from '@/modules/suppliers/components/SupplierActivity'
+import { SupplierCatalog } from '@/modules/suppliers/components/SupplierCatalog'
 import { useSupplierDetail, type SupplierDetailTab } from '@/modules/suppliers/hooks/useSupplierDetail'
 import type { SupplierListItem } from '@/modules/suppliers/types/suppliers.types'
 import { SUPPLIER_STATUS, termLabel } from '@/modules/suppliers/utils/suppliers.utils'
 
 interface Props {
+  onCatalogChange: () => void
   supplier: SupplierListItem | null
   categories: Category[]
   onClose: () => void
@@ -22,12 +24,13 @@ interface Props {
 }
 
 const TABS: { value: SupplierDetailTab; label: string }[] = [
+  { value: 'catalog', label: 'Sản phẩm cung cấp' },
   { value: 'ledger', label: 'Công nợ' },
   { value: 'payments', label: 'Thanh toán' },
   { value: 'products', label: 'Sản phẩm nhập' },
 ]
 
-export function SupplierDetailDrawer({ supplier: open, categories, onClose, onEdit, onPay, onOrder }: Props) {
+export function SupplierDetailDrawer({ supplier: open, onCatalogChange, categories, onClose, onEdit, onPay, onOrder }: Props) {
   const supplier = useLastValue(open)
   const detail = useSupplierDetail(open?.id ?? null, open ? `${open.updatedAt ?? ''}:${open.summary.debt}:${open.summary.paid}` : '')
   if (!supplier) return null
@@ -135,7 +138,7 @@ export function SupplierDetailDrawer({ supplier: open, categories, onClose, onEd
         )}
       </ul>
 
-      <div className="mt-5 mb-3 inline-flex rounded-lg bg-slate-100 p-1">
+      <div className="mt-5 mb-3 inline-flex flex-wrap rounded-lg bg-slate-100 p-1">
         {TABS.map((t) => (
           <button
             key={t.value}
@@ -147,6 +150,7 @@ export function SupplierDetailDrawer({ supplier: open, categories, onClose, onEd
           </button>
         ))}
       </div>
+      {detail.tab === 'catalog' && open && <SupplierCatalog key={supplier.id} id={supplier.id} categories={categories} onChange={onCatalogChange} />}
       {detail.tab === 'ledger' && <SupplierLedger list={detail.ledger} />}
       {detail.tab === 'payments' && <SupplierPayments list={detail.payments} />}
       {detail.tab === 'products' && <SupplierProducts products={detail.products.items} loading={detail.products.loading} error={detail.products.error} />}

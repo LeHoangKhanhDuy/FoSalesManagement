@@ -1,12 +1,10 @@
 import { useRef } from 'react'
-import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Drawer } from '@/components/ui/Drawer'
 import { Field, FormSection, inputClass } from '@/components/ui/FormField'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { useLastValue } from '@/hooks/useLastValue'
 import { cn } from '@/lib/cn'
-import type { Category } from '@/modules/sales/types/sales.types'
 import { useSupplierForm, type SupplierServerError } from '@/modules/suppliers/hooks/useSupplierForm'
 import type { SupplierFormState } from '@/modules/suppliers/hooks/useSuppliersPage'
 import type { SupplierFormValues, SupplierStatus } from '@/modules/suppliers/types/suppliers.types'
@@ -21,7 +19,6 @@ const STATUS_ACTIVE_CLASS: Record<SupplierStatus, string> = {
 interface Props {
   state: SupplierFormState
   serverError: SupplierServerError | null
-  categories: Category[]
   saving: boolean
   onClose: () => void
   onSubmit: (values: SupplierFormValues) => void
@@ -36,8 +33,8 @@ export function SupplierFormDrawer({ state: openState, ...props }: Props) {
   return <FormContent key={session.current.count} state={state} open={!!openState} {...props} />
 }
 
-function FormContent({ state, open, serverError, categories, saving, onClose, onSubmit }: Omit<Props, 'state'> & { state: NonNullable<SupplierFormState>; open: boolean }) {
-  const { values, errors, set, toggleCategory, submit, isEdit } = useSupplierForm(state, serverError, onSubmit)
+function FormContent({ state, open, serverError, saving, onClose, onSubmit }: Omit<Props, 'state'> & { state: NonNullable<SupplierFormState>; open: boolean }) {
+  const { values, errors, set, submit, isEdit } = useSupplierForm(state, serverError, onSubmit)
   const text = (key: keyof SupplierFormValues, placeholder: string, extra?: string) => (
     <input value={(values[key] as string | undefined) ?? ''} onChange={(e) => set(key, e.target.value as never)} placeholder={placeholder} className={cn(inputClass(errors[key as keyof typeof errors]), extra)} />
   )
@@ -69,7 +66,13 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
             {text('code', 'Để trống để tự sinh', 'uppercase placeholder:normal-case')}
           </Field>
           <Field label="Mã số thuế" required error={errors.taxCode}>
-            {text('taxCode', '10 hoặc 13 số')}
+            <input
+              inputMode="numeric"
+              value={values.taxCode ?? ''}
+              onChange={(e) => set('taxCode', e.target.value.replace(/\D/g, '').slice(0, 13))}
+              placeholder="10–13 chữ số"
+              className={inputClass(errors.taxCode)}
+            />
           </Field>
           <Field label="Địa chỉ" required error={errors.address} className="col-span-2">
             {text('address', 'Số nhà, đường, phường, quận/huyện, tỉnh')}
@@ -83,7 +86,13 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
             {text('contact', 'VD: Anh Tuấn')}
           </Field>
           <Field label="Số điện thoại" required error={errors.phone}>
-            <input inputMode="tel" value={values.phone} onChange={(e) => set('phone', e.target.value.replace(/[^\d\s]/g, ''))} placeholder="09xx xxx xxx" className={inputClass(errors.phone)} />
+            <input
+              inputMode="tel"
+              value={values.phone}
+              onChange={(e) => set('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
+              placeholder="09xxxxxxxx"
+              className={inputClass(errors.phone)}
+            />
           </Field>
           <Field label="Email đặt hàng" required error={errors.email} className="col-span-2">
             {text('email', 'order@nhacungcap.vn')}
@@ -91,27 +100,7 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
         </div>
       </FormSection>
 
-      <FormSection title={`Nhóm hàng cung cấp${values.categoryIds.length ? ` (${values.categoryIds.length})` : ''} *`}>
-        {errors.categoryIds && <p className="mb-2 text-xs font-medium text-rose-500">{errors.categoryIds}</p>}
-        <div className="flex flex-wrap gap-2">
-          {categories.map((c) => {
-            const active = values.categoryIds.includes(c.id)
-            return (
-              <button
-                key={c.id}
-                type="button"
-                disabled={isEdit && active && values.categoryIds.length === 1}
-                aria-pressed={active}
-                onClick={() => toggleCategory(c.id)}
-                className={cn('flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition', active ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-slate-200 text-slate-600 hover:border-slate-300')}
-              >
-                {active && <Check className="size-3.5" />}
-                {c.name}
-              </button>
-            )
-          })}
-        </div>
-      </FormSection>
+      <p className="text-xs text-slate-500 mt-2">Sau khi lưu, mở tab Sản phẩm cung cấp để liên kết mặt hàng. Nhóm hàng được tổng hợp theo sản phẩm.</p>
 
       <FormSection title="Thanh toán">
         <Field label="Hạn thanh toán (kể từ ngày nhập kho)">

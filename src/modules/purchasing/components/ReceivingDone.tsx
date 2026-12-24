@@ -1,4 +1,5 @@
-import { CircleCheck, Printer } from 'lucide-react'
+import { PrintPurchaseButton } from '@/modules/purchasing/components/print/PrintPurchaseButton'
+import { CircleCheck } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { formatCurrency, formatDateTime } from '@/lib/format'
 import type { GoodsReceipt, PurchaseOrder } from '@/modules/purchasing/types/purchasing.types'
@@ -50,9 +51,7 @@ export function ReceivingDone({ receipt, order, onClose }: { receipt: GoodsRecei
           ))}
         </ul>
         <div className="mt-6 flex justify-center gap-2">
-          <Button variant="outline" leftIcon={<Printer className="size-4" />} onClick={() => window.print()}>
-            In phiếu nhập
-          </Button>
+          <PrintPurchaseButton order={order} receipt={receipt} />
           <Button onClick={onClose} autoFocus>
             Hoàn tất
           </Button>

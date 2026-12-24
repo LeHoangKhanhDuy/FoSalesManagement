@@ -126,6 +126,7 @@ export function useSuppliersPage() {
     reload: () => {
       return reloadTogether(refresh(), categories.reload())
     },
+    reloadCatalog: () => reloadTogether(reloadList(), detailQuery.reload()),
     reloading: list.loading || stats.loading,
     detail,
     openDetail: useCallback((s: SupplierListItem) => setDetailId(s.id), []),
