@@ -113,7 +113,7 @@ export function SupplierCatalog({ id, categories, onChange }: Props) {
               {linked(p) && (
                 <>
                   <span className="w-[105px] text-xs text-slate-500">
-                    {p.packSize}/thùng | Tối thiểu {p.minOrderQty}
+                    {p.packSize > 1 ? p.packSize + ' ' + p.unit + '/thùng' : 'Đơn vị lẻ'} | Tối thiểu {p.minOrderQty} {p.unit}
                     <span className="block text-primary-600">
                       {!p.isActive ? 'Ngừng cung cấp' : p.isPreferred ? 'Ưu tiên' : ''}
                     </span>

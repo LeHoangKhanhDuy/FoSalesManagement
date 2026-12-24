@@ -3,6 +3,7 @@ import { ChevronDown, Minus, Plus, X } from 'lucide-react'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { inputClass, NumberInput } from '@/components/ui/FormField'
 import { cn } from '@/lib/cn'
+import { OrderQuantity } from '@/modules/purchasing/components/OrderQuantity'
 import { DamagePhotoField } from '@/modules/purchasing/components/DamagePhotoField'
 import type { ReceivingLine } from '@/modules/purchasing/types/purchasing.types'
 import { getLineState, LINE_STATE } from '@/modules/purchasing/utils/receiving.utils'
@@ -27,9 +28,9 @@ export const ReceivingLineItem = memo(function ReceivingLineItem({ line, highlig
 
   return (
     <li className={cn('rounded-lg border bg-white transition', highlighted ? 'border-primary-400 ring-4 ring-primary-100' : 'border-slate-100', meta.row)}>
-      <div className="flex items-center gap-3 p-3">
+      <div className="flex flex-wrap items-center gap-3 p-3">
         <ProductThumb categoryId={line.categoryId} image={line.image} fit={line.imageFit} alt={line.name} size="sm" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-32 flex-1">
           <div className="flex items-center gap-2">
             <span className={cn('size-2 shrink-0 rounded-full', meta.dot)} />
             <p className="truncate text-sm font-semibold text-slate-900">{line.name}</p>
@@ -47,7 +48,12 @@ export const ReceivingLineItem = memo(function ReceivingLineItem({ line, highlig
           <button type="button" onClick={() => onAdd(line.productId, -1)} disabled={!line.scannedQty} className="grid size-9 cursor-pointer place-items-center rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 disabled:opacity-40" aria-label="Bớt 1">
             <Minus className="size-4" />
           </button>
-          <input
+          {line.packSize > 1 ? (
+            <div className="w-52">
+              <OrderQuantity value={line.scannedQty} packSize={line.packSize} unit={line.unit} name={line.name}
+                onChange={(scannedQty) => onUpdate(line.productId, { scannedQty })} />
+            </div>
+          ) : <input
             aria-label={`Số lượng đếm ${line.name}`}
             inputMode="numeric"
             value={line.scannedQty || ''}
@@ -59,7 +65,7 @@ export const ReceivingLineItem = memo(function ReceivingLineItem({ line, highlig
             }}
             onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
             className={cn(inputClass(), 'h-9 w-16 px-1 text-center font-bold tabular-nums')}
-          />
+          />}
           <button type="button" disabled={line.scannedQty >= 1_000_000} onClick={() => onAdd(line.productId, 1)} className="grid size-9 cursor-pointer place-items-center rounded-lg border border-slate-200 text-slate-500 hover:border-primary-300 hover:text-primary-700" aria-label="Thêm 1">
             <Plus className="size-4" />
           </button>

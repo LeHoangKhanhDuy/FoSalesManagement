@@ -36,17 +36,22 @@ export function SupplyTermsForm({ item, saving, onSave, onClose }: Props) {
       }
     >
       <div className="space-y-4">
-        <Field label="Giá nhập mỗi đơn vị" required>
+        <Field label={`Giá nhập mỗi ${item.unit}`} required>
           <NumberInput value={terms.unitCost} suffix="đ" onChange={(unitCost) => set({ ...terms, unitCost })} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Đơn vị mỗi thùng" required>
+          <Field label={`Số ${item.unit} mỗi thùng`} required>
             <NumberInput value={terms.packSize} onChange={(packSize) => set({ ...terms, packSize })} />
           </Field>
-          <Field label="Số lượng tối thiểu" required>
+          <Field label={`Đặt tối thiểu (${item.unit})`} required>
             <NumberInput value={terms.minOrderQty} onChange={(minOrderQty) => set({ ...terms, minOrderQty })} />
           </Field>
         </div>
+        <p className="text-xs text-slate-500">
+          {terms.packSize > 1
+            ? `1 thùng = ${terms.packSize} ${item.unit}. Có thể đặt cả thùng và hàng lẻ.`
+            : 'Nhập 1 khi chỉ cung cấp theo đơn vị sản phẩm.'}
+        </p>
         {!valid && (
           <p className="text-xs text-rose-600">Quy cách 1–1.000, số lượng 1–1.000.000, giá nhập tối đa 1 tỷ đồng.</p>
         )}

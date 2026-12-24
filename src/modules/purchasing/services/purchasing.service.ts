@@ -1,3 +1,4 @@
+import { splitQuantity } from '@/modules/purchasing/utils/quantity'
 import { http } from '@/lib/http'
 import type { GoodsReceipt, PurchaseOrder, PurchaseOrderFormValues, PurchaseOrderItem, PurchaseOrderRow, PurchaseTab, ReceivingDraft } from '@/modules/purchasing/types/purchasing.types'
 
@@ -47,8 +48,9 @@ export const purchasingService = {
     http.put<{ order: PurchaseOrderRow; version: number }>(byId(id) + '/receiving', draft, { headers: { 'If-Match': String(version) }, params: { takeover: takeover || undefined } }),
   discard: (id: string, version: number) => http.delete<PurchaseOrder>(byId(id) + '/receiving', { headers: { 'If-Match': String(version) } }),
   completeReceiving: (id: string, draft: ReceivingDraft, key: string, version: number) => {
-    const lines = draft.lines.map(({ productId, scannedQty, damagedQty, unitCost, extra, shortageAction, excessAction, expiryDate, lotNo, damageImageUrl }) => ({
+    const lines = draft.lines.map(({ productId, scannedQty, packSize, damagedQty, unitCost, extra, shortageAction, excessAction, expiryDate, lotNo, damageImageUrl }) => ({
       productId, scannedQty, damagedQty, unitCost, extra, shortageAction, excessAction,
+      ...(!extra && packSize > 1 && splitQuantity(scannedQty, packSize)),
       damageImageUrl,
       expiryDate: expiryDate ? localDate(new Date(expiryDate)) : undefined, lotNo: lotNo || undefined,
     }))

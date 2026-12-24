@@ -1,6 +1,7 @@
+import { PrintPurchaseButton } from '@/modules/purchasing/components/print/PrintPurchaseButton'
 import { useState } from 'react'
 import { errorMessage } from '@/lib/http'
-import { Ban, CircleAlert, FileText, Pencil, Printer, ScanBarcode, Send } from 'lucide-react'
+import { Ban, CircleAlert, FileText, Pencil, ScanBarcode, Send } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Drawer } from '@/components/ui/Drawer'
@@ -72,15 +73,13 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
       }
       footer={
         <>
-          <Button variant="outline" leftIcon={<Printer className="size-4" />} onClick={() => window.print()}>
-            In
-          </Button>
+          {(!['draft', 'cancelled'].includes(order.status) || order.receipts.length > 0) && <PrintPurchaseButton order={order} />}
           {['draft', 'ordered'].includes(order.status) && (
             <Button variant="danger" leftIcon={<Ban className="size-4" />} onClick={() => onCancel(order)}>
               Hủy đơn
             </Button>
           )}
-          <div className="ml-auto flex gap-2">
+          <div className="ml-auto flex flex-wrap gap-2">
             {order.status === 'draft' && (
               <>
                 <Button variant="outline" leftIcon={<Pencil className="size-4" />} onClick={() => onEdit(order)}>
