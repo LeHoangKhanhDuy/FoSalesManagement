@@ -61,8 +61,8 @@ export default function SuppliersPage() {
         )}
       </Card>
 
-      <SupplierFormDrawer state={actions.form} serverError={actions.serverError} categories={page.categories} saving={actions.saving} onClose={actions.closeForm} onSubmit={actions.submitForm} />
-      <SupplierDetailDrawer supplier={page.detail} categories={page.categories} onClose={page.closeDetail} onEdit={actions.openEdit} onPay={actions.openPay} onOrder={page.createOrder} />
+      <SupplierFormDrawer state={actions.form} serverError={actions.serverError} saving={actions.saving} onClose={actions.closeForm} onSubmit={actions.submitForm} />
+      <SupplierDetailDrawer supplier={page.detail} categories={page.categories} onCatalogChange={page.reloadCatalog} onClose={page.closeDetail} onEdit={actions.openEdit} onPay={actions.openPay} onOrder={page.createOrder} />
       <SupplierPaymentModal supplier={actions.payTarget} summary={actions.payTarget?.summary} paying={actions.paying} onClose={actions.closePay} onConfirm={actions.submitPayment} />
       <SuspendSupplierModal supplier={actions.suspendTarget} summary={actions.suspendTarget?.summary} saving={actions.suspending} onClose={actions.closeSuspend} onConfirm={actions.confirmSuspend} />
       <DeleteSupplierModal

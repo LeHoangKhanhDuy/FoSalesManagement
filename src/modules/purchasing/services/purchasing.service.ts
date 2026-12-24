@@ -28,7 +28,9 @@ export const purchasingService = {
   scanDeliveryNote: (code: string, signal?: AbortSignal) => http.get<PurchaseOrder>(base + '/receiving/scan/' + encodeURIComponent(code), { signal }),
   list: (params: ListParams) => http.get<ListResult>(base, { params: { ...params } }),
   summary: () => http.get<Record<'open' | 'overdue' | 'receiving' | 'draft', number>>(base + '/summary'),
-  suggestions: (supplierId?: string) => http.get<PurchaseOrderItem[]>(base + '/suggestions', { params: { supplierId, limit: 30 } }),
+  orderProducts: (params: {page:number;limit:number;scope:string;keyword:string}) =>
+    http.get<{items: OrderProduct[]; total:number}>(base + '/order-products', { params }),
+  suggestions: (supplierId?: string) => http.get<Suggestion[]>(base + '/suggestions', { params: { supplierId, limit: 100 } }),
   detail: (id: string) => http.get<PurchaseOrder>(byId(id)),
   savePurchaseOrder: (id: string | null, values: PurchaseOrderFormValues, place: boolean) => {
     const body = {
@@ -55,3 +57,12 @@ export const purchasingService = {
     }, { headers: { 'Idempotency-Key': key, 'If-Match': String(version) } })
   },
 }
+
+export type Suggestion = PurchaseOrderItem & { supplierId: string; supplierName: string; stock: number; minStock: number; isPreferred: boolean }
+
+export type OrderProduct = Suggestion | (Omit<Suggestion, 'supplierId' | 'supplierName' | 'unitCost' | 'packSize'> & {
+  supplierId: null
+  supplierName: null
+  unitCost: null
+  packSize: null
+})

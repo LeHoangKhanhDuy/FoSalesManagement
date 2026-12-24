@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { ChevronDown, Send, TriangleAlert } from 'lucide-react'
+import { ChevronDown, Send } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Drawer } from '@/components/ui/Drawer'
@@ -14,11 +14,10 @@ import { usePurchaseOrderForm } from '@/modules/purchasing/hooks/usePurchaseOrde
 import type { PoFormState } from '@/modules/purchasing/hooks/usePurchaseOrders'
 import type { PurchaseOrderFormValues} from '@/modules/purchasing/types/purchasing.types'
 import type { SupplierOption } from '@/modules/suppliers/types/suppliers.types'
-import type { Product } from '@/modules/sales/types/sales.types'
+import { Modal } from '@/components/ui/Modal'
 
 interface PurchaseOrderFormDrawerProps {
   state: PoFormState
-  products: Product[]
   suppliers: SupplierOption[]
   saving: boolean
   onClose: () => void
@@ -34,9 +33,9 @@ export function PurchaseOrderFormDrawer({ state: openState, ...props }: Purchase
   return <FormContent key={session.current.count} state={state} open={!!openState} {...props} />
 }
 
-function FormContent({ state, open, products, suppliers, saving, onClose, onSubmit }: Omit<PurchaseOrderFormDrawerProps, 'state'> & { state: NonNullable<PoFormState>; open: boolean }) {
+function FormContent({ state, open, suppliers, saving, onClose, onSubmit }: Omit<PurchaseOrderFormDrawerProps, 'state'> & { state: NonNullable<PoFormState>; open: boolean }) {
   const form = usePurchaseOrderForm(state, suppliers, onSubmit)
-  const { values, errors, totals, supplier } = form
+  const { values, errors, totals, supplier, products, catalog } = form
   const editing = state.mode === 'edit' ? state.order : null
 
   return (
@@ -53,10 +52,10 @@ function FormContent({ state, open, products, suppliers, saving, onClose, onSubm
             <p className="text-lg font-extrabold text-primary-600">{formatCurrency(totals.total)}</p>
           </div>
           <div className="ml-auto flex gap-2">
-            <Button variant="outline" onClick={() => form.submit(false)} disabled={saving}>
+            <Button variant="outline" onClick={() => form.submit(false)} disabled={saving || catalog.loading}>
               Lưu nháp
             </Button>
-            <Button leftIcon={<Send className="size-4" />} onClick={() => form.submit(true)} loading={saving}>
+            <Button leftIcon={<Send className="size-4" />} onClick={() => form.submit(true)} loading={saving} disabled={catalog.loading}>
               Đặt hàng
             </Button>
           </div>
@@ -77,7 +76,7 @@ function FormContent({ state, open, products, suppliers, saving, onClose, onSubm
               }
             >
               {suppliers.map((s) => (
-                <DropdownItem key={s.id} label={s.name} description={s.code} active={s.id === values.supplierId} onClick={() => form.set('supplierId', s.id)} />
+                <DropdownItem key={s.id} label={s.name} description={s.code} active={s.id === values.supplierId} onClick={() => form.selectSupplier(s.id)} />
               ))}
             </Dropdown>
           </Field>
@@ -94,14 +93,18 @@ function FormContent({ state, open, products, suppliers, saving, onClose, onSubm
 
       <FormSection
         title={`Sản phẩm (${values.items.length})`}
-        action={
-          <button type="button" onClick={form.addLowStock} className="flex cursor-pointer items-center gap-1 text-xs font-semibold text-amber-600 hover:text-amber-700">
-            <TriangleAlert className="size-3.5" /> Thêm hàng sắp hết
-          </button>
-        }
       >
         <div className="space-y-3">
-          <ProductSearchPicker products={products} selectedIds={values.items.map((i) => i.productId)} onSelect={form.addProduct} />
+          {supplier && catalog.error ? <Button size="sm" variant="outline" onClick={catalog.reload}>Tải lại sản phẩm</Button> : (
+            <ProductSearchPicker key={values.supplierId} products={products} selectedIds={values.items.map((i) => i.productId)} onSelect={form.addProduct}
+              disabledText={!supplier ? 'Chọn nhà cung cấp trước' : catalog.loading ? 'Đang tải sản phẩm…' : !products.length ? 'Chưa có sản phẩm cung cấp. Hãy liên kết tại Nhà cung cấp.' : undefined}
+              purchasing />
+          )}
+          <Modal open={!!form.pendingSupplier} title="Đổi nhà cung cấp?" onClose={() => form.setPendingSupplier('')}
+            footer={<><Button variant="outline" onClick={() => form.setPendingSupplier('')}>Hủy</Button>
+              <Button onClick={() => form.selectSupplier(form.pendingSupplier, true)}>Đổi nhà cung cấp</Button></>}>
+            Danh sách sản phẩm và giảm giá hiện tại sẽ được xóa khỏi đơn.
+          </Modal>
           <PoItemsEditor items={values.items} products={products} onUpdate={form.updateItem} onRemove={form.removeItem} />
           {errors.items && <p className="text-xs font-medium text-rose-500">{errors.items}</p>}
         </div>

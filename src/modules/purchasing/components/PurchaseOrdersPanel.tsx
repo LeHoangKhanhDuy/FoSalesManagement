@@ -1,4 +1,4 @@
-import { Clock, ListFilter, Plus, Search, TriangleAlert, X } from 'lucide-react'
+import { Clock, ListFilter, Plus, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Pagination } from '@/components/ui/Pagination'
@@ -8,6 +8,8 @@ import { CancelPurchaseOrderModal } from '@/modules/purchasing/components/Cancel
 import { PurchaseOrderDetailDrawer } from '@/modules/purchasing/components/PurchaseOrderDetailDrawer'
 import { PurchaseOrderFormDrawer } from '@/modules/purchasing/components/PurchaseOrderFormDrawer'
 import { PurchaseOrderTable } from '@/modules/purchasing/components/PurchaseOrderTable'
+import { OrderProductPicker } from '@/modules/purchasing/components/OrderProductPicker'
+import { LowStockOrders } from '@/modules/purchasing/components/LowStockOrders'
 import type { usePurchaseOrders } from '@/modules/purchasing/hooks/usePurchaseOrders'
 import { PO_PAGE_SIZE, PO_STATUS_TABS } from '@/modules/purchasing/utils/purchasing.utils'
 
@@ -53,9 +55,6 @@ export function PurchaseOrdersPanel({ po }: { po: ReturnType<typeof usePurchaseO
           active={po.overdue}
         />
         {!po.receivingOnly && <>
-        <Button variant="outline" className="h-11 rounded-lg" leftIcon={<TriangleAlert className="size-4 text-amber-500" />} onClick={() => po.openCreate('low-stock')}>
-          Đặt hàng sắp hết
-        </Button>
         <Button className="h-11 rounded-lg" leftIcon={<Plus className="size-4" />} onClick={() => po.openCreate()}>
           Đặt hàng
         </Button>
@@ -68,7 +67,9 @@ export function PurchaseOrdersPanel({ po }: { po: ReturnType<typeof usePurchaseO
         <Pagination page={po.page} pageSize={PO_PAGE_SIZE} total={po.total} onPageChange={po.setPage} unit="đơn" className="border-t border-slate-100 px-4 py-3" />
       )}
 
-      <PurchaseOrderFormDrawer state={po.form} products={po.products} suppliers={po.suppliers} saving={po.saving} onClose={po.closeForm} onSubmit={po.submitForm} />
+      {po.picking && <OrderProductPicker onClose={po.closePicker} onContinue={po.reviewOrders} />}
+      {!!po.groups.length && <LowStockOrders groups={po.groups} onClose={po.closeGroups} onSaved={po.savedGroup} onEdit={po.editGroup} />}
+      <PurchaseOrderFormDrawer state={po.form} suppliers={po.suppliers} saving={po.saving} onClose={po.closeForm} onSubmit={po.submitForm} />
       <PurchaseOrderDetailDrawer onBindDeliveryNote={po.bindDeliveryNote} order={po.detail} onClose={po.closeDetail} onEdit={po.openEdit} onPlace={po.placeOrder} onReceive={po.startReceiving} onCancel={po.requestCancel} />
       <CancelPurchaseOrderModal key={po.cancelTarget?.id} order={po.cancelTarget} onClose={po.closeCancel} onConfirm={po.confirmCancel} />
     </>

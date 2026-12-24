@@ -3,7 +3,7 @@ import { useLoadMore } from '@/hooks/useLoadMore'
 import { useQuery } from '@/hooks/useQuery'
 import { suppliersService } from '@/modules/suppliers/services/suppliers.service'
 
-export type SupplierDetailTab = 'ledger' | 'payments' | 'products'
+export type SupplierDetailTab = 'ledger' | 'payments' | 'products' | 'catalog'
 
 const fetchProducts = (id: string) => suppliersService.topProducts(id)
 

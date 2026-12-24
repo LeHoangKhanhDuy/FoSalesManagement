@@ -23,7 +23,6 @@ const validate = (v: SupplierFormValues): Errors => {
   else if (!/^\d{10,13}$/.test(tax)) e.taxCode = 'Mã số thuế phải gồm 10–13 chữ số'
   if (v.bankAccount?.trim() && !/^\d{6,19}$/.test(v.bankAccount.replace(/\s/g, ''))) e.bankAccount = 'Số tài khoản từ 6–19 chữ số'
   if (!v.email?.trim()) e.email = 'Nhập email đặt hàng'
-  if (!v.categoryIds.length) e.categoryIds = 'Chọn ít nhất một nhóm hàng cung cấp'
   if (!v.bankName?.trim()) e.bankName = 'Nhập tên ngân hàng'
   if (!v.bankAccount?.trim()) e.bankAccount = 'Nhập số tài khoản'
   if (!v.bankHolder?.trim()) e.bankHolder = 'Nhập tên chủ tài khoản'
@@ -54,14 +53,11 @@ export function useSupplierForm(state: NonNullable<SupplierFormState>, serverErr
 
   const set = <K extends keyof SupplierFormValues>(key: K, value: SupplierFormValues[K]) => setValues((v) => ({ ...v, [key]: value }))
 
-  const toggleCategory = (id: string) =>
-    setValues((v) => ({ ...v, categoryIds: v.categoryIds.includes(id) ? v.categoryIds.filter((c) => c !== id) : [...v.categoryIds, id] }))
-
   const submit = () => {
     setSubmitted(true)
     if (Object.keys(validate(values)).length) return
     onSubmit(values)
   }
 
-  return { values, errors, set, toggleCategory, submit, isEdit: !isCreate }
+  return { values, errors, set, submit, isEdit: !isCreate }
 }

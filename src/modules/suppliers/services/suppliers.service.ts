@@ -58,7 +58,6 @@ const toPayload = (v: SupplierFormValues) => ({
   email: blank(v.email),
   address: v.address.trim(),
   taxCode: blank(v.taxCode?.replace(/\s/g, '')),
-  categoryIds: v.categoryIds,
   paymentTermDays: v.paymentTermDays,
   bankName: blank(v.bankName),
   bankAccount: blank(v.bankAccount?.replace(/\s/g, '')),

@@ -6,9 +6,8 @@ import { toast } from 'sonner'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useQuery } from '@/hooks/useQuery'
 import { errorMessage } from '@/lib/http'
-import { productsService } from '@/modules/products/services/products.service'
 import { suppliersService } from '@/modules/suppliers/services/suppliers.service'
-import { purchasingService } from '@/modules/purchasing/services/purchasing.service'
+import { purchasingService, type Suggestion } from '@/modules/purchasing/services/purchasing.service'
 import type { PurchaseOrder, PurchaseOrderFormValues, PurchaseOrderItem, PurchaseOrderRow, PurchaseTab } from '@/modules/purchasing/types/purchasing.types'
 import { PO_PAGE_SIZE } from '@/modules/purchasing/utils/purchasing.utils'
 
@@ -39,7 +38,7 @@ export function usePurchaseOrders(receivingOnly: boolean) {
     from: from?.toISOString(), to: end?.toISOString() })
   const summary = useQuery(purchasingService.summary, null)
   const suppliers = useQuery(() => suppliersService.options({ status: 'active' }), null)
-  const products = useQuery(() => productsService.listAll(), null, { enabled: !!form })
+  const [groups, setGroups] = useState<Suggestion[][]>([])
   const reloadList = list.reload
   useEffect(() => {
     if (!receivingOnly) return
@@ -62,13 +61,17 @@ export function usePurchaseOrders(receivingOnly: boolean) {
       if (mode === 'edit') setForm({ mode, order })
     } catch (e) { toast.error(errorMessage(e)) }
   }
-  const openCreate = useCallback(async (preset?: 'low-stock', supplierId?: string) => {
-    const request = ++selection.current
-    try {
-      const items = preset ? await purchasingService.suggestions(supplierId) : []
-      if (request === selection.current) setForm({ mode: 'create', supplierId, items })
-    } catch (e) { toast.error(errorMessage(e)) }
+  const [picking, setPicking] = useState(false)
+  const openCreate = useCallback((supplierId?: string) => {
+    selection.current++
+    if (supplierId) setForm({ mode: 'create', supplierId })
+    else setPicking(true)
   }, [])
+  const reviewOrders = (orders: Suggestion[][]) => {
+    setPicking(false)
+    if (orders.length === 1) setForm({mode:'create', supplierId:orders[0][0].supplierId, items:orders[0]})
+    else setGroups(orders)
+  }
   const setTab = useCallback((t: PurchaseTab) => {
     setTabState(t)
     setPage(1)
@@ -131,8 +134,22 @@ export function usePurchaseOrders(receivingOnly: boolean) {
 
   return {
     summary: summary.data, counts: list.data?.tabCounts ?? { open: 0, all: 0, draft: 0, partial: 0, ordered: 0, completed: 0, cancelled: 0 },
-    paged: list.data?.items ?? [], total: list.data?.total ?? 0, loading: list.loading, error: list.error ?? summary.error ?? suppliers.error ?? products.error,
-    page, setPage, tab, setTab, keyword, setKeyword, reload, suppliers: suppliers.data ?? [], products: products.data ?? [],
+    paged: list.data?.items ?? [], total: list.data?.total ?? 0, loading: list.loading, error: list.error ?? summary.error ?? suppliers.error,
+    page, setPage, tab, setTab, keyword, setKeyword, reload, suppliers: suppliers.data ?? [],
+    groups, picking, reviewOrders, closePicker: () => setPicking(false),
+    closeGroups: (completed = false) => {
+      setGroups([])
+      if (completed) {
+        setTab('draft')
+        setKeyword('')
+        setOverdue(false)
+        setFrom(undefined)
+        setTo(undefined)
+      }
+      reload()
+    },
+    savedGroup: (id: string) => setGroups((rows) => rows.filter((group) => group[0].supplierId !== id)),
+    editGroup: (items: Suggestion[]) => { setGroups([]); setForm({ mode: 'create', supplierId: items[0].supplierId, items }) },
     overdue, from, to,
     setOverdue: (v: boolean) => { setOverdue(v); setPage(1) },
     setFrom: (v?: Date) => { setFrom(v); setPage(1) }, setTo: (v?: Date) => { setTo(v); setPage(1) },
