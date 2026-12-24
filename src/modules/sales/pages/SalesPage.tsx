@@ -64,6 +64,7 @@ export default function SalesPage() {
 
       <div className="w-full shrink-0 lg:w-[380px] 2xl:w-[420px]">
         <CartPanel
+          offers={invoice.offers}
           invoices={invoice.invoices}
           active={active}
           totals={totals}

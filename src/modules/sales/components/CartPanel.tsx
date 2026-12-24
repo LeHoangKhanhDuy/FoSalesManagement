@@ -1,3 +1,5 @@
+import { VoucherPicker } from '@/modules/sales/components/VoucherPicker'
+import type { useVoucherOptions } from '@/modules/sales/hooks/useVoucherOptions'
 import { memo, useCallback } from 'react'
 import { NotebookPen, ShoppingBasket, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -12,6 +14,7 @@ import { InvoiceTabs } from '@/modules/sales/components/InvoiceTabs'
 import { VoucherInput } from '@/modules/sales/components/VoucherInput'
 
 interface CartPanelProps {
+  offers: ReturnType<typeof useVoucherOptions>
   invoices: Invoice[]
   active: Invoice
   totals: InvoiceTotals
@@ -102,7 +105,10 @@ export const CartPanel = memo(function CartPanel(props: CartPanelProps) {
           />
         </label>
 
-        <VoucherInput cartTotal={totals.subtotal}
+        <VoucherInput
+          key={active.id + active.customer?.id}
+          onValidating={props.offers.setValidating}
+          cartTotal={totals.subtotal}
           voucher={voucher}
           discount={pricing.voucherDiscount}
           issue={pricing.voucherIssue}
@@ -110,6 +116,8 @@ export const CartPanel = memo(function CartPanel(props: CartPanelProps) {
           onApply={onVoucherChange}
           onRemove={removeVoucher}
         />
+
+        {!empty && !props.offers.validating && <VoucherPicker key={active.id} offers={props.offers} selected={voucher} onApply={onVoucherChange} />}
 
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
@@ -153,7 +161,7 @@ export const CartPanel = memo(function CartPanel(props: CartPanelProps) {
           </div>
         </dl>
 
-        <Button size="lg" className="w-full" disabled={empty} onClick={props.onCheckout} leftIcon={<Wallet className="size-5" />}>
+        <Button size="lg" className="w-full" disabled={empty || props.offers.loading || props.offers.validating} onClick={props.onCheckout} leftIcon={<Wallet className="size-5" />}>
           Thanh toán
           <Kbd className="ml-1 border-white/30 bg-white/15 text-white">F9</Kbd>
         </Button>

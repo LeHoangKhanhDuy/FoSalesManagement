@@ -1,4 +1,4 @@
-import { memo, useState, type FormEvent } from 'react'
+import { memo, useEffect, useRef, useState, type FormEvent } from 'react'
 import { CircleAlert, LoaderCircle, TicketPercent, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { formatCurrency } from '@/lib/format'
@@ -13,31 +13,53 @@ interface VoucherInputProps {
   issue?: string
   customerId: string | null
   onApply: (voucher: Voucher) => void
+  onValidating: (loading: boolean) => void
   onRemove: () => void
 }
 
-export const VoucherInput = memo(function VoucherInput({ voucher, cartTotal, discount, issue, customerId, onApply, onRemove }: VoucherInputProps) {
+export const VoucherInput = memo(function VoucherInput({ voucher, cartTotal, discount, issue, customerId, onApply, onRemove, onValidating }: VoucherInputProps) {
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const mounted = useRef(false)
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      onValidating(false)
+    }
+  }, [onValidating])
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault()
     const value = code.trim()
     if (!value || loading) return
+    if (!/^[A-Z0-9_-]{4,20}$/.test(value)) {
+      input.current?.select()
+      setError('Mã cần 4–20 ký tự gồm chữ, số, dấu - hoặc _')
+      return
+    }
+    onValidating(true)
     setLoading(true)
     setError(null)
     try {
-      onApply(await salesService.applyVoucher(value, customerId, cartTotal))
+      const result = await salesService.applyVoucher(value, customerId, cartTotal)
+      if (!mounted.current) return
+      onApply(result)
+      input.current?.blur()
       setCode('')
     } catch (err) {
+      input.current?.select()
       setError(err instanceof Error ? err.message : 'Không áp dụng được mã giảm giá')
     } finally {
+      if (mounted.current) onValidating(false)
       setLoading(false)
     }
   }
 
-  if (voucher) {
+  const renderApplied = (voucher: Voucher) => {
     const eligible = !issue && discount > 0
 
     return (
@@ -57,7 +79,7 @@ export const VoucherInput = memo(function VoucherInput({ voucher, cartTotal, dis
         </span>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-slate-900">
-            {voucher.code}
+            {voucher.voucherMode === 'auto' && 'Tự động | '}{voucher.code}
             {eligible && <span className="font-semibold text-primary-700">| -{formatCurrency(discount)}</span>}
           </p>
           <p className={cn('truncate text-[11px]', eligible ? 'text-slate-500' : 'text-amber-700')}>
@@ -66,6 +88,7 @@ export const VoucherInput = memo(function VoucherInput({ voucher, cartTotal, dis
         </div>
         <button
           type="button"
+          disabled={loading}
           onClick={onRemove}
           className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-slate-400 transition hover:bg-white hover:text-rose-500"
           aria-label="Bỏ mã giảm giá"
@@ -77,7 +100,8 @@ export const VoucherInput = memo(function VoucherInput({ voucher, cartTotal, dis
   }
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} className="space-y-2">
+      {voucher && renderApplied(voucher)}
       <div
         className={cn(
           'flex h-10 items-center gap-2 rounded-lg border bg-white pr-1 pl-3 transition focus-within:ring-4',
@@ -88,13 +112,22 @@ export const VoucherInput = memo(function VoucherInput({ voucher, cartTotal, dis
       >
         <TicketPercent className={cn('size-4 shrink-0', error ? 'text-rose-400' : 'text-slate-400')} />
         <input
+          ref={input}
+          readOnly={loading}
+          autoComplete="off"
+          onKeyDown={(e) => {
+            if (e.key === 'Tab' && code.trim()) {
+              e.preventDefault()
+              void submit()
+            }
+          }}
           value={code}
           onChange={(e) => {
             setCode(e.target.value.toUpperCase().replace(/\s/g, ''))
             if (error) setError(null)
           }}
-          placeholder="Nhập mã giảm giá"
-          maxLength={30}
+          placeholder="Nhập hoặc quét mã voucher"
+          maxLength={64}
           className="h-full w-full min-w-0 bg-transparent text-sm font-semibold tracking-wide text-slate-800 uppercase outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 placeholder:normal-case"
         />
         <button

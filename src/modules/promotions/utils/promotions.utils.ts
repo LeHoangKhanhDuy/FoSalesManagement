@@ -104,6 +104,7 @@ export const emptyPromotionForm = (kind: PromotionKind, code: string): Promotion
     giftQty: kind === 'gift' ? 1 : undefined,
     usageLimit: undefined,
     perCustomerLimit: undefined,
+    voucherMode: 'public',
     stackable: true,
     startAt: start.toISOString(),
     endAt: end.toISOString(),
