@@ -1,3 +1,4 @@
+import { useVoucherOptions } from '@/modules/sales/hooks/useVoucherOptions'
 import { useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
@@ -30,7 +31,10 @@ export function useInvoices(promotions: Promotion[], products: Product[], member
       }),
     }))
   }, [state.invoices, products])
-  const active = invoices.find((i) => i.id === state.activeId) ?? invoices[0] ?? createInvoice(1)
+  const current = invoices.find((i) => i.id === state.activeId) ?? invoices[0] ?? createInvoice(1)
+  const offers = useVoucherOptions(current)
+  const automatic = current.skipAuto ? null : offers.automatic
+  const active = current.voucher || !automatic ? current : { ...current, voucher: automatic }
   const pricing = useMemo(
     () => priceCart({ items: active.items, promotions, voucher: active.voucher ?? null, member: active.customer ? memberOf(active.customer.tier) : null, products }),
     [active.items, active.voucher, active.customer, promotions, products, memberOf],
@@ -104,15 +108,15 @@ export function useInvoices(promotions: Promotion[], products: Product[], member
   )
 
   const clearItems = useCallback(
-    () => updateActive((inv) => ({ ...inv, items: [], voucher: null, note: '' })),
+    () => updateActive((inv) => ({ ...inv, items: [], skipAuto: false, voucher: null, note: '' })),
     [updateActive],
   )
 
   const setCustomer = useCallback(
-    (customer: Customer | null) => updateActive((inv) => ({ ...inv, customer })),
+    (customer: Customer | null) => updateActive((inv) => ({ ...inv, customer, voucher: null, skipAuto: false })),
     [updateActive],
   )
-  const setVoucher = useCallback((voucher: Voucher | null) => updateActive((inv) => ({ ...inv, voucher })), [updateActive])
+  const setVoucher = useCallback((voucher: Voucher | null) => updateActive((inv) => ({ ...inv, voucher, skipAuto: !voucher })), [updateActive])
   const setNote = useCallback((note: string) => updateActive((inv) => ({ ...inv, note })), [updateActive])
 
   const addInvoice = useCallback(() => {
@@ -146,6 +150,7 @@ export function useInvoices(promotions: Promotion[], products: Product[], member
 
   return {
     invoices,
+    offers,
     active,
     totals,
     pricing,

@@ -36,6 +36,7 @@ export function PromotionDetailDrawer({ promotion: open, names, onClose, onEdit,
     ['Thời gian', periodText(p)],
     ['Giới hạn', [p.usageLimit ? `${p.usageLimit} lượt` : 'Không giới hạn lượt', p.perCustomerLimit ? `${p.perCustomerLimit} lần/khách` : ''].filter(Boolean).join(' | ')],
   ]
+  if (p.kind === 'voucher') info.push(['Cách áp dụng', { public: 'Công khai', private: 'Riêng tư', auto: 'Tự động' }[p.voucherMode]])
   if (p.kind === 'voucher') info.push(['Dùng chung', p.stackable ? 'Được dùng chung với giảm theo hóa đơn' : 'Không dùng chung, chọn ưu đãi có lợi hơn'])
   if (p.description) info.push(['Mô tả', p.description])
 

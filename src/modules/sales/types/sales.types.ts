@@ -1,4 +1,4 @@
-import type { PromotionKind, PromotionScope } from '@/modules/promotions/types/promotions.types'
+import type { VoucherMode, PromotionKind, PromotionScope } from '@/modules/promotions/types/promotions.types'
 
 export type CategoryId = string
 
@@ -70,7 +70,13 @@ export interface CartItem {
 }
 
 export type VoucherType = 'percent' | 'amount'
+export interface VoucherOption extends Voucher {
+  savings: number
+  reason: string | null
+}
+
 export interface Voucher {
+  voucherMode?: VoucherMode
   id?: string
   code: string
   name: string
@@ -96,6 +102,7 @@ export interface Invoice {
   name: string
   items: CartItem[]
   customer: Customer | null
+  skipAuto?: boolean
   voucher: Voucher | null
   note: string
   createdAt: string

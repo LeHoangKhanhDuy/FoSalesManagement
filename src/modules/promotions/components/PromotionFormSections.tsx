@@ -5,7 +5,7 @@ import { Switch } from '@/components/ui/Switch'
 import { cn } from '@/lib/cn'
 import { formatCurrency } from '@/lib/format'
 import type { PromotionFormErrors, usePromotionForm } from '@/modules/promotions/hooks/usePromotionForm'
-import type { DiscountType, ScopeType } from '@/modules/promotions/types/promotions.types'
+import type { DiscountType, ScopeType, VoucherMode } from '@/modules/promotions/types/promotions.types'
 import { ProductSearchPicker } from '@/modules/purchasing/components/ProductSearchPicker'
 import { ProductThumb } from '@/modules/sales/components/ProductThumb'
 import type { Category, Product } from '@/modules/sales/types/sales.types'
@@ -164,6 +164,20 @@ export function ScheduleFields({ form }: { form: Form }) {
           </Field>
         )}
       </div>
+      {v.kind === 'voucher' && (
+        <div className="mt-3">
+          <Field label="Cách áp dụng voucher">
+            <Segmented<VoucherMode>
+              value={v.voucherMode}
+              options={[['public', 'Công khai'], ['private', 'Riêng tư'], ['auto', 'Tự động']]}
+              onChange={(mode) => set('voucherMode', mode)}
+            />
+          </Field>
+          <p className="mt-1 text-xs text-slate-500">
+            {v.voucherMode === 'private' ? 'Chỉ áp dụng khi nhập hoặc quét mã.' : v.voucherMode === 'auto' ? 'POS tự chọn mã tự động có lợi nhất khi chưa chọn mã khác.' : 'Nhân viên có thể chọn mã trong danh sách tại POS.'}
+          </p>
+        </div>
+      )}
       {v.kind === 'voucher' && (
         <div className="mt-3 flex items-center justify-between rounded-lg border border-slate-100 p-3">
           <div>

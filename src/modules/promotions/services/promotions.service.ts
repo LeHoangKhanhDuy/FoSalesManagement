@@ -1,6 +1,6 @@
 import { http } from '@/lib/http'
 import type { PromotionFilters, PromotionFormValues, PromotionState, PromotionTab, PromotionWithUsage } from '@/modules/promotions/types/promotions.types'
-import type { Voucher } from '@/modules/sales/types/sales.types'
+import type { Voucher, VoucherOption } from '@/modules/sales/types/sales.types'
 
 const base = '/api/promotions'
 interface Page<T> { items: T[]; page: number; pageSize: number; total: number }
@@ -39,6 +39,8 @@ export const promotionsService = {
   detail: (id: string) => http.get<PromotionWithUsage>(base + '/' + id),
   generateCode: () => http.get<{ code: string }>(base + '/generate-code', { params: { prefix: 'FOTECH' } }),
   redemptions: ({ id, page }: { id: string; page: number }) => http.get<Page<Redemption>>(base + '/' + id + '/redemptions', { params: { page, pageSize: 10 } }),
+  availableVouchers: (cart: { customerId?: string; items: { productId: string; quantity: number }[] }) =>
+    http.post<VoucherOption[]>(base + '/vouchers/available', cart),
   validateVoucher: (code: string, customerId: string | null, cartTotal: number) =>
     http.post<Voucher>(base + '/vouchers/validate', { code, customerId: customerId ?? undefined, cartTotal }),
   savePromotion: (id: string | null, v: PromotionFormValues, activate: boolean) => {
@@ -46,7 +48,7 @@ export const promotionsService = {
       code: v.code, name: v.name, description: v.description || null, scope: v.scope, discountType: v.discountType,
       discountValue: v.discountValue, maxDiscount: v.maxDiscount ?? null, minOrder: v.minOrder ?? null,
       usageLimit: v.usageLimit ?? null, perCustomerLimit: v.perCustomerLimit ?? null,
-      startAt: v.startAt, endAt: v.endAt || null, stackable: v.stackable, activate,
+      startAt: v.startAt, endAt: v.endAt || null, voucherMode: v.voucherMode, stackable: v.stackable, activate,
     }
     return id ? http.patch<PromotionWithUsage>(base + '/' + id, body) : http.post<PromotionWithUsage>(base, { ...body, kind: v.kind })
   },

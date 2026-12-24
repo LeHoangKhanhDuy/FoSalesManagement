@@ -1,3 +1,4 @@
+export type VoucherMode = 'public' | 'private' | 'auto'
 export type PromotionKind = 'voucher' | 'product' | 'order' | 'gift'
 export type DiscountType = 'percent' | 'amount'
 export type PromotionState = 'draft' | 'active' | 'paused' | 'ended'
@@ -27,6 +28,7 @@ export interface Promotion {
   giftQty?: number
   usageLimit?: number
   perCustomerLimit?: number
+  voucherMode: VoucherMode
   stackable: boolean
   state: PromotionState
   startAt: string

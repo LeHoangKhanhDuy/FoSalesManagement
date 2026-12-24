@@ -51,12 +51,13 @@ export function useSalesPage() {
 
   const hasItems = active.items.length > 0
   const openPayment = useCallback(() => {
+    if (invoice.offers.loading || invoice.offers.validating) return
     if (!hasItems) {
       toast.info('Giỏ hàng đang trống')
       return
     }
     setPaymentOpen(true)
-  }, [hasItems])
+  }, [hasItems, invoice.offers.loading, invoice.offers.validating])
 
   const { decreaseStock } = productState
   const handleOrderCreated = useCallback(
