@@ -1,9 +1,11 @@
-import { Building2, CalendarDays, LayoutDashboard, LogOut, Plus, ShieldCheck, Store } from 'lucide-react'
+import { useState } from 'react'
+import { Building2, CalendarDays, KeyRound, LayoutDashboard, LogOut, Plus, ShieldCheck, Store } from 'lucide-react'
 import { Logo } from '@/components/common/Logo'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/modules/auth/hooks/useAuth'
 import { PlanList } from '@/modules/platform/components/PlanList'
 import { PlanDialog } from '@/modules/platform/components/PlanDialog'
+import { PlatformPasswordDialog } from '@/modules/platform/components/PlatformPasswordDialog'
 import { PlatformDrawer } from '@/modules/platform/components/PlatformDrawer'
 import { PlatformList } from '@/modules/platform/components/PlatformList'
 import { PlatformStats } from '@/modules/platform/components/PlatformStats'
@@ -18,9 +20,15 @@ const sections = {
 
 function Account() {
   const { user, logout } = useAuth()
+  const [changing, setChanging] = useState(false)
   return (
     <div className="flex items-center gap-3">
-      <span className="font-semibold">{user?.name}</span>
+      <span className="hidden font-semibold sm:inline">{user?.name}</span>
+      <Button variant="outline" aria-label="Đổi mật khẩu" title="Đổi mật khẩu" onClick={() => setChanging(true)}>
+        <KeyRound className="size-4" />
+        <span className="hidden md:inline">Đổi mật khẩu</span>
+      </Button>
+      {changing && <PlatformPasswordDialog onClose={() => setChanging(false)} />}
       <Button variant="outline" size="icon" aria-label="Đăng xuất" onClick={() => void logout()}><LogOut className="size-4" /></Button>
     </div>
   )
