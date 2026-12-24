@@ -94,6 +94,10 @@ Tạo module mới: copy cấu trúc `modules/sales` → `modules/<ten-module>`,
 - Thanh toán: tiền mặt (gợi ý mệnh giá, tính tiền thừa), chuyển khoản (QR), thẻ, ví
 - Phím tắt: `F2` tìm sản phẩm · `F4` hóa đơn mới · `F9` thanh toán · `Ctrl K` tìm kiếm chung
 
+## Triển khai trên VPS
+
+Xem `DEPLOY.md` trong repo FoSale-BE. Đặt hai repo cùng cấp để Compose build `Dockerfile.production` và dùng Caddy phục vụ FE cùng API trên một tên miền.
+
 ## Deploy Vercel
 
 Đã có `vercel.json` (SPA rewrite). Import repo trên Vercel → Framework: Vite → Deploy.
