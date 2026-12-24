@@ -43,8 +43,8 @@ export const purchasingService = {
   cancelOrder: (id: string, reason: string) => http.post<PurchaseOrder>(byId(id) + '/cancel', { reason }),
   saveReceivingDraft: (id: string, draft: ReceivingDraft, version: number, takeover = false) =>
     http.put<{ order: PurchaseOrderRow; version: number }>(byId(id) + '/receiving', draft, { headers: { 'If-Match': String(version) }, params: { takeover: takeover || undefined } }),
-  discard: (id: string) => http.delete<PurchaseOrder>(byId(id) + '/receiving'),
-  completeReceiving: (id: string, draft: ReceivingDraft, key: string) => {
+  discard: (id: string, version: number) => http.delete<PurchaseOrder>(byId(id) + '/receiving', { headers: { 'If-Match': String(version) } }),
+  completeReceiving: (id: string, draft: ReceivingDraft, key: string, version: number) => {
     const lines = draft.lines.map(({ productId, scannedQty, damagedQty, unitCost, extra, shortageAction, excessAction, expiryDate, lotNo, damageImageUrl }) => ({
       productId, scannedQty, damagedQty, unitCost, extra, shortageAction, excessAction,
       damageImageUrl,
@@ -52,6 +52,6 @@ export const purchasingService = {
     }))
     return http.post<{ order: PurchaseOrder; receipt: GoodsReceipt }>(byId(id) + '/receive', {
       checkIn: draft.checkIn, lines, note: draft.note, approvedBy: draft.approvedBy || undefined,
-    }, { headers: { 'Idempotency-Key': key } })
+    }, { headers: { 'Idempotency-Key': key, 'If-Match': String(version) } })
   },
 }

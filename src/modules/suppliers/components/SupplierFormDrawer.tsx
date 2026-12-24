@@ -69,7 +69,13 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
             {text('code', 'Để trống để tự sinh', 'uppercase placeholder:normal-case')}
           </Field>
           <Field label="Mã số thuế" required error={errors.taxCode}>
-            {text('taxCode', '10 hoặc 13 số')}
+            <input
+              inputMode="numeric"
+              value={values.taxCode ?? ''}
+              onChange={(e) => set('taxCode', e.target.value.replace(/\D/g, '').slice(0, 13))}
+              placeholder="10–13 chữ số"
+              className={inputClass(errors.taxCode)}
+            />
           </Field>
           <Field label="Địa chỉ" required error={errors.address} className="col-span-2">
             {text('address', 'Số nhà, đường, phường, quận/huyện, tỉnh')}
@@ -83,7 +89,13 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
             {text('contact', 'VD: Anh Tuấn')}
           </Field>
           <Field label="Số điện thoại" required error={errors.phone}>
-            <input inputMode="tel" value={values.phone} onChange={(e) => set('phone', e.target.value.replace(/[^\d\s]/g, ''))} placeholder="09xx xxx xxx" className={inputClass(errors.phone)} />
+            <input
+              inputMode="tel"
+              value={values.phone}
+              onChange={(e) => set('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
+              placeholder="09xxxxxxxx"
+              className={inputClass(errors.phone)}
+            />
           </Field>
           <Field label="Email đặt hàng" required error={errors.email} className="col-span-2">
             {text('email', 'order@nhacungcap.vn')}

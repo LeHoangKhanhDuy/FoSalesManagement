@@ -18,10 +18,10 @@ const validate = (v: SupplierFormValues): Errors => {
   else if (!/^0\d{9}$/.test(phone)) e.phone = 'Số điện thoại gồm 10 số, bắt đầu bằng 0'
   if (v.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = 'Email không hợp lệ'
   if (!v.address.trim()) e.address = 'Nhập địa chỉ'
-  const tax = v.taxCode?.replace(/\s/g, '') ?? ''
-  if (v.taxCode?.trim() && !/^\d{10}(\d{3})?$/.test(tax)) e.taxCode = 'Mã số thuế gồm 10 hoặc 13 số'
+  const tax = v.taxCode
+  if (!tax) e.taxCode = 'Nhập mã số thuế'
+  else if (!/^\d{10,13}$/.test(tax)) e.taxCode = 'Mã số thuế phải gồm 10–13 chữ số'
   if (v.bankAccount?.trim() && !/^\d{6,19}$/.test(v.bankAccount.replace(/\s/g, ''))) e.bankAccount = 'Số tài khoản từ 6–19 chữ số'
-  if (!v.taxCode?.trim()) e.taxCode = 'Nhập mã số thuế'
   if (!v.email?.trim()) e.email = 'Nhập email đặt hàng'
   if (!v.categoryIds.length) e.categoryIds = 'Chọn ít nhất một nhóm hàng cung cấp'
   if (!v.bankName?.trim()) e.bankName = 'Nhập tên ngân hàng'
