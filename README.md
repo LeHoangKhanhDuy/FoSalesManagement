@@ -50,11 +50,16 @@ npm run build      # type-check + build ra dist/
 npm run preview
 ```
 
-Khi dùng API từ xa, sao chép `.env.example` thành `.env.local` và đặt địa chỉ máy chủ, ví dụ
+### Môi trường FoSales
 
-```
-VITE_API_BASE_URL=https://api.fosales.vn
-```
+| Môi trường | FE | API |
+| --- | --- | --- |
+| Development | http://localhost:5173 | Proxy Vite đến http://localhost:3000 |
+| Production | https://fosales.fotech.solutions | https://fosales-api.fotech.solutions |
+
+Chạy `npm run build` rồi đưa **nội dung** thư mục dist vào web root của domain FE. Trên Vercel, gắn domain fosales.fotech.solutions và đặt VITE_API_BASE_URL=https://fosales-api.fotech.solutions cho Production nếu đã có biến ghi đè. Build lại sau mỗi lần đổi biến. Không thêm /api vào cuối URL.
+
+Vite ưu tiên .env.development hoặc .env.production theo chế độ. Hai file này chỉ chứa cấu hình công khai. Dùng .env.production.local để ghi đè riêng trên máy. Không đưa mật khẩu, token hoặc khóa bí mật vào biến VITE_*. Xem mục triển khai hai domain trong DEPLOY.md của BE.
 
 ## Cấu trúc thư mục
 

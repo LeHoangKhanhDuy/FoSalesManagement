@@ -1,3 +1,8 @@
+import { API_BASE_URL } from '@/lib/constants'
+
+export const imageSrc = (url?: string) =>
+  url?.startsWith('/api/') && API_BASE_URL ? new URL(url, API_BASE_URL).href : url
+
 export const IMAGE_ACCEPT = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 
 export const validateImageFile = (file: File, maxSizeMB = 5) => {

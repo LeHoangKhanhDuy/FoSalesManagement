@@ -1,4 +1,5 @@
 import { memo, useState, type SyntheticEvent } from 'react'
+import { imageSrc } from '@/lib/image'
 import { cn } from '@/lib/cn'
 import { getCategoryVisual } from '@/modules/categories/utils/category-visuals'
 import type { ImageFit } from '@/modules/sales/types/sales.types'
@@ -76,7 +77,7 @@ export const ProductThumb = memo(function ProductThumb({
           {loaded && mode === 'contain' && <span className="absolute inset-0 -z-10 bg-slate-50" />}
           <img
             key={image}
-            src={image}
+            src={imageSrc(image)}
             alt={alt}
             loading="lazy"
             decoding="async"

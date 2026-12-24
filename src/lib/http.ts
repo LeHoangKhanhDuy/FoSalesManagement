@@ -21,6 +21,10 @@ type RequestOptions = Omit<RequestInit, 'body'> & {
 }
 
 const CSRF_COOKIE = 'fs_csrf'
+// Only mirror the CSRF value returned by the API. Session cookies stay HttpOnly.
+const csrfKey = API_BASE_URL && new URL(API_BASE_URL).origin !== window.location.origin
+  ? 'fosales_csrf:' + API_BASE_URL
+  : null
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 const ACCESS_AT_KEY = 'fosales_access_at'
 const ACCESS_TTL_MS = 15 * 60_000
@@ -48,13 +52,25 @@ const readCookie = (name: string) => {
 }
 
 const csrfToken = () => {
-  return readCookie(CSRF_COOKIE) ?? csrfFallback
+  if (!csrfKey) return readCookie(CSRF_COOKIE) ?? csrfFallback
+  try {
+    return localStorage.getItem(csrfKey) ?? csrfFallback
+  } catch {
+    return csrfFallback
+  }
 }
 
 const rememberCsrf = (data: unknown) => {
   const token = (data as { csrfToken?: unknown } | null)?.csrfToken
   if (typeof token !== 'string') return
   csrfFallback = token
+  if (csrfKey) {
+    try {
+      localStorage.setItem(csrfKey, token)
+    } catch {
+      // Storage may be disabled. Keep the in-memory value for this tab.
+    }
+  }
 }
 
 const markAccessIssued = () => {
@@ -88,6 +104,7 @@ const accessJustIssued = () => {
 export const clearCsrf = () => {
   csrfFallback = undefined
   try {
+    if (csrfKey) localStorage.removeItem(csrfKey)
     localStorage.removeItem(ACCESS_AT_KEY)
   } catch {
     return

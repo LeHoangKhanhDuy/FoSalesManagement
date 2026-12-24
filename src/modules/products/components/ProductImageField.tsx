@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { Field, inputClass } from '@/components/ui/FormField'
 import { DashedBorder, ImageDropzone } from '@/components/ui/ImageDropzone'
 import { cn } from '@/lib/cn'
-import { dataUrlSize, isDataUrl } from '@/lib/image'
+import { dataUrlSize, imageSrc, isDataUrl } from '@/lib/image'
 import { productsService } from '@/modules/products/services/products.service'
 import type { ProductFormErrors, ProductFormValues } from '@/modules/products/types/products.types'
 import type { SetProductField } from '@/modules/products/hooks/useProductForm'
@@ -54,7 +54,7 @@ export function ProductImageField({ values, errors, set }: ProductImageFieldProp
             {image && values.categoryId && (
               <ProductThumb key={image} categoryId={values.categoryId} image={image} fit={values.imageFit} alt={values.name} />
             )}
-            {image && !values.categoryId && <img src={image} alt="" className="size-full object-contain" />}
+            {image && !values.categoryId && <img src={imageSrc(image)} alt="" className="size-full object-contain" />}
 
             {(!image || dragging) && (
               <DashedBorder
