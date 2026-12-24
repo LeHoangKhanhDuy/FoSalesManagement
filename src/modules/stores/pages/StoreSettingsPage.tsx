@@ -1,59 +1,38 @@
-import { formatNumber, parseNumber } from '@/lib/format'
-import { Button } from '@/components/ui/Button'
-import { Field, inputClass } from '@/components/ui/FormField'
+import { FullscreenButton } from '@/components/common/FullscreenButton'
+import { RetryButton } from '@/components/common/RetryButton'
+import { Card, CardHeader } from '@/components/ui/Card'
+import { StoreSettingsForm } from '@/modules/stores/components/StoreSettingsForm'
 import { useStoreSettings } from '@/modules/stores/hooks/useStoreSettings'
 
 export default function StoreSettingsPage() {
-  const { store, error, reload, canEdit, canEditCode, saving, revision, submit } = useStoreSettings()
-  if (error) return <div role="alert">{error} <Button variant="outline" onClick={reload}>Thử lại</Button></div>
-  if (!store) return <p role="status">Đang tải thông tin cửa hàng…</p>
+  const { store, error, reload, revision, ...form } = useStoreSettings()
+
   return (
-    <section className="max-w-3xl">
-      <h1 className="mb-4 text-[22px] font-bold text-slate-900">Cài đặt cửa hàng</h1>
-      <form key={revision} onSubmit={submit} className="rounded-xl bg-white p-5">
-        <fieldset disabled={!canEditCode || saving} className="grid gap-4 sm:grid-cols-2">
-          <Field label="Mã cửa hàng" required><input className={inputClass()} name="code" defaultValue={store.code} required /></Field>
-          <fieldset disabled={!canEdit} className="contents">
-            <Field label="Tên cửa hàng" required><input className={inputClass()} name="name" defaultValue={store.name} required minLength={2} maxLength={150} /></Field>
-            {([
-              ['branchName', 'Tên chi nhánh', 100], ['address', 'Địa chỉ', 255],
-              ['phone', 'Số điện thoại', 24], ['taxCode', 'Mã số thuế', 24],
-            ] as const).map(([key, label, max]) => (
-              <Field key={key} label={label}><input className={inputClass()} name={key} defaultValue={store[key] ?? ''} maxLength={max} /></Field>
-            ))}
-            <Field label="Lời nhắn cuối hóa đơn" className="sm:col-span-2"><input className={inputClass()} name="receiptFooter" defaultValue={store.receiptFooter ?? ''} maxLength={255} /></Field>
-            <Field label="Mức tiền giữ trong két" className="sm:col-span-2">
-              <div className="relative">
-                <input
-                  className={inputClass() + ' pr-10 tabular-nums'}
-                  aria-label="Mức tiền giữ trong két"
-                  inputMode="numeric"
-                  name="cashFloat"
-                  defaultValue={store.cashFloat == null ? '' : formatNumber(store.cashFloat)}
-                  placeholder="Ví dụ 500.000"
-                  onChange={({ currentTarget: field }) => {
-                    const right = field.value.slice(field.selectionStart ?? field.value.length).replace(/\D/g, '').length
-                    const digits = field.value.replace(/\D/g, '')
-                    if (digits.length > 15) {
-                      field.setCustomValidity('Mức tiền giữ trong két tối đa 2.147.483.647 ₫')
-                      return
-                    }
-                    field.setCustomValidity('')
-                    field.value = digits ? formatNumber(parseNumber(digits)) : ''
-                    const caret = Math.max(0, field.value.length - right - Math.floor(right / 3))
-                    field.setSelectionRange(caret, caret)
-                  }}
-                />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">₫</span>
-              </div>
-              <span className="mt-1 block text-xs text-slate-500">Áp dụng cho mọi ca mở sau khi lưu. Nhập 0 nếu bàn giao toàn bộ tiền mặt. Để trống sẽ tạm ngừng mở ca mới.</span>
-            </Field>
-            <Field label="Số ngày cho phép trả hàng"><input className={inputClass()} type="number" name="returnDays" defaultValue={store.returnDays} min={0} max={365} step={1} required /></Field>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary-600" name="allowNegativeStock" defaultChecked={store.allowNegativeStock} />Cho phép bán âm kho</label>
-          </fieldset>
-        </fieldset>
-        {canEditCode && <Button className="mt-5" type="submit" loading={saving}>Lưu thay đổi</Button>}
-      </form>
+    <section className="flex flex-col gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[22px] font-bold tracking-tight text-slate-900 uppercase">Cài đặt cửa hàng</h1>
+          <p className="text-sm text-slate-500">Cấu hình thông tin cửa hàng và các tùy chọn hệ thống</p>
+        </div>
+        <FullscreenButton />
+      </header>
+
+      {error ? (
+        <Card role="alert" className="flex flex-col items-center gap-3 py-16 text-sm text-slate-600">
+          {error}
+          <RetryButton onClick={reload} />
+        </Card>
+      ) : store ? (
+        <Card className="grid items-center xl:grid-cols-3">
+          <div className="min-w-0 xl:col-span-2">
+            <CardHeader title="Thông tin cửa hàng" description="Thông tin liên hệ, hóa đơn và quy định bán hàng" />
+            <StoreSettingsForm key={revision} store={store} {...form} />
+          </div>
+          <img src="/FoSale_Example.png" alt="" width={1312} height={1199} decoding="async" className="hidden w-full max-w-lg justify-self-center p-5 xl:block" />
+        </Card>
+      ) : (
+        <Card role="status" className="h-96 animate-pulse"><span className="sr-only">Đang tải thông tin cửa hàng…</span></Card>
+      )}
     </section>
   )
 }

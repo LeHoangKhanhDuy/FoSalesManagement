@@ -7,7 +7,7 @@ FoSales là nền tảng quản lý bán lẻ dạng SaaS cho nhiều công ty v
 ### Đăng nhập trên máy phát triển
 
 1. Khởi động API trong dự án **FoSale-BE** bằng `npm run start:dev` với PostgreSQL đã cấu hình.
-2. Trong dự án frontend, chạy `npm install` lần đầu, sau đó chạy `npm run dev`. Để trống `VITE_API_BASE_URL` để Vite chuyển các yêu cầu `/api` đến `http://localhost:3000`.
+2. Trong dự án frontend, chạy `npm install` lần đầu, sau đó chạy `npm run dev`. Vite tự đọc `.env.development` và chuyển `/api` đến `http://localhost:3000`. Khi chạy `npm run build`, Vite tự đọc `.env.production`. Không cần chỉnh `.env` giữa hai lệnh.
 3. Mở [trang đăng nhập](http://localhost:5173/login), nhập tài khoản theo vai trò bên dưới. Đăng xuất trước khi chuyển sang vai trò khác.
 
 ### Tài khoản test trên môi trường local
