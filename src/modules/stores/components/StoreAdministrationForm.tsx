@@ -1,51 +1,29 @@
-import { useState, type FormEventHandler } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { StoreField } from '@/modules/stores/components/StoreField'
+import type { FormEventHandler } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Dropdown, DropdownItem } from '@/components/ui/Dropdown'
-import { Field, inputClass } from '@/components/ui/FormField'
+import { ChoiceField } from '@/components/ui/ChoiceField'
+import { PhoneField } from '@/components/ui/PhoneField'
+import { DisabledField, Field, inputClass } from '@/components/ui/FormField'
 import { Modal } from '@/components/ui/Modal'
 import type { Editor } from '@/modules/stores/hooks/useStoreAdministration'
-import { roleNames, type StoreSummary } from '@/modules/stores/services/storeAdministration.service'
+import type { StoreSummary } from '@/modules/stores/services/storeAdministration.service'
 
 interface Props {
   editor: Editor
   stores: StoreSummary[]
-  selected: string
   admin: boolean
   saving: boolean
   onClose: () => void
   onSubmit: FormEventHandler<HTMLFormElement>
 }
 
-function ChoiceField({ label, name, initial, options }: {
-  label: string
-  name: string
-  initial: string
-  options: { value: string; label: string }[]
-}) {
-  const [value, setValue] = useState(initial)
-  return (
-    <Field label={label} required>
-      <input type="hidden" name={name} value={value} />
-      <Dropdown align="start" trigger={
-        <button type="button" className={inputClass() + ' flex items-center justify-between gap-2 text-left'}>
-          <span className="truncate">{options.find(option => option.value === value)?.label ?? label}</span>
-          <ChevronDown className="size-4 shrink-0 text-slate-400" />
-        </button>
-      }>
-        <div className="scrollbar-none grid max-h-[min(25rem,calc(100dvh-6rem))] auto-rows-[2.5rem] overflow-y-auto overscroll-contain">
-          {options.map(option => <DropdownItem key={option.value} label={option.label} active={option.value === value} onClick={() => setValue(option.value)} />)}
-        </div>
-      </Dropdown>
-    </Field>
-  )
-}
-
-export function StoreAdministrationForm({ editor, stores, selected, admin, saving, onClose, onSubmit }: Props) {
+export function StoreAdministrationForm({ editor, stores, admin, saving, onClose, onSubmit }: Props) {
   const staff = editor.kind === 'staff'
   const member = staff ? editor.member : undefined
+  const manager = editor.kind === 'store' ? editor.manager : undefined
   const store = editor.kind === 'store' ? editor.store : undefined
-  const title = staff ? (member ? 'Chỉnh sửa nhân sự' : 'Thêm nhân viên') : (store ? 'Sửa cửa hàng' : 'Thêm cửa hàng')
+  const branch = staff ? stores.find(item => item.id === editor.storeId) : undefined
+  const title = staff ? (member?.role === 'manager' ? 'Sửa tài khoản quản lý' : member ? 'Sửa nhân viên' : 'Thêm nhân viên') : (store ? 'Sửa cửa hàng' : 'Thêm cửa hàng')
 
   return (
     <Modal open title={title} onClose={onClose} footer={<>
@@ -53,25 +31,52 @@ export function StoreAdministrationForm({ editor, stores, selected, admin, savin
       <Button type="submit" form="store-admin-form" loading={saving}>Lưu</Button>
     </>}>
       <form id="store-admin-form" onSubmit={onSubmit} className="grid gap-4">
-        <Field label={staff ? 'Họ tên' : 'Tên cửa hàng'} required>
-          <input name="name" className={inputClass()} required minLength={2} maxLength={staff ? 100 : 150} defaultValue={member?.name ?? store?.name} />
-        </Field>
         {staff ? <>
-          <Field label="Số điện thoại" required>
-            <input name="phone" type="tel" required pattern="0[0-9]{9}" defaultValue={member?.phone} className={inputClass()} />
+          {branch && <p className="text-sm font-semibold text-slate-700">{branch.code} | {branch.name}</p>}
+          <Field label="Họ tên" required>
+            <input name="name" className={inputClass()} required minLength={2} maxLength={100} defaultValue={member?.name} />
           </Field>
+          <PhoneField defaultValue={member?.phone} />
           {!member && <Field label="Mật khẩu ban đầu" required>
             <input type="password" autoComplete="new-password" name="password" required minLength={8} maxLength={128} placeholder="Ít nhất 8 ký tự, gồm chữ và số" className={inputClass()} />
           </Field>}
-          {admin && <div className="grid gap-4 sm:grid-cols-2">
-            <ChoiceField label="Cửa hàng" name="storeId" initial={member?.storeId ?? selected}
-              options={stores.map(item => ({ value: item.id, label: `${item.code} · ${item.name}` }))} />
-            <ChoiceField label="Vai trò" name="role" initial={member?.role ?? 'cashier'}
-              options={Object.entries(roleNames).map(([value, label]) => ({ value, label }))} />
-          </div>}
-        </> : <Field label="Mã cửa hàng" required>
-          <input name="code" required maxLength={64} defaultValue={store?.code} className={inputClass()} />
-        </Field>}
+          {admin && member && <Field label="Mật khẩu mới" hint="Để trống để giữ mật khẩu hiện tại">
+            <input type="password" autoComplete="new-password" name="newPassword" maxLength={128} className={inputClass()} />
+          </Field>}
+          {admin && member?.role === 'cashier' && (
+            <ChoiceField label="Cửa hàng" name="storeId" initial={member.storeId}
+              options={stores.map(item => ({ value: item.id, label: item.code + ' | ' + item.name }))} />
+          )}
+        </> : <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <StoreField name="name" defaultValue={store?.name} />
+            <StoreField name="code" defaultValue={store?.code} />
+          </div>
+          <StoreField name="address" defaultValue={store?.address} />
+          {manager && (
+            <fieldset className="grid gap-3 border-t border-slate-100 pt-3">
+              <legend className="font-semibold">Quản lý cửa hàng</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <DisabledField label="Tên đăng nhập" value={manager.username} />
+                <Field label="Họ tên" required>
+                  <input name="managerName" required minLength={2} maxLength={150} defaultValue={manager.name} className={inputClass()} />
+                </Field>
+                <PhoneField defaultValue={manager.phone} />
+                <Field label="Mật khẩu mới">
+                  <input name="newPassword" type="password" autoComplete="new-password" placeholder="Để trống nếu không đổi" maxLength={128} className={inputClass()} />
+                </Field>
+              </div>
+            </fieldset>
+          )}
+          {!store && <fieldset className="grid gap-3 border-t border-slate-100 pt-3">
+            <legend className="font-semibold">Tài khoản quản lý cửa hàng</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <StoreField name="username" />
+              <StoreField name="password" />
+            </div>
+            <PhoneField />
+          </fieldset>}
+        </>}
       </form>
     </Modal>
   )

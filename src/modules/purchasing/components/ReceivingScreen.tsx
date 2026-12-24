@@ -47,7 +47,7 @@ function Screen({ order, onUpdate, onClose }: Props & { order: PurchaseOrder }) 
           <p className="text-xs font-semibold tracking-wider text-primary-600 uppercase">Nhận hàng</p>
           <p className="truncate text-sm font-bold text-slate-900">
             {order.code} | {order.supplierName}
-            {(order.supplierDocNo || draft.checkIn.supplierDocNo) && <span className="ml-2">· Phiếu giao {order.supplierDocNo || draft.checkIn.supplierDocNo}</span>}
+            {(order.supplierDocNo || draft.checkIn.supplierDocNo) && <span className="ml-2">| Phiếu giao {order.supplierDocNo || draft.checkIn.supplierDocNo}</span>}
           </p>
         </div>
         <ol className="mx-auto hidden items-center gap-2 md:flex">

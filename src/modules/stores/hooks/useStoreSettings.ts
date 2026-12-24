@@ -1,3 +1,4 @@
+import { parseNumber } from '@/lib/format'
 import { useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -37,6 +38,10 @@ export function useStoreSettings() {
         const value = text(key) || null
         if (value !== store[key]) changes[key] = value
       }
+      const cashFloat = text('cashFloat') === '' ? null : parseNumber(text('cashFloat'))
+      if (cashFloat !== null && cashFloat > 2147483647) return toast.error('Mức tiền giữ trong két tối đa 2.147.483.647 ₫')
+      if (cashFloat !== null && cashFloat % 1000 !== 0) return toast.error('Mức tiền giữ trong két phải là bội số của 1.000đ')
+      if (cashFloat !== store.cashFloat) changes.cashFloat = cashFloat
       const returnDays = Number(form.get('returnDays'))
       const allowNegativeStock = form.has('allowNegativeStock')
       if (returnDays !== store.returnDays) changes.returnDays = returnDays

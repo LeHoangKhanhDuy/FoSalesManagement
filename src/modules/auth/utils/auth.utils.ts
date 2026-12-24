@@ -3,6 +3,7 @@ import { clearCsrf, setUnauthorizedHandler } from '@/lib/http'
 import type { AuthSession, UserRole } from '@/modules/auth/types/auth.types'
 
 export const ROLE_LABEL: Record<UserRole, string> = {
+  super_admin: 'Quản trị hệ thống',
   admin: 'Quản trị viên',
   manager: 'Quản lý cửa hàng',
   cashier: 'Thu ngân',

@@ -6,10 +6,12 @@ import { GuestOnly, RequireAuth } from '@/components/common/RouteGuards'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { PATHS } from '@/routes/paths'
 
+const PlatformPage = lazy(() => import('@/modules/platform/pages/PlatformPage'))
 const RevenuePage = lazy(() => import('@/modules/statistics/pages/RevenuePage'))
 const StoreAdministrationPage = lazy(() => import('@/modules/stores/pages/StoreAdministrationPage'))
 const StoreSettingsPage = lazy(() => import('@/modules/stores/pages/StoreSettingsPage'))
 const LoginPage = lazy(() => import('@/modules/auth/pages/LoginPage'))
+const ShiftsPage = lazy(() => import('@/modules/shifts/pages/ShiftsPage'))
 const SalesPage = lazy(() => import('@/modules/sales/pages/SalesPage'))
 const ReturnsPage = lazy(() => import('@/modules/orders/pages/ReturnsPage'))
 const DashboardPage = lazy(() => import('@/modules/orders/pages/DashboardPage'))
@@ -37,6 +39,11 @@ const Loadable = ({ children }: { children: ReactNode }) => (
 
 export const router = createBrowserRouter([
   {
+    path: PATHS.superAdmin,
+    element: <RequireAuth platform><Loadable><PlatformPage /></Loadable></RequireAuth>,
+  },
+
+  {
     path: PATHS.login,
     element: (
       <GuestOnly>
@@ -53,6 +60,7 @@ export const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
+      { path: PATHS.shifts, element: <Loadable><ShiftsPage /></Loadable> },
       { path: PATHS.home, element: <Navigate to={PATHS.pos} replace /> },
       {
         path: PATHS.pos,
@@ -158,7 +166,7 @@ export const router = createBrowserRouter([
           </Loadable>
         ),
       },
-      { path: PATHS.storeAdministration, element: <Loadable><StoreAdministrationPage /></Loadable> },
+      { path: PATHS.storeAdministration + '/:storeId?', element: <Loadable><StoreAdministrationPage /></Loadable> },
       { path: '/reports/revenue', element: <Navigate to={PATHS.revenueReport} replace /> },
       {
         path: PATHS.settings,

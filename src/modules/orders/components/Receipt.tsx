@@ -14,8 +14,8 @@ const minus = (v: number) => `-${formatNumber(v)}`
 
 export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
   const { store, order, customer, lines, summary, payments } = data
-  const contact = [store.phone && `Hotline: ${store.phone}`, store.taxCode && `MST: ${store.taxCode}`].filter(Boolean).join(' · ')
-  const branch = [store.branchName, store.code].filter(Boolean).join(' · ')
+  const contact = [store.phone && `Hotline: ${store.phone}`, store.taxCode && `MST: ${store.taxCode}`].filter(Boolean).join(' | ')
+  const branch = [store.branchName, store.code].filter(Boolean).join(' | ')
 
   return (
     <div className="receipt">
@@ -37,16 +37,18 @@ export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
             <span>Khách hàng:</span>
             <span className="b">{customer.name}</span>
           </div>
-          <Row label="SĐT / Hạng:" value={[customer.maskedPhone, customer.tierLabel].filter(Boolean).join(' · ')} />
+          <Row label="SĐT / Hạng:" value={[customer.maskedPhone, customer.tierLabel].filter(Boolean).join(' | ')} />
         </>
       )}
       <div className="hr" />
       <div className="head">
+        <span>STT</span>
         <span>Mặt hàng</span>
         <span>Thành tiền</span>
       </div>
       {lines.map((l, i) => (
         <div key={i} className="item">
+          <span className="line-number">{i + 1}</span>
           <div className="name">
             {l.name}
             {l.isGift && <span className="badge">QUÀ TẶNG</span>}
@@ -102,7 +104,7 @@ export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
       <div className="c b">{store.receiptFooter || 'CẢM ƠN QUÝ KHÁCH – HẸN GẶP LẠI!'}</div>
       {store.returnPolicy && <div className="c muted">{store.returnPolicy}</div>}
 
-      <div className="c muted printed-at">In lúc {formatDateTime(new Date())} · FoSales</div>
+      <div className="c muted printed-at">In lúc {formatDateTime(new Date())} | FoSales</div>
     </div>
   )
 })

@@ -30,7 +30,7 @@ function SuspendContent({ supplier, summary, saving, onClose, onConfirm }: Omit<
       open
       onClose={onClose}
       title="Tạm ngưng hợp tác"
-      description={`${supplier.code} · ${supplier.name}`}
+      description={`${supplier.code} | ${supplier.name}`}
       className="max-w-md"
       footer={
         <>

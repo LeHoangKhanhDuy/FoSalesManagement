@@ -34,7 +34,7 @@ function PaymentContent({ supplier, summary, paying, onClose, onConfirm }: Omit<
       open
       onClose={onClose}
       title="Thanh toán nhà cung cấp"
-      description={`${supplier.code} · ${supplier.name}`}
+      description={`${supplier.code} | ${supplier.name}`}
       className="max-w-lg"
       footer={
         <>
@@ -69,7 +69,7 @@ function PaymentContent({ supplier, summary, paying, onClose, onConfirm }: Omit<
             onClick={() => form.setAmount(q.value)}
             className={cn('h-8 cursor-pointer rounded-full border px-3 text-xs font-semibold', values.amount === q.value ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-slate-200 text-slate-600 hover:border-slate-300')}
           >
-            {q.label} · {formatCurrency(q.value)}
+            {q.label} | {formatCurrency(q.value)}
           </button>
         ))}
       </div>
@@ -91,8 +91,8 @@ function PaymentContent({ supplier, summary, paying, onClose, onConfirm }: Omit<
         <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
           {supplier.bankAccount ? (
             <p>
-              Chuyển đến <span className="font-semibold text-slate-800">{supplier.bankName}</span> · <span className="font-semibold text-slate-800">{supplier.bankAccount}</span>
-              {supplier.bankHolder && ` · ${supplier.bankHolder}`}
+              Chuyển đến <span className="font-semibold text-slate-800">{supplier.bankName}</span> | <span className="font-semibold text-slate-800">{supplier.bankAccount}</span>
+              {supplier.bankHolder && ` | ${supplier.bankHolder}`}
             </p>
           ) : (
             <p>Nhà cung cấp chưa có thông tin tài khoản ngân hàng.</p>

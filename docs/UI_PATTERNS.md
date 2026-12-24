@@ -1,12 +1,14 @@
 # UI patterns & design system
 
-Phong cách: sạch, nhiều khoảng trắng, nền `slate-50`, khối trắng không viền/không bóng, màu nhấn xanh `#16A34A`.
+Phong cách: sạch, nhiều khoảng trắng, nền `slate-50`, khối trắng không viền/không bóng, màu nhấn cam `#EC5F0A`.
+
+Giao diện và bản in chỉ dùng Tailwind CSS v4. Dùng `print:hidden` cho phần chỉ hiển thị trên màn hình và `hidden print:block` cho phiếu in. Khổ giấy 80 mm dùng `w-[80mm]`.
 
 ## 1. Màu
 
 | Vai trò | Token | Dùng cho |
 |---------|-------|----------|
-| Chủ đạo | `primary-600` (#16A34A), `primary-50/100/700` | Nút chính, tab active, số tiền khách trả, trạng thái tốt |
+| Chủ đạo | `primary-600` (#EC5F0A), `primary-50/100/700` | Nút chính, tab active, số tiền khách trả, trạng thái tốt |
 | Nền trang | `slate-50` | `MainLayout` |
 | Chữ | `slate-900` (tiêu đề), `slate-800/700` (nội dung), `slate-500/400` (phụ) | |
 | Cảnh báo | `amber` | Sắp hết hàng, còn nợ, tạm ngưng |
@@ -33,7 +35,7 @@ Màu hạng thành viên khai báo ở `TIER_STYLE` (`modules/customers/utils/cu
 | `Modal` | Xác nhận, form nhỏ (≤ 5 trường) |
 | `Badge`, `Avatar`, `Card`, `EmptyState`, `Pagination`, `Switch`, `Checkbox`, `Kbd`, `ImageDropzone` | |
 
-Component dùng chung ngoài kit: `Logo`, `ProductCode` (hiển thị `SKU · ▥ barcode · thông tin thêm` – **mọi chỗ hiển thị sản phẩm phải có barcode**).
+Component dùng chung ngoài kit: `Logo`, `ProductCode` (hiển thị `SKU | ▥ barcode | thông tin thêm` – **mọi chỗ hiển thị sản phẩm phải có barcode**).
 
 ## 3. Bố cục trang danh sách (chuẩn)
 
@@ -45,7 +47,7 @@ Component dùng chung ngoài kit: `Logo`, `ProductCode` (hiển thị `SKU · �
    ├ Toolbar: [🔍 Tìm kiếm ............] [Lọc trạng thái ▾] [Lọc khác ▾] [Sắp xếp ▾] [Đặt lại]
    ├ Bảng
    └ Pagination
-Drawer form · Drawer chi tiết · Modal xác nhận
+Drawer form | Drawer chi tiết | Modal xác nhận
 ```
 
 Khung code:

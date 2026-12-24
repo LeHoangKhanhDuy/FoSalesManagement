@@ -47,7 +47,7 @@ function FormContent({ state, open, serverError, categories, saving, onClose, on
       open={open}
       onClose={onClose}
       title={isEdit ? 'Chỉnh sửa nhà cung cấp' : 'Thêm nhà cung cấp'}
-      description={isEdit ? `${values.code} · ${values.name}` : 'Lưu thông tin liên hệ, điều khoản thanh toán và tài khoản ngân hàng'}
+      description={isEdit ? `${values.code} | ${values.name}` : 'Lưu thông tin liên hệ, điều khoản thanh toán và tài khoản ngân hàng'}
       className="max-w-[640px]"
       footer={
         <>

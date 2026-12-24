@@ -8,6 +8,7 @@ const EXIT_DURATION = 250
 interface DrawerProps {
   open: boolean
   onClose: () => void
+  onExited?: () => void
   title?: ReactNode
   description?: ReactNode
   headerExtra?: ReactNode
@@ -16,8 +17,10 @@ interface DrawerProps {
   className?: string
 }
 
-export function Drawer({ open, onClose, title, description, headerExtra, children, footer, className }: DrawerProps) {
+export function Drawer({ open, onClose, onExited, title, description, headerExtra, children, footer, className }: DrawerProps) {
   const panelRef = useRef<HTMLElement>(null)
+  const onExitedRef = useRef(onExited)
+  onExitedRef.current = onExited
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
   const [mounted, setMounted] = useState(open)
@@ -34,6 +37,7 @@ export function Drawer({ open, onClose, title, description, headerExtra, childre
     const timer = setTimeout(() => {
       setMounted(false)
       setClosing(false)
+      onExitedRef.current?.()
     }, EXIT_DURATION)
     return () => clearTimeout(timer)
   }, [open, mounted])

@@ -32,7 +32,7 @@ function PickedProduct({ product, onClear }: { product?: Product; onClear: () =>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-slate-800">{product.name}</p>
         <p className="text-xs text-slate-400">
-          {product.sku} · {formatCurrency(product.price)} · Tồn {product.stock}
+          {product.sku} | {formatCurrency(product.price)} | Tồn {product.stock}
         </p>
       </div>
       <button type="button" onClick={onClear} className="grid size-8 cursor-pointer place-items-center rounded-md text-slate-400 hover:bg-white hover:text-rose-500" aria-label="Bỏ chọn">

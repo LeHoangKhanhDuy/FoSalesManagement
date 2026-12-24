@@ -14,6 +14,7 @@ Tài liệu này mô tả **cách tổ chức code** của dự án. Đọc cùn
 | 6 | Bộ component cùng họ gom **trong 1 file** | `Dropdown.tsx` chứa `Dropdown`, `DropdownItem`, `FilterDropdown` |
 | 7 | **Không thêm thư viện UI** (Radix, MUI, date-fns, chart lib...). Tự viết trong `components/ui` | `DatePicker`, chart SVG trong `StockChart` |
 | 8 | Bộ lọc trạng thái / cấp độ / hạng dùng **`FilterDropdown` đặt ngay sau ô tìm kiếm** (có số đếm), không dùng hàng tab | Tồn kho → "Mức tồn", Khách hàng → "Hạng thành viên" |
+| 9 | **Chỉ dùng Tailwind CSS v4** cho giao diện và bản in | `className="hidden print:block"`, ghép lớp bằng `cn()` |
 
 ## 2. Cấu trúc thư mục
 

@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useQuery } from '@/hooks/useQuery'
 import { errorMessage, HttpError } from '@/lib/http'
-import { playVoice } from '@/lib/sound'
+import { playCheckout } from '@/lib/sound'
 import { ordersService, toOrderQuote } from '@/modules/orders/services/orders.service'
 import type { OrderDetail, PaymentInput, QuoteRequest, StockWarning } from '@/modules/orders/types/orders.types'
 import type { Invoice } from '@/modules/sales/types/sales.types'
@@ -37,7 +37,12 @@ export function useCheckout(invoice: Invoice, onCreated: (order: OrderDetail) =>
     [invoice.items, invoice.customer?.id, invoice.voucher?.code, points],
   )
 
-  const quote = useQuery(ordersService.quote, request, { errorText: 'Không lấy được báo giá từ máy chủ' })
+  // Prices invalidate the quote locally. The server always calculates the actual amount.
+  const quote = useQuery(
+    ({ payload }) => ordersService.quote(payload),
+    { payload: request, prices: invoice.items.map((item) => item.price) },
+    { enabled: !order, errorText: 'Không lấy được báo giá từ máy chủ' },
+  )
   const syncing = quote.loading || redeemPoints !== points
 
   const submit = async (payments: PaymentInput[]) => {
@@ -50,7 +55,7 @@ export function useCheckout(invoice: Invoice, onCreated: (order: OrderDetail) =>
       )
       setOrder(result)
       created.current(result)
-      if (result.status !== 'pending') playVoice('thankYou')
+      if (result.status !== 'pending') playCheckout()
       toast.success(result.status === 'pending' ? `Đã tạo đơn ${result.code} — chờ xác nhận chuyển khoản` : `Thanh toán thành công đơn ${result.code}`)
     } catch (e) {
       if (!(e instanceof HttpError)) {

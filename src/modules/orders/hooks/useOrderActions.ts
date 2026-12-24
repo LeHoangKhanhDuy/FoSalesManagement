@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { errorMessage, HttpError } from '@/lib/http'
-import { playVoice } from '@/lib/sound'
+import { playPaymentReceived } from '@/lib/sound'
 import { ordersService } from '@/modules/orders/services/orders.service'
 import type { OrderAction, OrderActionInput, OrderDetail, OrderLine, OrderPayment, OrderSummary } from '@/modules/orders/types/orders.types'
 
@@ -62,7 +62,7 @@ export function useOrderActions(callbacks: { onDone: (orderId: string) => void }
           await ordersService.refund(order.id, payload, key.current)
         }
       } else await confirmPending(order.id, payments, reference, key.current)
-      if (action === 'confirm') playVoice('paymentReceived')
+      if (action === 'confirm') playPaymentReceived()
       toast.success(SUCCESS[action](order.code))
       setTarget(null)
       handlers.current.onDone(order.id)

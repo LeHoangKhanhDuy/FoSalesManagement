@@ -32,6 +32,14 @@ export function Field({ label, required, error, hint, children, className }: Fie
   )
 }
 
+export function DisabledField({ label, value }: { label: string; value?: string | null }) {
+  return (
+    <Field label={label}>
+      <input disabled aria-label={label} value={value ?? '—'} className={cn(inputClass(), 'cursor-not-allowed bg-slate-50 text-slate-500')} />
+    </Field>
+  )
+}
+
 interface NumberInputProps {
   value: number
   onChange: (value: number) => void

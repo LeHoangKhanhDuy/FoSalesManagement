@@ -1,4 +1,5 @@
 import {
+  Clock3,
   Bot,
   Boxes,
   ChartColumn,
@@ -18,9 +19,19 @@ import {
   Users,
 } from 'lucide-react'
 import { PATHS } from '@/routes/paths'
+import type { UserRole } from '@/modules/auth/types/auth.types'
 import type { NavGroup } from '@/types/navigation'
 
-export const REVENUE_ROLES: readonly import('@/modules/auth/types/auth.types').UserRole[] = ['admin', 'manager']
+const cashierPages = new Set<string>([PATHS.home, PATHS.pos, PATHS.orders, PATHS.returns, PATHS.receiving, PATHS.shifts, PATHS.ai, PATHS.profile])
+
+export function canAccessPage(role: UserRole | undefined, path: string) {
+  if (role === 'admin' || role === 'manager') return true
+  if (role !== 'cashier') return false
+  const normalized = path.toLowerCase().replace(/\/+$/, '') || '/'
+  return cashierPages.has(normalized) || /^\/receiving\/[^/]+$/.test(normalized)
+}
+
+export const REVENUE_ROLES: readonly UserRole[] = ['admin', 'manager']
 
 export const NAVIGATION: NavGroup[] = [
   {
@@ -36,6 +47,7 @@ export const NAVIGATION: NavGroup[] = [
       { label: 'Bán hàng (POS)', path: PATHS.pos, icon: ShoppingCart },
       { label: 'Quản lý đơn hàng', path: PATHS.orders, icon: ReceiptText },
       { label: 'Trả hàng', path: PATHS.returns, icon: Undo2 },
+      { label: 'Ca làm việc', path: PATHS.shifts, icon: Clock3 },
     ],
   },
   {
@@ -79,4 +91,11 @@ export const findNavItem = (pathname: string) => {
     if (item) return { group, item }
   }
   return null
+}
+
+export function navigationFor(role?: UserRole) {
+  return NAVIGATION.map(group => ({
+    ...group,
+    items: group.items.filter(item => canAccessPage(role, item.path) && (!item.roles || (role && item.roles.includes(role)))),
+  })).filter(group => group.items.length > 0)
 }

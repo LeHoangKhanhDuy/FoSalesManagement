@@ -142,7 +142,7 @@ export function SupplierTable({
                           </p>
                           <p className="truncate text-xs text-slate-400">
                             {s.code}
-                            {s.taxCode && ` · MST ${s.taxCode}`}
+                            {s.taxCode && ` | MST ${s.taxCode}`}
                           </p>
                         </div>
                       </div>

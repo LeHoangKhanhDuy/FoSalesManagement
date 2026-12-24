@@ -1,3 +1,4 @@
+import { ShiftLink } from '@/modules/shifts/components/ShiftLink'
 import { Fragment } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronRight, House, UserRound, type LucideIcon } from 'lucide-react'
@@ -36,9 +37,10 @@ export function PageBar() {
             </Fragment>
           )
         })}
+        {pathname === PATHS.pos && <ShiftLink />}
       </nav>
       <p className="text-xs text-slate-500 first-letter:uppercase">
-        {formatDate(now)} <span className="mx-1 text-slate-300">·</span>
+        {formatDate(now)} <span className="mx-1 text-slate-300">|</span>
         <span className="font-semibold text-slate-900">{formatTime(now)}</span>
       </p>
     </div>

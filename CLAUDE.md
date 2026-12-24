@@ -1,10 +1,12 @@
 # FoSales FE — hướng dẫn cho AI assistant
 
-React 19 + TypeScript (strict) + Vite 7 + Tailwind v4 + lucide-react + sonner + react-router-dom 7. Màu chủ đạo `#16A34A` (token `primary-*`).
+React 19 + TypeScript (strict) + Vite 7 + Tailwind v4 + lucide-react + sonner + react-router-dom 7. Màu chủ đạo `#EC5F0A` (token `primary-*`).
 
 Đọc đầy đủ: `docs/CONVENTIONS.md`, `docs/CODE_STYLE.md`, `docs/UI_PATTERNS.md`.
 
 ## Luôn tuân thủ
+
+- Chỉ dùng Tailwind CSS v4 cho mọi giao diện và bản in. Không tạo hoặc import CSS riêng, không dùng style nội tuyến, thẻ style hay chèn CSS bằng JavaScript. Xem mục 6 trong `docs/CODE_STYLE.md`.
 
 - Không viết comment trong code. Không tạo file `index.ts`. Import luôn bằng `@/...`, dùng `import type` cho kiểu.
 - Page chỉ ghép UI; state và logic nằm trong hook `use<Tên>Page`. Component nhận props, không gọi service.

@@ -55,7 +55,7 @@ export function GoodsReceiptDetails({ row, onClose }: { row: ReceiptRow; onClose
       </Drawer>
       {data && !loading && !error && createPortal(
         <article className="goods-receipt-print">
-          <h1 className="mb-4 text-center text-xl font-bold">Phiếu nhập kho · {data.code}</h1>
+          <h1 className="mb-4 text-center text-xl font-bold">Phiếu nhập kho | {data.code}</h1>
           {content}
         </article>,
         document.body,

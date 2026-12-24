@@ -5,13 +5,13 @@ import { initialsOf, ROLE_LABEL } from '@/modules/auth/utils/auth.utils'
 import type { Profile } from '@/modules/profile/types/profile.types'
 import { formatPhoneDisplay } from '@/modules/profile/utils/profile.utils'
 
-const ROLE_TONE = { admin: 'primary', manager: 'info', cashier: 'neutral' } as const
+const ROLE_TONE = { super_admin: 'primary', admin: 'primary', manager: 'info', cashier: 'neutral' } as const
 
 export function ProfileSummaryCard({ profile }: { profile: Profile }) {
   const rows = [
     { icon: AtSign, label: 'Tên đăng nhập', value: profile.username },
     { icon: Phone, label: 'Số điện thoại', value: formatPhoneDisplay(profile.phone) },
-    { icon: Store, label: 'Chi nhánh', value: profile.store ? `${profile.store.name} · ${profile.store.code}` : '—' },
+    { icon: Store, label: 'Chi nhánh', value: profile.store ? `${profile.store.name} | ${profile.store.code}` : '—' },
     { icon: CalendarDays, label: 'Tham gia', value: new Date(profile.createdAt).toLocaleDateString('vi-VN') },
   ]
   return (
