@@ -35,7 +35,10 @@ export function DeliverySettings({ page }: { page: DeliveryPageState }) {
             onChange={(e) => setFree(e.target.value.replace('.', ','))}
           />
         </Field>
-        <p className="text-sm text-slate-500 sm:col-span-2">Tính phí theo quãng đường xe máy vượt mức miễn phí, làm tròn đến đồng. Đơn đã giao tài xế giữ nguyên phí.</p>
+        <p className="text-sm text-slate-500 sm:col-span-2">
+          Sau khi trừ quãng đường miễn phí, chỉ tính phí theo số km tròn, bỏ qua phần lẻ.
+          Đơn đã giao tài xế giữ nguyên phí.
+        </p>
         <div>
           <Button type="submit" loading={page.saving} disabled={price > 1000000 || freeMeters > 1000000} leftIcon={<Save className="size-4" />}>
             Lưu thay đổi
