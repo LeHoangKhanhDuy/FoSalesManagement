@@ -109,7 +109,7 @@ export function SupplierCatalog({ id, categories, onChange }: Props) {
                   <span className="text-xs text-slate-500">{p.barcode || 'Chưa có mã vạch'}</span>
                 </span>
               </label>
-              <span className="text-right font-semibold">{formatCurrency(p.costPrice ?? 0)}</span>
+              <span className="text-right font-semibold">{formatCurrency(linked(p) ? p.unitCost : p.costPrice ?? 0)}/{p.unit}</span>
               {linked(p) && (
                 <>
                   <span className="w-[105px] text-xs text-slate-500">

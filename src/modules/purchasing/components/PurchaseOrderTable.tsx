@@ -18,7 +18,7 @@ interface PurchaseOrderTableProps {
   onCancel: (o: PurchaseOrderRow) => void
 }
 
-const COLUMNS = ['Mã đơn', 'Nhà cung cấp', 'Mặt hàng', 'Tiến độ nhận', 'Giá trị', 'Ngày giao', 'Trạng thái', '']
+const COLUMNS = ['Mã đơn', 'Nhà cung cấp', 'Mặt hàng', 'Tiến độ nhận', 'Giá trị', 'Ngày giao', 'Trạng thái', 'Thao tác']
 
 const Td = ({ children, className }: { children: ReactNode; className?: string }) => <td className={cn('px-4 py-3 align-middle', className)}>{children}</td>
 
@@ -106,31 +106,40 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
                       </Badge>
                     </Td>
                     <Td>
-                      <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-center gap-1" onClick={(e) => e.stopPropagation()}>
                         {o.status === 'completed' ? (
-                          <button type="button" onClick={() => onView(o)} className="flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold">
-                            <Eye className="size-4" /> Xem chi tiết
+                          <button
+                            type="button"
+                            onClick={() => onView(o)}
+                            className="flex items-center cursor-pointer"
+                          >
+                            <Eye className="size-4" />
                           </button>
-                        ) : <>
-                        <PrimaryAction order={o} onPlace={onPlace} onReceive={onReceive} />
-                        <Dropdown
-                          align="end"
-                          trigger={
-                            <button className="grid size-8 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Thao tác khác">
-                              <Ellipsis className="size-4" />
-                            </button>
-                          }
-                        >
-                          <DropdownItem icon={Eye} label="Xem chi tiết" onClick={() => onView(o)} />
-                          {o.status === 'draft' && <DropdownItem icon={Pencil} label="Chỉnh sửa" onClick={() => onEdit(o)} />}
-                          {['draft', 'ordered'].includes(o.status) && (
-                            <>
-                              <DropdownSeparator />
-                              <DropdownItem icon={Ban} label="Hủy đơn" danger onClick={() => onCancel(o)} />
-                            </>
-                          )}
-                        </Dropdown>
-                        </>}
+                        ) : (
+                          <>
+                            <PrimaryAction order={o} onPlace={onPlace} onReceive={onReceive} />
+                            <Dropdown
+                              align="end"
+                              trigger={
+                                <button
+                                  className="grid size-8 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                                  aria-label="Thao tác khác"
+                                >
+                                  <Ellipsis className="size-4" />
+                                </button>
+                              }
+                            >
+                              <DropdownItem icon={Eye} label="Xem chi tiết" onClick={() => onView(o)} />
+                              {o.status === 'draft' && <DropdownItem icon={Pencil} label="Chỉnh sửa" onClick={() => onEdit(o)} />}
+                              {['draft', 'ordered'].includes(o.status) && (
+                                <>
+                                  <DropdownSeparator />
+                                  <DropdownItem icon={Ban} label="Hủy đơn" danger onClick={() => onCancel(o)} />
+                                </>
+                              )}
+                            </Dropdown>
+                          </>
+                        )}
                       </div>
                     </Td>
                   </tr>
@@ -138,9 +147,7 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
               })}
         </tbody>
       </table>
-      {!loading && orders.length === 0 && (
-        <EmptyState icon={<ClipboardList />} title="Không có đơn nhập hàng"  className="py-14" />
-      )}
+      {!loading && orders.length === 0 && <EmptyState icon={<ClipboardList />} title="Không có đơn đặt hàng" className="py-14" />}
     </div>
   )
 }

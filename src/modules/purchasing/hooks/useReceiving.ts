@@ -89,6 +89,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
   const setApprovedBy = (approvedBy: string) => setDraft((d) => ({ ...d, approvedBy }))
 
   const updateLine = useCallback((productId: string, patch: Partial<ReceivingLine>) => {
+    if (patch.scannedQty !== undefined) setFlash(null)
     setDraft((d) => ({ ...d, lines: d.lines.map((l) => (l.productId === productId ? { ...l, ...(patch.scannedQty !== undefined && { beforeCheck: undefined }), ...patch, damagedQty: Math.min(patch.damagedQty ?? l.damagedQty, patch.scannedQty ?? l.scannedQty) } : l)) }))
   }, [])
 
@@ -136,7 +137,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
       }
       draftRef.current = nextDraft
       setDraft(nextDraft)
-      if (quantity <= 0) return
+      if (quantity <= 0) return setFlash(null)
       notify({
         tone: result === 'ok' ? 'success' : result === 'complete' ? 'complete' : result === 'over' ? 'warning' : 'error',
         title:
@@ -167,6 +168,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
   const undoLastScan = () => {
     const last = draft.scans[0]
     if (!last) return
+    setFlash(null)
     setDraft((d) => ({
       ...d,
       scans: d.scans.slice(1),
