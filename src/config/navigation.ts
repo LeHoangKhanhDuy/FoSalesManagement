@@ -1,5 +1,4 @@
 import {
-  Bike,
   Clock3,
   Bot,
   Boxes,
@@ -18,6 +17,7 @@ import {
   Undo2,
   UserRoundCheck,
   Users,
+  ShoppingBag,
 } from 'lucide-react'
 import { PATHS } from '@/routes/paths'
 import type { UserRole } from '@/modules/auth/types/auth.types'
@@ -48,7 +48,7 @@ export const NAVIGATION: NavGroup[] = [
       { label: 'Bán hàng (POS)', path: PATHS.pos, icon: ShoppingCart },
       { label: 'Quản lý đơn hàng', path: PATHS.orders, icon: ReceiptText },
       { label: 'Trả hàng', path: PATHS.returns, icon: Undo2 },
-      { label: 'Giao hàng nội bộ', path: PATHS.delivery, icon: Bike },
+      { label: 'Giao hàng nội bộ', path: PATHS.delivery, icon: ShoppingBag },
       { label: 'Ca làm việc', path: PATHS.shifts, icon: Clock3 },
     ],
   },
