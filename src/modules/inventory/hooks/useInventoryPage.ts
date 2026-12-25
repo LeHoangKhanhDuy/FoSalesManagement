@@ -66,7 +66,7 @@ export function useInventoryPage() {
   useEffect(() => {
     if (!presetSupplier || poLoading) return
     setTab('ordering')
-    openCreate(undefined, presetSupplier)
+    openCreate(presetSupplier)
     navigate(location.pathname, { replace: true, state: null })
   }, [presetSupplier, poLoading, openCreate, navigate, location.pathname])
 

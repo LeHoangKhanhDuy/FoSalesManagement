@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Plus, Search } from 'lucide-react'
+import { toast } from 'sonner'
 import { useClickOutside } from '@/hooks/useClickOutside'
 import { cn } from '@/lib/cn'
 import { formatCurrency, removeAccents } from '@/lib/format'
@@ -8,12 +9,14 @@ import type { Product } from '@/modules/sales/types/sales.types'
 import { ProductCode } from '@/components/common/ProductCode'
 
 interface ProductSearchPickerProps {
+  disabledText?: string
+  purchasing?: boolean
   products: Product[]
   selectedIds: string[]
   onSelect: (p: Product) => void
 }
 
-export function ProductSearchPicker({ products, selectedIds, onSelect }: ProductSearchPickerProps) {
+export function ProductSearchPicker({ products, selectedIds, onSelect, disabledText, purchasing }: ProductSearchPickerProps) {
   const [keyword, setKeyword] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -53,6 +56,11 @@ export function ProductSearchPicker({ products, selectedIds, onSelect }: Product
             if (e.key === 'Enter') {
               e.preventDefault()
               const exact = products.find((p) => p.barcode === keyword.trim() || p.sku.toLowerCase() === keyword.trim().toLowerCase())
+              if (purchasing && !exact && (!results.length || /^\d+$/.test(keyword.trim()))) {
+                toast.warning('Mã sản phẩm không thuộc danh sách cung cấp của nhà cung cấp này')
+                e.currentTarget.select()
+                return
+              }
               choose(exact ?? results[active])
             }
             if (e.key === 'Escape') {
@@ -60,7 +68,8 @@ export function ProductSearchPicker({ products, selectedIds, onSelect }: Product
               setOpen(false)
             }
           }}
-          placeholder="Tìm hoặc quét mã sản phẩm để thêm vào đơn..."
+          disabled={!!disabledText}
+          placeholder={disabledText ?? 'Tìm hoặc quét mã sản phẩm để thêm vào đơn...'}
           className="h-full w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
         />
       </div>
@@ -79,7 +88,7 @@ export function ProductSearchPicker({ products, selectedIds, onSelect }: Product
                   <ProductThumb categoryId={p.categoryId} image={p.image} fit={p.imageFit} alt={p.name} size="sm" className="size-9" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-slate-800">{p.name}</span>
-                    <ProductCode sku={p.sku} barcode={p.barcode} extra={`Tồn ${p.stock} | Giá vốn ${formatCurrency(p.costPrice ?? 0)}`} />
+                    <ProductCode sku={p.sku} barcode={p.barcode} extra={`Tồn ${p.stock} | ${purchasing ? 'Giá nhập' : 'Giá vốn'} ${formatCurrency(p.costPrice ?? 0)}`} />
                   </span>
                   <span className={cn('flex items-center gap-1 text-xs font-semibold', added ? 'text-slate-400' : 'text-primary-600')}>
                     <Plus className="size-3.5" /> {added ? 'Thêm SL' : 'Thêm'}

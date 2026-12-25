@@ -61,9 +61,9 @@ function DeliveryNoteScan({ onFound }: { onFound: (order: PurchaseOrder) => void
       event.preventDefault()
       void scan(input.current?.value ?? '')
     }} className="mx-auto w-full max-w-lg space-y-2 rounded-lg bg-white p-5" aria-busy={busy}>
-      <label htmlFor="delivery-note-code" className="text-sm font-semibold">Quét mã phiếu giao</label>
+      <label htmlFor="delivery-note-code" className="text-sm font-semibold">Quét mã đơn đặt hàng hoặc phiếu giao</label>
       <Input id="delivery-note-code" ref={input} autoFocus autoComplete="off" readOnly={busy}
-        leftIcon={<ScanBarcode />} placeholder="Quét mã phiếu giao" aria-describedby={error ? 'scan-error' : undefined} />
+        leftIcon={<ScanBarcode />} placeholder="Quét mã đơn đặt hàng hoặc phiếu giao" aria-describedby={error ? 'scan-error' : undefined} />
       {error && <p id="scan-error" role="alert" className="text-sm text-rose-600">{error}</p>}
     </form>
   )
@@ -74,7 +74,7 @@ function ReceivingOrder({ id, scanned, onClose }: { id: string; scanned?: Purcha
   const [updated, setUpdated] = useState<PurchaseOrder>()
   const order = updated ?? scanned ?? detail.data
   if (order && !updated && (!order.draftReceipt || order.status !== 'receiving')) {
-    return <div className="space-y-3"><p>Đơn chưa có phiên nhận hàng đang mở.</p><Button onClick={onClose}>Quét mã phiếu giao</Button></div>
+    return <div className="space-y-3"><p>Đơn chưa có phiên nhận hàng đang mở.</p><Button onClick={onClose}>Quét mã đơn đặt hàng hoặc phiếu giao</Button></div>
   }
   if (order) return <ReceivingScreen order={order} onUpdate={setUpdated} onClose={onClose} />
   if (detail.error) return <div role="alert">{detail.error} <Button onClick={detail.reload}>Thử lại</Button> <Button variant="outline" onClick={onClose}>Quét phiếu khác</Button></div>

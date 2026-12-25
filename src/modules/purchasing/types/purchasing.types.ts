@@ -78,7 +78,8 @@ export interface GoodsReceipt {
   receivedAt: string
   receivedBy: string
   supplierDocNo: string
-  lines: { productId: string; name: string; sku: string; barcode: string; unit: string; acceptedQty: number; damagedQty: number; damageImageUrl?: string | null; unitCost: number; expiryDate?: string; lotNo?: string }[]
+  lines: { productId: string; name: string; sku: string; barcode: string; unit: string; scannedQty: number; acceptedQty: number; damagedQty: number; damageImageUrl?: string | null; unitCost: number; expiryDate?: string; lotNo?: string }[]
+  discount: number
   value: number
   note: string
   approvedBy?: string
@@ -110,6 +111,8 @@ export interface PurchaseOrderRow {
 }
 
 export interface PurchaseOrder extends PurchaseOrderRow {
+  store: {code:string;name:string;address:string|null;company:{name:string}|null}
+  supplierAddress: string | null
   supplierDocNo?: string | null
   draftVersion?: number | null
   items: PurchaseOrderItem[]

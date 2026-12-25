@@ -21,6 +21,8 @@ export function useStoreSettings() {
   const [saving, setSaving] = useState(false)
   const [revision, setRevision] = useState(0)
 
+  const reset = () => setRevision((value) => value + 1)
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!store || !canEditCode || saving) return
@@ -51,7 +53,7 @@ export function useStoreSettings() {
     setSaving(true)
     try {
       onSaved(await storesService.update(changes))
-      setRevision((value) => value + 1)
+      reset()
       toast.success('Đã lưu thông tin cửa hàng')
     } catch (e) {
       toast.error(errorMessage(e, 'Không lưu được thông tin cửa hàng'))
@@ -60,5 +62,5 @@ export function useStoreSettings() {
     }
   }
 
-  return { store, error, reload, canEdit, canEditCode, saving, revision, submit }
+  return { store, error, reload, canEdit, canEditCode, saving, revision, reset, submit }
 }

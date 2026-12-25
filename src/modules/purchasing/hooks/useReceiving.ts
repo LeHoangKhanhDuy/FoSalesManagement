@@ -187,7 +187,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
     try {
       await pendingSave.current
       if (action === 'discard') {
-        onUpdate(await purchasingService.discard(order.id))
+        onUpdate(await purchasingService.discard(order.id, version.current))
         toast.info('Đã hủy phiên kiểm đếm')
         onClose()
         return
@@ -199,7 +199,7 @@ export function useReceiving({ order, onUpdate, onClose }: Options) {
         onClose()
         return
       }
-      const result = await purchasingService.completeReceiving(order.id, draft, draft.receiptKey!)
+      const result = await purchasingService.completeReceiving(order.id, draft, draft.receiptKey!, version.current)
       setReceipt(result.receipt)
       onUpdate(result.order, true)
       playTone('complete')

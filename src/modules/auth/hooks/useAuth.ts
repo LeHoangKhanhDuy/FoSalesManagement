@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { HttpError } from '@/lib/http'
+import { hasSessionCsrf, HttpError } from '@/lib/http'
 import { authService } from '@/modules/auth/services/auth.service'
 import { authStore, initialsOf, ROLE_LABEL } from '@/modules/auth/utils/auth.utils'
 
@@ -22,6 +22,10 @@ const endSession = () => {
 
 const restoreSession = () => {
   const initial = authStore.get()
+  if (!initial && !hasSessionCsrf()) {
+    authStore.markRestored()
+    return
+  }
   restoring ??= authService
     .me()
     .then((user) => {
