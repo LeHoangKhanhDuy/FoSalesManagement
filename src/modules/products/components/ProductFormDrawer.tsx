@@ -100,7 +100,7 @@ function ProductFormContent({
           <ProductBasicFields requireBarcode={!isEdit} values={values} errors={errors} set={set} categories={categories} units={units} />
         </FormSection>
         <FormSection title="Giá & tồn kho">
-          <ProductPricingFields values={values} errors={errors} set={set} isEdit={isEdit} />
+          <ProductPricingFields values={values} errors={errors} set={set} isEdit={isEdit} unit={units.find((u) => u.id === values.unitId)?.name} />
         </FormSection>
         <FormSection title="Tùy chọn">
           <ProductOptionFields values={values} set={set} />

@@ -4,7 +4,7 @@ import { Printer } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
-import { OrderQuantity } from '@/modules/purchasing/components/OrderQuantity'
+import { QuantityStepper } from '@/modules/purchasing/components/QuantityStepper'
 import { errorMessage } from '@/lib/http'
 import { purchasingService } from '@/modules/purchasing/services/purchasing.service'
 import type { GoodsReceipt, PurchaseOrder } from '@/modules/purchasing/types/purchasing.types'
@@ -52,6 +52,7 @@ export function PrintPurchaseButton({ order, orderId, receipt }: Props) {
         <Modal
           open
           title="In phiếu nhập"
+          className="max-w-2xl"
           onClose={() => setSource(undefined)}
           footer={pending && <Button onClick={() => print(source)}>In lần giao này</Button>}
         >
@@ -64,25 +65,36 @@ export function PrintPurchaseButton({ order, orderId, receipt }: Props) {
             {pending && (
               <>
                 <p className="text-slate-500">
-                  Nhập số lượng giao lần này theo thùng và hàng lẻ. Thay đổi chỉ áp dụng cho bản in, không cập nhật tồn kho.
+                  Nhập số lượng giao lần này theo thùng và hàng lẻ. Thay đổi chỉ áp dụng cho bản in, không cập nhật tồn
+                  kho.
                 </p>
                 {lines.map((line, index) => (
-                  <div key={line.productId} className="flex items-center justify-between gap-3">
-                    <span>
+                  <div
+                    key={line.productId}
+                    className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 py-3"
+                  >
+                    <span className="min-w-40 flex-1 font-semibold">
                       {line.name}
                       <span className="block text-xs text-slate-500">
                         Đặt {line.orderedQty} {line.unit}
                         {line.packSize > 1 && ' | ' + line.packSize + ' ' + line.unit + '/thùng'}
                       </span>
                     </span>
-                    <div className="w-52 shrink-0">
-                      <OrderQuantity
+                    <div className="max-w-full">
+                      <QuantityStepper
+                        name={line.name}
                         value={line.delivered}
-                        unit={line.unit} packSize={line.packSize}
+                        unit={line.unit}
+                        packSize={line.packSize}
                         onChange={(delivered) =>
                           setLines((prev) => prev.map((row, i) => (index === i ? { ...row, delivered } : row)))
                         }
                       />
+                      {line.packSize > 1 && (
+                        <p className="mt-1 text-xs text-slate-500">
+                          Tổng giao {line.delivered} {line.unit}
+                        </p>
+                      )}
                     </div>
                   </div>
                 ))}

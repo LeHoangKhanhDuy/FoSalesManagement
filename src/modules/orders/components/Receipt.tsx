@@ -1,6 +1,6 @@
 import { memo, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { formatDateTime, formatNumber, formatTime } from '@/lib/format'
+import { formatNumber, formatTime } from '@/lib/format'
 import type { ReceiptData } from '@/modules/orders/types/orders.types'
 
 const Row = ({ label, value, className }: { label: string; value: string; className?: string }) => (
@@ -104,7 +104,6 @@ export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
       <div className="c b">{store.receiptFooter || 'CẢM ƠN QUÝ KHÁCH – HẸN GẶP LẠI!'}</div>
       {store.returnPolicy && <div className="c muted">{store.returnPolicy}</div>}
 
-      <div className="c muted printed-at">In lúc {formatDateTime(new Date())} | FoSales</div>
     </div>
   )
 })
@@ -115,7 +114,7 @@ export function PrintReceipt({ data }: { data: ReceiptData | null }) {
   useLayoutEffect(() => {
     if (!content.current || !pageStyle.current) return
     const height = Math.ceil(content.current.getBoundingClientRect().height)
-    pageStyle.current.textContent = `@page receipt { size: 80mm ${height}px; margin: 0; }`
+    pageStyle.current.textContent = `@page receipt { size: 80mm ${height}px; }`
   }, [data])
 
   if (!data) return null

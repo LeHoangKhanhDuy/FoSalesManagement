@@ -122,7 +122,7 @@ const timestamp = new Intl.DateTimeFormat('vi-VN', {
 
 export function Slip({ s }: { s: Shift }) {
   return createPortal(
-    <div data-shift-slip className="hidden w-[80mm] bg-white px-[4mm] pt-[4mm] pb-[6mm] text-[11.5px] leading-[1.3] text-black tabular-nums print:block print:[page:receipt]">
+    <div data-shift-slip className="print-receipt w-[80mm] bg-white px-[4mm] pt-[4mm] pb-[6mm] text-[11.5px] leading-[1.3] text-black tabular-nums">
       <div className="text-center text-[13px] font-extrabold uppercase">{s.store.name}</div>
       <div className="text-center text-base font-bold">PHIẾU KẾT CA</div>
       <div className="text-center font-bold">

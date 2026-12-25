@@ -11,9 +11,10 @@ interface ProductPricingFieldsProps {
   errors: ProductFormErrors
   set: SetProductField
   isEdit: boolean
+  unit?: string
 }
 
-export function ProductPricingFields({ values, errors, set, isEdit }: ProductPricingFieldsProps) {
+export function ProductPricingFields({ values, errors, set, isEdit, unit }: ProductPricingFieldsProps) {
   const { user } = useAuth()
   const margin = calcMargin(values.price, values.costPrice ?? undefined)
   const profit = values.price && values.costPrice !== null ? values.price - values.costPrice : null
@@ -34,7 +35,7 @@ export function ProductPricingFields({ values, errors, set, isEdit }: ProductPri
             suffix="đ"
           />
         </Field>
-        <Field label="Giá vốn" required={!isEdit} error={errors.costPrice}>
+        <Field label={unit ? `Giá vốn / ${unit}` : 'Giá vốn'} required={!isEdit} error={errors.costPrice}>
           <div className="relative">
             <input aria-label="Giá vốn" aria-required={!isEdit} inputMode="numeric" placeholder="Nhập giá vốn"
               value={values.costPrice === null ? '' : formatNumber(values.costPrice)}

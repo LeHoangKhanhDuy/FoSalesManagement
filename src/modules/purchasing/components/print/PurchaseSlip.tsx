@@ -39,7 +39,7 @@ export function PurchaseSlip({
   })
   const total = lines.reduce((sum, line) => sum + printUnits(line).amount, 0)
   return (
-    <article className="goods-receipt-print [font-family:Arial,sans-serif] text-[10pt] leading-[1.4] text-[#17212e] wrap-anywhere [print-color-adjust:exact] [&_strong]:my-[1mm] [&_strong]:block">
+    <article className="goods-receipt-print box-decoration-clone p-[14mm] [font-family:Arial,sans-serif] text-[10pt] leading-[1.4] text-[#17212e] wrap-anywhere [print-color-adjust:exact] [&_strong]:my-[1mm] [&_strong]:block">
       <header className="flex justify-between gap-[6mm]">
         <div>
           <strong className="text-[15pt]">{store.company?.name || store.name}</strong>
@@ -103,7 +103,7 @@ export function PurchaseSlip({
                 <td className="w-[42mm] p-0! py-[2mm]!">
                   <Barcode value={line.barcode} />
                 </td>
-                <td>{u.unit}</td>
+                <td className="whitespace-nowrap">{u.unit}</td>
                 <td>{u.ordered}</td>
                 <td>
                   <b>{u.delivered}</b>
