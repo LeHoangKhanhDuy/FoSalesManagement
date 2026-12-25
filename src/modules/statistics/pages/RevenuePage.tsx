@@ -17,7 +17,7 @@ function RevenueDashboard({ admin }: { admin: boolean }) {
   const { toolbar, label, result, report, metrics, trend, grain, setGrain, hours, daily, currentPage, setPage } = useRevenuePage()
   const { store, stores, channel } = toolbar
   return (
-    <div className="revenue-report flex flex-col gap-3">
+    <div className="revenue-report flex flex-col gap-3 print:box-decoration-clone print:p-[10mm]">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Thống kê doanh thu</h1>

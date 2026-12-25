@@ -93,7 +93,7 @@
   }
 }
 
-@page receipt {
+@page {
   margin: 0;
 }
 
@@ -140,7 +140,6 @@
   & .code { font-family: 'Courier New', monospace; font-size: 15px; font-weight: 700; letter-spacing: 2px; }
   & .badge { margin-left: 3px; border: 1px solid #000; border-radius: 3px; padding: 0 3px; font-size: 9.5px; font-weight: 700; }
   & .head { grid-template-columns: 24px minmax(0, 1fr) auto; margin-bottom: 2px; border-bottom: 1px solid #000; padding-bottom: 2px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
-  & .printed-at { margin-top: 6px; }
 }
 
 .goods-receipt-print {
@@ -149,7 +148,6 @@
 
 @page goods-receipt {
   size: A4;
-  margin: 14mm;
 }
 
 @media print {
