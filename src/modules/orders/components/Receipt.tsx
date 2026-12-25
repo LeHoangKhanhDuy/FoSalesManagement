@@ -31,6 +31,7 @@ export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
       <div className="hr" />
       <Row label="Ngày:" value={new Date(order.createdAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + formatTime(new Date(order.createdAt))} />
       <Row label="Thu ngân:" value={order.cashier} />
+      {order.status === 'pending' && <div className="c b">CHỜ THANH TOÁN</div>}
       {customer && (
         <>
           <div className="row">
@@ -68,6 +69,7 @@ export const Receipt = memo(function Receipt({ data }: { data: ReceiptData }) {
         </div>
       ))}
       <div className="hr" />
+      {!!summary.shippingFee && <Row label="Phí giao hàng" value={formatNumber(summary.shippingFee)} />}
       <Row label={`Tổng tiền hàng (${summary.itemCount} sp)`} value={formatNumber(summary.subtotal)} />
       {summary.productDiscount > 0 && <Row label="Khuyến mãi sản phẩm" value={minus(summary.productDiscount)} />}
       {summary.orderPromos.map((p) => (

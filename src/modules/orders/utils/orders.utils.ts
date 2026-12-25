@@ -78,12 +78,12 @@ export const ACTION_CONFIG: Record<OrderAction, { title: string; confirm: string
 
 export const isToday = (iso: string, now = new Date()) => new Date(iso).toDateString() === now.toDateString()
 
-export const availableActions = (o: Pick<OrderSummary, 'status' | 'createdAt'>): OrderAction[] => {
+export const availableActions = (o: Pick<OrderSummary, 'status' | 'createdAt' | 'channel'>): OrderAction[] => {
   switch (o.status) {
     case 'pending':
-      return ['confirm', 'cancel']
+      return o.channel === 'delivery' ? [] : ['confirm', 'cancel']
     case 'completed':
-      return isToday(o.createdAt) ? ['refund', 'cancel'] : ['refund']
+      return o.channel !== 'delivery' && isToday(o.createdAt) ? ['refund', 'cancel'] : ['refund']
     case 'partially_refunded':
       return ['refund']
     default:

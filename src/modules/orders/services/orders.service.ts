@@ -48,6 +48,7 @@ const toTotals = (t: Raw<OrderTotals> | null | undefined): OrderTotals => {
   const total = num(t?.total)
   return {
     itemCount: num(t?.itemCount),
+    shippingFee: num(t?.shippingFee),
     subtotal: num(t?.subtotal),
     productDiscount: num(t?.productDiscount),
     orderDiscount: num(t?.orderDiscount),

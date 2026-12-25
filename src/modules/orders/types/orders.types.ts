@@ -1,7 +1,7 @@
 import type { CustomerTier } from '@/modules/sales/types/sales.types'
 
 export type OrderStatus = 'pending' | 'completed' | 'cancelled' | 'partially_refunded' | 'refunded'
-export type OrderChannel = 'pos' | 'online'
+export type OrderChannel = 'pos' | 'online' | 'delivery'
 export type PaymentMethod = 'cash' | 'transfer' | 'card' | 'ewallet' | 'points'
 export type RefundMethod = Exclude<PaymentMethod, 'points'>
 export type PaymentStatus = 'pending' | 'confirmed' | 'voided'
@@ -19,6 +19,7 @@ export interface OrderCustomer {
 
 export interface OrderTotals {
   itemCount: number
+  shippingFee?: number
   subtotal: number
   productDiscount: number
   orderDiscount: number
@@ -232,6 +233,7 @@ export interface ReceiptData {
   lines: { name: string; unit: string; quantity: number; price: number; amount: number; productDiscount: number; promoName?: string; isGift: boolean }[]
   summary: {
     itemCount: number
+    shippingFee?: number
     subtotal: number
     productDiscount: number
     orderPromos: { name: string; amount: number }[]

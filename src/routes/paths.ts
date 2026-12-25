@@ -4,6 +4,7 @@ export const PATHS = {
   login: '/login',
   dashboard: '/dashboard',
   ai: '/ai-assistant',
+  delivery: '/sales/delivery',
   shifts: '/sales/shifts',
   pos: '/sales/pos',
   orders: '/sales/orders',
