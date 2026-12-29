@@ -82,8 +82,7 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
     <Modal
       open
       onClose={handleClose}
-      title="Thanh toán"
-      description="Giá đã được máy chủ tính lại theo khuyến mãi, hạng thành viên và voucher"
+      title="Thanh toán hóa đơn"
       className="max-w-xl"
       footer={
         <>
