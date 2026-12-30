@@ -1,6 +1,6 @@
 import { authStore } from '@/modules/auth/utils/auth.utils'
 import { memo, type ReactNode } from 'react'
-import { Ban, CircleCheck, Ellipsis, Eye, PackageSearch, Printer, RotateCcw, Undo2 } from 'lucide-react'
+import { Ban, Ellipsis, Eye, PackageSearch, Printer, RotateCcw, Undo2 } from 'lucide-react'
 import { RetryButton } from '@/components/common/RetryButton'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
@@ -42,7 +42,6 @@ const COLUMNS: { label: string; className?: string }[] = [
 ]
 
 const ACTION_ITEMS: Record<OrderAction, { icon: typeof Ban; label: string; danger?: boolean }> = {
-  confirm: { icon: CircleCheck, label: 'Xác nhận đã nhận tiền' },
   cancel: { icon: Ban, label: 'Hủy đơn', danger: true },
   refund: { icon: Undo2, label: 'Hoàn tiền', danger: true },
 }

@@ -195,7 +195,6 @@ export interface PaymentInput {
   amount: number
   tendered?: number
   reference?: string
-  confirmed?: boolean
 }
 
 export interface CreateOrderPayload extends QuoteRequest {
@@ -211,7 +210,7 @@ export interface RefundPayload {
   note?: string
 }
 
-export type OrderAction = 'cancel' | 'refund' | 'confirm'
+export type OrderAction = 'cancel' | 'refund'
 
 export interface ReturnLineInput {
   orderLineId: string

@@ -10,10 +10,10 @@ function useChannelId(id: string) {
   return ['pos', user?.storeId, user?.id, id].join(':')
 }
 
-export function useBroadcastPayment(payload: string, amount: number, paid: boolean) {
+export function useBroadcastPayment(payload: string, amount: number, paid: boolean, enabled = true) {
   const channel = useChannelId(terminalId)
   useEffect(() => {
-    if (!('BroadcastChannel' in window)) return
+    if (!enabled || !('BroadcastChannel' in window)) return
     const bus = new BroadcastChannel(channel)
     const state: Screen = paid ? { kind: 'paid', until: Date.now() + 3000 }
       : payload ? { kind: 'qr', payload, amount } : idle
@@ -29,7 +29,7 @@ export function useBroadcastPayment(payload: string, amount: number, paid: boole
       if (!paid) clear()
       bus.close()
     }
-  }, [channel, payload, amount, paid])
+  }, [channel, payload, amount, paid, enabled])
 }
 
 export function useCustomerDisplay() {

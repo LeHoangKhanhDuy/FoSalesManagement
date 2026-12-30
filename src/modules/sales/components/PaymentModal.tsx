@@ -15,7 +15,7 @@ import { PaymentSummary } from '@/modules/sales/components/PaymentSummary'
 import { WaitingPayment } from '@/modules/sales/components/WaitingPayment'
 import { useBroadcastPayment } from '@/modules/sales/hooks/useCustomerDisplay'
 import { describeStockWarnings, useCheckout } from '@/modules/sales/hooks/useCheckout'
-import { usePaymentForm, type NonCashMethod, type PaymentChoice } from '@/modules/sales/hooks/usePaymentForm'
+import { usePaymentForm, type PaymentChoice } from '@/modules/sales/hooks/usePaymentForm'
 import { getPaymentQr } from '@/modules/sales/services/paymentQr.service'
 import type { Invoice } from '@/modules/sales/types/sales.types'
 import { openCustomerDisplay } from '@/modules/sales/utils/customerWindow'
@@ -27,12 +27,6 @@ const METHODS: { value: PaymentChoice; label: string; icon: LucideIcon }[] = [
   { value: 'card', label: PAYMENT_METHOD_LABEL.card, icon: CreditCard },
   { value: 'ewallet', label: PAYMENT_METHOD_LABEL.ewallet, icon: Smartphone },
 ]
-
-const REFERENCE_LABEL: Record<NonCashMethod, string> = {
-  transfer: 'Mã giao dịch chuyển khoản',
-  card: 'Mã chuẩn chi / 4 số cuối thẻ',
-  ewallet: 'Mã giao dịch ví',
-}
 
 interface PaymentModalProps {
   open: boolean
@@ -59,14 +53,14 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
   }, [submitting, onClose])
 
   const config = useQuery(paymentService.get, null, { enabled: form.pending && !order })
-  const settings = config.data?.paymentSettings
+  const settings = config.data?.sepayReady && config.data.paymentSettings
   const pending = order?.status === 'pending'
   const qr = useQuery(
     getPaymentQr,
     { id: order?.id ?? '', paymentId: order?.payments.find((p) => p.status === 'pending')?.id, amount: order?.pendingAmount ?? 0 },
     { enabled: pending, errorText: 'Không tải được mã QR thanh toán' },
   )
-  useBroadcastPayment(pending ? qr.data?.payload ?? '' : '', qr.data?.amount ?? 0, order?.status === 'completed')
+  useBroadcastPayment('', 0, order?.status === 'completed', !pending)
 
   if (order?.status === 'pending') {
     return (
@@ -186,7 +180,9 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
           {form.method === 'cash' && (
             <div className="mt-5">
               <CashTendered label="Tiền khách đưa" value={form.tendered} target={due} onChange={form.setTendered} onEnter={submit} />
-              <div className={cn('mt-4 flex items-center justify-between rounded-lg px-4 py-3', form.shortfall === 0 ? 'bg-primary-50 text-primary-800' : 'bg-rose-50 text-rose-600')}>
+              <div
+                className={cn('mt-4 flex items-center justify-between rounded-lg px-4 py-3', form.shortfall === 0 ? 'bg-primary-50 text-primary-800' : 'bg-rose-50 text-rose-600')}
+              >
                 <span className="text-sm font-semibold">{form.shortfall === 0 ? 'Tiền thừa trả khách' : 'Còn thiếu'}</span>
                 <span className="text-lg font-bold">{formatCurrency(form.shortfall || form.change)}</span>
               </div>
@@ -195,26 +191,36 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
 
           {method && (
             <div className="mt-4 space-y-3">
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold text-slate-600">
-                  {REFERENCE_LABEL[method]} <span className="font-normal text-slate-400">(không bắt buộc)</span>
-                </span>
-                <input
-                  value={form.reference}
-                  onChange={(e) => form.setReference(e.target.value)}
-                  maxLength={60}
-                  className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
-                />
-              </label>
+              {method === 'card' && (
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-semibold text-slate-600">
+                    Mã chuẩn chi / 4 số cuối thẻ <span className="font-normal text-slate-400">(không bắt buộc)</span>
+                  </span>
+                  <input
+                    value={form.reference}
+                    onChange={(e) => form.setReference(e.target.value)}
+                    maxLength={60}
+                    className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-100"
+                  />
+                </label>
+              )}
               {method === 'card' ? (
                 <p className="rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-700">Quẹt thẻ trên máy POS rồi xác nhận khi giao dịch thành công.</p>
               ) : (
                 <div className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-                  {config.loading ? 'Đang tải tài khoản nhận tiền…' : config.error ? (
-                    <Button variant="outline" onClick={config.reload}>Thử tải lại cấu hình QR</Button>
+                  {config.loading ? (
+                    'Đang tải tài khoản nhận tiền…'
+                  ) : config.error ? (
+                    <Button variant="outline" onClick={config.reload}>
+                      Thử tải lại cấu hình QR
+                    </Button>
                   ) : settings ? (
-                    <p>{method === 'ewallet' ? 'Chỉ dùng ví quét được VietQR' : 'VietQR'} | {settings.holder} | {settings.account}</p>
-                  ) : 'Vui lòng nhờ quản trị viên cấu hình tài khoản nhận tiền trong Cài đặt cửa hàng.'}
+                    <p>
+                      {method === 'ewallet' ? 'Chỉ dùng ví quét được VietQR' : 'VietQR'} | {settings.holder} | {settings.account}
+                    </p>
+                  ) : (
+                    'Cửa hàng chưa cấu hình SePay. Vui lòng liên hệ quản trị viên.'
+                  )}
                 </div>
               )}
             </div>

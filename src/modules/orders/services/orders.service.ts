@@ -221,8 +221,6 @@ export const ordersService = {
 
   create: (payload: CreateOrderPayload, key: string) => http.post<RawDetail>(BASE, payload, idem(key)).then(toOrderDetail),
 
-  confirmPayment: (id: string, body: { paymentId?: string; reference?: string }, key: string) =>
-    http.post<unknown>(`${BASE}/${id}/confirm-payment`, body, idem(key)),
 
   cancel: (id: string, reason: string, key: string) => http.post<unknown>(`${BASE}/${id}/cancel`, { reason }, idem(key)),
 

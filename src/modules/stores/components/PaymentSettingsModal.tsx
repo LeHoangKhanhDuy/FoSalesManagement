@@ -45,14 +45,15 @@ export function PaymentSettingsModal({ store, onClose }: Props) {
     if (!text('holder')) return toast.error('Nhập tên chủ tài khoản')
     setBusy(true)
     try {
-      await paymentService.save(store.id, {
+      const result = await paymentService.save(store.id, {
         bin: text('bin'),
         account: text('account'),
         holder: text('holder'),
         greeting: message.trim(),
         background: file ? await uploadImage(file) : file === null ? '' : settings?.background ?? '',
       })
-      toast.success('Đã lưu cấu hình thanh toán cho ' + store.name)
+      if (result.sepayReady) toast.success('Đã lưu cấu hình thanh toán cho ' + store.name)
+      else toast.info('Đã lưu tài khoản. Cần cấu hình webhook SePay trên máy chủ để bật QR.')
       onClose()
     } catch (e) {
       toast.error(errorMessage(e, 'Không lưu được cấu hình thanh toán'))
@@ -83,8 +84,12 @@ export function PaymentSettingsModal({ store, onClose }: Props) {
         <form id="store-payment" onSubmit={save}>
           <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
             <h3 className="col-span-full flex items-center gap-2 font-semibold text-slate-900">
-              <QrCode className="size-5 text-primary-600" /> Tài khoản nhận tiền
+              <QrCode className="size-5 text-primary-600" /> Tài khoản nhận tiền | SePay Free
             </h3>
+            <div className="col-span-full rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+              <p className="font-semibold">{data.sepayReady ? 'Đã cấu hình nhận tiền tự động' : 'Cần cấu hình webhook SePay trên máy chủ để nhận tiền tự động'}</p>
+              <p className="mt-1 select-all break-all">ID cửa hàng | {store.id}</p>
+            </div>
             <BankSelect initial={settings?.bin} />
             <Field label="Số tài khoản" required>
               <input aria-label="Số tài khoản" className={inputClass()} name="account" required inputMode="numeric" pattern="[0-9]{4,19}" maxLength={19} defaultValue={settings?.account} />

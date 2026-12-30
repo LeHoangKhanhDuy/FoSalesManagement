@@ -15,14 +15,14 @@ export function usePaymentForm(due: number) {
   const nonCashMethod: NonCashMethod | null = method === 'cash' ? null : method
 
   const result = useMemo(() => {
-    const ref = reference.trim() || undefined
+    const ref = nonCashMethod === 'card' ? reference.trim() || undefined : undefined
     if (due <= 0) return { payments: [] as PaymentInput[], status: 'ready' as PaymentFormStatus, change: 0, shortfall: 0, rest: 0, pending: false }
     if (split && nonCashMethod) {
       const rest = due - (cashPart ?? 0)
       return {
         payments: [
           { method: 'cash', amount: cashPart, tendered: cashPart },
-          { method: nonCashMethod, amount: rest, reference: ref, confirmed: nonCashMethod === 'card' },
+          { method: nonCashMethod, amount: rest, reference: ref },
         ] as PaymentInput[],
         status: 'ready' as PaymentFormStatus,
         change: 0,
@@ -33,7 +33,7 @@ export function usePaymentForm(due: number) {
     }
     if (nonCashMethod) {
       return {
-        payments: [{ method: nonCashMethod, amount: due, reference: ref, confirmed: nonCashMethod === 'card' }] as PaymentInput[],
+        payments: [{ method: nonCashMethod, amount: due, reference: ref }] as PaymentInput[],
         status: 'ready' as PaymentFormStatus,
         change: 0,
         shortfall: 0,

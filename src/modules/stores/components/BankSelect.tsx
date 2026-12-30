@@ -73,7 +73,7 @@ export function BankSelect({ initial }: { initial?: string }) {
 
   return (
     <Field label="Ngân hàng" required hint={selected?.bin} error={error}>
-      <input type="hidden" name="bin" value={value} />
+      <input type="hidden" name="bin" value={selected?.bin ?? ''} />
       <Dropdown
         align="start"
         width={320}
@@ -92,7 +92,7 @@ export function BankSelect({ initial }: { initial?: string }) {
         <BankOptions banks={data ?? []} value={value} onChange={setValue} />
       </Dropdown>
       {error && <RetryButton onClick={reload} />}
-      {data && value && !selected && <p className="mt-1 text-xs text-amber-700">BIN đã lưu chưa có trong danh sách VietQR.</p>}
+      {data && value && !selected && <p className="mt-1 text-xs text-amber-700">BIN đã lưu không có trong danh sách SePay Free. Hãy chọn lại ngân hàng.</p>}
     </Field>
   )
 }

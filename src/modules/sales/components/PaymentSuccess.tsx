@@ -39,7 +39,7 @@ export function PaymentSuccess({ order, printing, onPrint, onClose }: PaymentSuc
         </p>
         {pending && (
           <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
-            Còn {formatCurrency(order.pendingAmount)} chưa xác nhận. Vào Quản lý đơn hàng bấm “Đã nhận tiền” khi tiền về.
+            Còn {formatCurrency(order.pendingAmount)} đang chờ SePay xác nhận tự động.
           </p>
         )}
       </div>

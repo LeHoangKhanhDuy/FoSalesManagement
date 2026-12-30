@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Ban, CircleCheck, Undo2 } from 'lucide-react'
+import { Ban, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { cn } from '@/lib/cn'
@@ -15,7 +15,7 @@ interface OrderActionModalProps {
   onSubmit: (input: OrderActionInput) => void
 }
 
-const ICONS = { cancel: Ban, refund: Undo2, confirm: CircleCheck }
+const ICONS = { cancel: Ban, refund: Undo2 }
 
 const chip = (active: boolean) =>
   cn(
@@ -42,18 +42,15 @@ function OrderActionContent({ target: { order, action, returnableLines }, submit
     .map(({ id }) => ({ orderLineId: id, quantity: quantities[id], restock: restock[id] ?? true }))
   const giftOnly = !!lines?.length && !returnableLines?.some((line) => !line.isGift && quantities[line.id] > 0)
   const Icon = ICONS[action]
-  const needsReason = action !== 'confirm'
-  const canSubmit = (!needsReason || !!reason.trim()) && (!lines || (lines.length > 0 && lines.length <= 200 && !giftOnly))
+  const canSubmit = !!reason.trim() && (!lines || (lines.length > 0 && lines.length <= 200 && !giftOnly))
 
   const headline = {
     cancel: 'Đơn hàng sẽ bị hủy',
     refund: `Hoàn ${formatCurrency(refundableAmount(order))} cho khách`,
-    confirm: `Đã nhận ${formatCurrency(order.pendingAmount || order.totals.due)}`,
   }[action]
   const hint = {
     cancel: 'Hoàn kho, trả lượt voucher và điểm đã dùng | Không thể hoàn tác',
     refund: 'Trả toàn bộ hàng còn lại, nhập lại kho, thu hồi điểm | Không thể hoàn tác',
-    confirm: 'Đơn chuyển sang hoàn thành và cộng điểm cho khách',
   }[action]
 
   const submit = () => canSubmit && onSubmit({ reason, reference, refundMethod, lines })
@@ -137,16 +134,14 @@ function OrderActionContent({ target: { order, action, returnableLines }, submit
         </>
       )}
 
-      {(action === 'confirm' || (action === 'refund' && refundMethod !== 'cash')) && (
+      {action === 'refund' && refundMethod !== 'cash' && (
         <label className="mt-5 block">
           <span className="mb-2 block text-sm font-semibold text-slate-800">
             Mã giao dịch <span className="font-normal text-slate-400">(không bắt buộc)</span>
           </span>
           <input
-            autoFocus={action === 'confirm'}
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && action === 'confirm' && submit()}
             maxLength={60}
             placeholder="VD: FT26330123456"
             className={cn(fieldClass, 'h-11')}
@@ -154,28 +149,24 @@ function OrderActionContent({ target: { order, action, returnableLines }, submit
         </label>
       )}
 
-      {needsReason && (
-        <>
-          <p className="mt-5 mb-2 text-sm font-semibold text-slate-800">
-            Lý do <span className="text-rose-500">*</span>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {config.reasons.map((r) => (
-              <button key={r} type="button" onClick={() => setReason(r)} className={chip(reason === r)}>
-                {r}
-              </button>
-            ))}
-          </div>
-          <textarea
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            rows={3}
-            maxLength={200}
-            placeholder="Hoặc nhập lý do khác..."
-            className={cn(fieldClass, 'mt-3 resize-none py-2.5')}
-          />
-        </>
-      )}
+      <p className="mt-5 mb-2 text-sm font-semibold text-slate-800">
+        Lý do <span className="text-rose-500">*</span>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {config.reasons.map((r) => (
+          <button key={r} type="button" onClick={() => setReason(r)} className={chip(reason === r)}>
+            {r}
+          </button>
+        ))}
+      </div>
+      <textarea
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        rows={3}
+        maxLength={200}
+        placeholder="Hoặc nhập lý do khác..."
+        className={cn(fieldClass, 'mt-3 resize-none py-2.5')}
+      />
     </Modal>
   )
 }
