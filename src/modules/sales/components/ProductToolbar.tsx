@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   List,
   ListOrdered,
+  Monitor,
   ScanBarcode,
   Search,
   X,
@@ -19,6 +20,7 @@ import { Dropdown, DropdownItem, DropdownLabel } from '@/components/ui/Dropdown'
 import { Input } from '@/components/ui/Input'
 import { Kbd } from '@/components/ui/Kbd'
 import { cn } from '@/lib/cn'
+import { openCustomerDisplay } from '@/modules/sales/utils/customerWindow'
 import type { ProductSort } from '@/modules/sales/hooks/useProducts'
 
 export type ViewMode = 'grid' | 'list'
@@ -99,6 +101,15 @@ export const ProductToolbar = forwardRef<HTMLInputElement, ProductToolbarProps>(
           ))}
         </Dropdown>
 
+        <button
+          type="button"
+          title="Mở màn hình khách hàng"
+          aria-label="Mở màn hình khách hàng"
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-primary-50 hover:text-primary-700"
+          onClick={openCustomerDisplay}
+        >
+          <Monitor className="size-5" />
+        </button>
         <div className="flex h-11 items-center rounded-lg border border-slate-200 bg-white p-1">
           {(
             [

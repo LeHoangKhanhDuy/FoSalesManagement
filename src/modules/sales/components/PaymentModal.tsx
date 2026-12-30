@@ -3,6 +3,7 @@ import { Banknote, CreditCard, Pencil, QrCode, Smartphone, type LucideIcon } fro
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
+import { useQuery } from '@/hooks/useQuery'
 import { cn } from '@/lib/cn'
 import { formatCurrency } from '@/lib/format'
 import type { OrderDetail } from '@/modules/orders/types/orders.types'
@@ -11,9 +12,14 @@ import { CashShortfallModal } from '@/modules/sales/components/CashShortfallModa
 import { CashTendered } from '@/modules/sales/components/CashTendered'
 import { PaymentSuccess } from '@/modules/sales/components/PaymentSuccess'
 import { PaymentSummary } from '@/modules/sales/components/PaymentSummary'
+import { WaitingPayment } from '@/modules/sales/components/WaitingPayment'
+import { useBroadcastPayment } from '@/modules/sales/hooks/useCustomerDisplay'
 import { describeStockWarnings, useCheckout } from '@/modules/sales/hooks/useCheckout'
 import { usePaymentForm, type NonCashMethod, type PaymentChoice } from '@/modules/sales/hooks/usePaymentForm'
+import { getPaymentQr } from '@/modules/sales/services/paymentQr.service'
 import type { Invoice } from '@/modules/sales/types/sales.types'
+import { openCustomerDisplay } from '@/modules/sales/utils/customerWindow'
+import { paymentService } from '@/modules/stores/services/payment.service'
 
 const METHODS: { value: PaymentChoice; label: string; icon: LucideIcon }[] = [
   { value: 'cash', label: PAYMENT_METHOD_LABEL.cash, icon: Banknote },
@@ -52,14 +58,40 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
     if (!submitting) onClose()
   }, [submitting, onClose])
 
+  const config = useQuery(paymentService.get, null, { enabled: form.pending && !order })
+  const settings = config.data?.paymentSettings
+  const pending = order?.status === 'pending'
+  const qr = useQuery(
+    getPaymentQr,
+    { id: order?.id ?? '', paymentId: order?.payments.find((p) => p.status === 'pending')?.id, amount: order?.pendingAmount ?? 0 },
+    { enabled: pending, errorText: 'Không tải được mã QR thanh toán' },
+  )
+  useBroadcastPayment(pending ? qr.data?.payload ?? '' : '', qr.data?.amount ?? 0, order?.status === 'completed')
+
+  if (order?.status === 'pending') {
+    return (
+      <WaitingPayment
+        order={order}
+        qr={qr.data}
+        qrError={qr.error}
+        onRetry={qr.reload}
+        onPaid={(result) => {
+          checkout.setOrder(result)
+          onPrint(result.id)
+        }}
+        onClose={onClose}
+      />
+    )
+  }
   if (order) return <PaymentSuccess order={order} printing={printingId === order.id} onPrint={() => onPrint(order.id)} onClose={onClose} />
 
   const stockWarning = checkout.quote?.stockWarnings.length ? describeStockWarnings(checkout.quote.stockWarnings, invoice.items) : undefined
-  const canSubmit = !!checkout.quote && !checkout.syncing && !stockWarning
+  const canSubmit = !!checkout.quote && !checkout.syncing && !stockWarning && (!form.pending || (!!settings && !config.loading && !config.error))
   const submit = () => {
     if (!canSubmit || submitting) return
     if (form.status === 'empty') return toast.info('Nhập số tiền khách đưa')
     if (form.status === 'shortfall') return setShortfallOpen(true)
+    if (form.pending) openCustomerDisplay()
     checkout.submit(form.payments)
   }
   const method = form.nonCashMethod
@@ -90,7 +122,7 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
             Hủy
           </Button>
           <Button onClick={submit} loading={submitting} disabled={!canSubmit} className="min-w-40">
-            {form.pending ? 'Tạo đơn chờ chuyển khoản' : 'Xác nhận thanh toán'}
+            {form.pending ? 'Tạo đơn và hiện QR' : 'Xác nhận thanh toán'}
           </Button>
         </>
       }
@@ -177,15 +209,13 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
               {method === 'card' ? (
                 <p className="rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-700">Quẹt thẻ trên máy POS rồi xác nhận khi giao dịch thành công.</p>
               ) : (
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 p-3 text-sm">
-                  <input type="checkbox" checked={form.received} onChange={(e) => form.setReceived(e.target.checked)} className="mt-0.5 size-4 accent-primary-600" />
-                  <span>
-                    <span className="font-semibold text-slate-800">Đã thấy tiền vào tài khoản</span>
-                    <span className="block text-xs text-slate-500">
-                      Bỏ trống nếu chưa nhận — đơn sẽ ở trạng thái “Chờ thanh toán”, xác nhận sau ở Quản lý đơn hàng.
-                    </span>
-                  </span>
-                </label>
+                <div className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
+                  {config.loading ? 'Đang tải tài khoản nhận tiền…' : config.error ? (
+                    <Button variant="outline" onClick={config.reload}>Thử tải lại cấu hình QR</Button>
+                  ) : settings ? (
+                    <p>{method === 'ewallet' ? 'Chỉ dùng ví quét được VietQR' : 'VietQR'} | {settings.holder} | {settings.account}</p>
+                  ) : 'Vui lòng nhờ quản trị viên cấu hình tài khoản nhận tiền trong Cài đặt cửa hàng.'}
+                </div>
               )}
             </div>
           )}

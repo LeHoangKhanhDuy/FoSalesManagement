@@ -79,7 +79,7 @@ export function useSalesPage() {
 
   useBarcodeScanner(handleScan, { enabled: !paymentOpen })
   useHotkey('F2', focusSearch)
-  useHotkey('F4', invoice.addInvoice)
+  useHotkey('F4', invoice.addInvoice, !paymentOpen)
   useHotkey('F9', openPayment, !paymentOpen)
 
   return {

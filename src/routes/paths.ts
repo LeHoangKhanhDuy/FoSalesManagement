@@ -6,6 +6,7 @@ export const PATHS = {
   ai: '/ai-assistant',
   delivery: '/sales/delivery',
   shifts: '/sales/shifts',
+  customerDisplay: '/customer-display',
   pos: '/sales/pos',
   orders: '/sales/orders',
   returns: '/sales/returns',
