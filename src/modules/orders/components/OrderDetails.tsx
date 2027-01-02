@@ -8,6 +8,7 @@ import { formatCurrency, formatDateTime, formatNumber } from '@/lib/format'
 import type { OrderDetail, OrderPayment, OrderSummary } from '@/modules/orders/types/orders.types'
 import { PAYMENT_METHOD_LABEL } from '@/modules/orders/utils/orders.utils'
 import { useOrderProductImages } from '@/modules/orders/hooks/useOrderProductImages'
+import { PendingOrderQr } from '@/modules/sales/components/PendingOrderQr'
 import { ProductThumb } from '@/modules/sales/components/ProductThumb'
 
 export const Section = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -75,6 +76,7 @@ interface Props {
 export function OrderDetails({ view, order, loading, error, onRetry }: Props) {
   const productImages = useOrderProductImages(order)
   const inactive = view.status === 'cancelled' || view.status === 'refunded'
+  const qr = order?.payments.find((p) => p.status === 'pending' && (p.method === 'transfer' || p.method === 'ewallet'))
   const totals = view.totals
   const orderPromos = order?.promotions.filter((p) => p.kind === 'order') ?? []
   const orderPromoTotal = orderPromos.reduce((s, p) => s + p.amount, 0)
@@ -166,6 +168,7 @@ export function OrderDetails({ view, order, loading, error, onRetry }: Props) {
             </Row>
           )}
         </dl>
+        {qr && order?.status === 'pending' && <PendingOrderQr key={qr.id} id={order.id} payment={qr} onRefresh={onRetry} />}
       </Section>
 
       {view.note && (

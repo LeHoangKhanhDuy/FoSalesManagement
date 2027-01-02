@@ -1,4 +1,4 @@
-import { Ban, CircleAlert, CircleCheck, Undo2, UserRound } from 'lucide-react'
+import { Ban, CircleAlert, Undo2, UserRound } from 'lucide-react'
 import { authStore } from '@/modules/auth/utils/auth.utils'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
@@ -7,7 +7,7 @@ import { Drawer } from '@/components/ui/Drawer'
 import { useLastValue } from '@/hooks/useLastValue'
 import { formatCurrency, formatDateTime, formatNumber } from '@/lib/format'
 import { OrderDetails, Section } from '@/modules/orders/components/OrderDetails'
-import type { OrderAction, OrderDetail, OrderPayment, OrderSummary } from '@/modules/orders/types/orders.types'
+import type { OrderAction, OrderDetail, OrderSummary } from '@/modules/orders/types/orders.types'
 import { availableActions, ORDER_STATUS } from '@/modules/orders/utils/orders.utils'
 import { TIER_LABEL } from '@/modules/sales/utils/constants'
 
@@ -20,14 +20,13 @@ interface OrderDetailDrawerProps {
   onReturnItems: (order: OrderDetail) => void
   onRetry: () => void
   onClose: () => void
-  onAction: (order: OrderSummary, action: OrderAction, payments?: OrderPayment[]) => void
+  onAction: (order: OrderSummary, action: OrderAction) => void
   onPrint: (order: OrderSummary) => void
 }
 
 const ACTION_BUTTONS: Record<OrderAction, { label: string; icon: typeof Ban; variant?: 'danger' }> = {
   cancel: { label: 'Hủy đơn', icon: Ban, variant: 'danger' },
   refund: { label: 'Hoàn tiền', icon: Undo2, variant: 'danger' },
-  confirm: { label: 'Đã nhận tiền', icon: CircleCheck },
 }
 
 export function OrderDetailDrawer({ summary: openSummary, order: openOrder, loading, error, printing, onRetry, onClose, onAction, onPrint, onReturnItems }: OrderDetailDrawerProps) {
@@ -63,7 +62,7 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
             if (a === 'refund' && role === 'cashier') return null
             const { label, variant } = ACTION_BUTTONS[a]
             return (
-              <Button key={a} variant={variant} onClick={() => onAction(view, a, order?.payments)}>
+              <Button key={a} variant={variant} onClick={() => onAction(view, a)}>
                 {label}
               </Button>
             )
@@ -84,7 +83,7 @@ export function OrderDetailDrawer({ summary: openSummary, order: openOrder, load
         <div className="mb-6 flex gap-2.5 rounded-lg bg-amber-50 p-3.5 text-sm text-amber-700">
           <CircleAlert className="mt-0.5 size-4 shrink-0" />
           <p>
-            {view.channel === 'delivery' ? 'Xác nhận thu tiền tại Giao hàng nội bộ.' : `Còn ${formatCurrency(view.pendingAmount)} chờ khách chuyển khoản. Kiểm tra tài khoản rồi bấm “Đã nhận tiền”.`}
+            {view.channel === 'delivery' ? 'Theo dõi tại Giao hàng nội bộ.' : `Còn ${formatCurrency(view.pendingAmount)} chờ SePay xác nhận.`}
           </p>
         </div>
       )}

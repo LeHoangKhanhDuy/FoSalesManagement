@@ -68,22 +68,16 @@ export const ACTION_CONFIG: Record<OrderAction, { title: string; confirm: string
     reasons: ['Sản phẩm lỗi', 'Sai sản phẩm', 'Hết hạn sử dụng', 'Khách trả hàng'],
     danger: true,
   },
-  confirm: {
-    title: 'Xác nhận đã nhận tiền',
-    confirm: 'Đã nhận tiền',
-    reasons: [],
-    danger: false,
-  },
 }
 
 export const isToday = (iso: string, now = new Date()) => new Date(iso).toDateString() === now.toDateString()
 
-export const availableActions = (o: Pick<OrderSummary, 'status' | 'createdAt' | 'channel'>): OrderAction[] => {
+export const availableActions = (o: Pick<OrderSummary, 'status' | 'createdAt' | 'channel' | 'paymentMethods'>): OrderAction[] => {
   switch (o.status) {
     case 'pending':
-      return o.channel === 'delivery' ? [] : ['confirm', 'cancel']
+      return o.channel === 'delivery' ? [] : ['cancel']
     case 'completed':
-      return o.channel !== 'delivery' && isToday(o.createdAt) ? ['refund', 'cancel'] : ['refund']
+      return o.channel !== 'delivery' && !o.paymentMethods.some((m) => m === 'transfer' || m === 'ewallet') && isToday(o.createdAt) ? ['refund', 'cancel'] : ['refund']
     case 'partially_refunded':
       return ['refund']
     default:

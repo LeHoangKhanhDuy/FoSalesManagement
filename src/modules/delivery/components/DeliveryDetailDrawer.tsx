@@ -15,7 +15,7 @@ import { OrderDetails, Section } from '@/modules/orders/components/OrderDetails'
 import { ordersService } from '@/modules/orders/services/orders.service'
 import { ProductThumb } from '@/modules/sales/components/ProductThumb'
 
-const ACTIONS = { delivering: 'Bắt đầu giao', completed: 'Đã giao và thu tiền', cancelled: 'Hủy đơn' }
+const ACTIONS = { delivering: 'Bắt đầu giao', completed: 'Hoàn tất giao hàng', cancelled: 'Hủy đơn' }
 
 interface Props {
   page: DeliveryPageState
@@ -77,7 +77,7 @@ export function DeliveryDetailDrawer({ page }: Props) {
               </Button>
             )}
             {status === 'assigned' && <Button onClick={() => setAction('delivering')}>Bắt đầu giao</Button>}
-            {status === 'delivering' && <Button onClick={() => setAction('completed')}>Đã giao và thu tiền</Button>}
+            {status === 'delivering' && <Button onClick={() => setAction('completed')}>{payload.payment === 'cash' ? 'Đã giao và thu tiền' : 'Hoàn tất giao hàng'}</Button>}
           </div>
         }
       >
@@ -162,7 +162,9 @@ export function DeliveryDetailDrawer({ page }: Props) {
           }
         >
           {action === 'completed'
-            ? 'Xác nhận đã nhận đủ ' + formatCurrency(order?.total ?? 0) + ' từ khách hàng?'
+            ? payload.payment === 'cash'
+              ? 'Xác nhận đã nhận đủ ' + formatCurrency(order?.total ?? 0) + ' từ khách hàng?'
+              : 'Xác nhận đã giao hàng? Đơn chỉ hoàn tất sau khi SePay báo nhận đủ tiền.'
             : action === 'cancelled'
               ? order
                 ? 'Xác nhận hàng đã về cửa hàng để hủy đơn và hoàn kho?'

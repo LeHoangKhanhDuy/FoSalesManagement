@@ -56,7 +56,7 @@ export function useCheckout(invoice: Invoice, onCreated: (order: OrderDetail) =>
       setOrder(result)
       created.current(result)
       if (result.status !== 'pending') playCheckout()
-      toast.success(result.status === 'pending' ? `Đã tạo đơn ${result.code} — chờ xác nhận chuyển khoản` : `Thanh toán thành công đơn ${result.code}`)
+      toast.success(result.status === 'pending' ? `Đã tạo đơn ${result.code} — chờ xác nhận thanh toán` : `Thanh toán thành công đơn ${result.code}`)
     } catch (e) {
       if (!(e instanceof HttpError)) {
         toast.error(errorMessage(e, 'Mất kết nối, bấm thanh toán lại để thử tiếp'))
@@ -88,6 +88,7 @@ export function useCheckout(invoice: Invoice, onCreated: (order: OrderDetail) =>
     setRedeemPoints,
     submitting,
     order,
+    setOrder,
     submit,
   }
 }

@@ -23,7 +23,7 @@ import { PATHS } from '@/routes/paths'
 import type { UserRole } from '@/modules/auth/types/auth.types'
 import type { NavGroup } from '@/types/navigation'
 
-const cashierPages = new Set<string>([PATHS.home, PATHS.pos, PATHS.orders, PATHS.returns, PATHS.delivery, PATHS.receiving, PATHS.shifts, PATHS.ai, PATHS.profile])
+const cashierPages = new Set<string>([PATHS.home, PATHS.pos, PATHS.customerDisplay, PATHS.orders, PATHS.returns, PATHS.delivery, PATHS.receiving, PATHS.shifts, PATHS.ai, PATHS.profile])
 
 export function canAccessPage(role: UserRole | undefined, path: string) {
   if (role === 'admin' || role === 'manager') return true

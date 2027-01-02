@@ -5,43 +5,40 @@ export type NonCashMethod = 'transfer' | 'card' | 'ewallet'
 export type PaymentChoice = 'cash' | NonCashMethod
 export type PaymentFormStatus = 'ready' | 'empty' | 'shortfall'
 
-const isConfirmed = (method: NonCashMethod, received: boolean) => method === 'card' || received
-
 export function usePaymentForm(due: number) {
   const [method, setMethodState] = useState<PaymentChoice>('cash')
   const [tendered, setTendered] = useState(0)
   const [cashPart, setCashPart] = useState<number | null>(null)
   const [reference, setReference] = useState('')
-  const [received, setReceived] = useState(false)
 
   const split = cashPart !== null && cashPart > 0 && cashPart < due
   const nonCashMethod: NonCashMethod | null = method === 'cash' ? null : method
 
   const result = useMemo(() => {
-    const ref = reference.trim() || undefined
+    const ref = nonCashMethod === 'card' ? reference.trim() || undefined : undefined
     if (due <= 0) return { payments: [] as PaymentInput[], status: 'ready' as PaymentFormStatus, change: 0, shortfall: 0, rest: 0, pending: false }
     if (split && nonCashMethod) {
       const rest = due - (cashPart ?? 0)
       return {
         payments: [
           { method: 'cash', amount: cashPart, tendered: cashPart },
-          { method: nonCashMethod, amount: rest, reference: ref, confirmed: isConfirmed(nonCashMethod, received) },
+          { method: nonCashMethod, amount: rest, reference: ref },
         ] as PaymentInput[],
         status: 'ready' as PaymentFormStatus,
         change: 0,
         shortfall: 0,
         rest,
-        pending: !isConfirmed(nonCashMethod, received),
+        pending: nonCashMethod !== 'card',
       }
     }
     if (nonCashMethod) {
       return {
-        payments: [{ method: nonCashMethod, amount: due, reference: ref, confirmed: isConfirmed(nonCashMethod, received) }] as PaymentInput[],
+        payments: [{ method: nonCashMethod, amount: due, reference: ref }] as PaymentInput[],
         status: 'ready' as PaymentFormStatus,
         change: 0,
         shortfall: 0,
         rest: 0,
-        pending: !isConfirmed(nonCashMethod, received),
+        pending: nonCashMethod !== 'card',
       }
     }
     const shortfall = Math.max(0, due - tendered)
@@ -53,11 +50,10 @@ export function usePaymentForm(due: number) {
       rest: 0,
       pending: false,
     }
-  }, [due, split, cashPart, nonCashMethod, tendered, reference, received])
+  }, [due, split, cashPart, nonCashMethod, tendered, reference])
 
   const resetNonCash = () => {
     setReference('')
-    setReceived(false)
   }
 
   return {
@@ -82,8 +78,6 @@ export function usePaymentForm(due: number) {
     },
     reference,
     setReference,
-    received,
-    setReceived,
     nonCashMethod,
     ...result,
   }

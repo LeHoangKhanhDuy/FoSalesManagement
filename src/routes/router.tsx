@@ -13,6 +13,7 @@ const StoreSettingsPage = lazy(() => import('@/modules/stores/pages/StoreSetting
 const LoginPage = lazy(() => import('@/modules/auth/pages/LoginPage'))
 const DeliveryPage = lazy(() => import('@/modules/delivery/pages/DeliveryPage'))
 const ShiftsPage = lazy(() => import('@/modules/shifts/pages/ShiftsPage'))
+const CustomerDisplayPage = lazy(() => import('@/modules/sales/pages/CustomerDisplayPage'))
 const SalesPage = lazy(() => import('@/modules/sales/pages/SalesPage'))
 const ReturnsPage = lazy(() => import('@/modules/orders/pages/ReturnsPage'))
 const DashboardPage = lazy(() => import('@/modules/orders/pages/DashboardPage'))
@@ -39,6 +40,10 @@ const Loadable = ({ children }: { children: ReactNode }) => (
 )
 
 export const router = createBrowserRouter([
+  {
+    path: PATHS.customerDisplay,
+    element: <RequireAuth><Loadable><CustomerDisplayPage /></Loadable></RequireAuth>,
+  },
   {
     path: PATHS.superAdmin,
     element: <RequireAuth platform><Loadable><PlatformPage /></Loadable></RequireAuth>,
