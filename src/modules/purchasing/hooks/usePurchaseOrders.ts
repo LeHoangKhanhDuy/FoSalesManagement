@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -15,6 +16,7 @@ export type PoFormState = { mode: 'create'; items?: PurchaseOrderItem[]; supplie
 
 export function usePurchaseOrders(receivingOnly: boolean) {
   const navigate = useNavigate()
+  const plan = usePlan()
   const [tab, setTabState] = useState<PurchaseTab>('open')
   const [keyword, setKeywordState] = useState('')
   const [page, setPage] = useState(1)
@@ -34,9 +36,21 @@ export function usePurchaseOrders(receivingOnly: boolean) {
   const [to, setTo] = useState<Date>()
   const end = to ? new Date(to) : null
   if (end) end.setDate(end.getDate() + 1)
-  const list = useQuery(purchasingService.list, { page, pageSize: PO_PAGE_SIZE, keyword: debounced, tab, receivingOnly: receivingOnly || undefined, overdue: overdue || undefined,
-    from: from?.toISOString(), to: end?.toISOString() })
-  const summary = useQuery(purchasingService.summary, null)
+  const list = useQuery(
+    purchasingService.list,
+    {
+      page,
+      pageSize: PO_PAGE_SIZE,
+      keyword: debounced,
+      tab,
+      receivingOnly: receivingOnly || undefined,
+      overdue: overdue || undefined,
+      from: from?.toISOString(),
+      to: end?.toISOString(),
+    },
+    { enabled: receivingOnly ? plan.allows('receiving') : plan.allows('purchasing') },
+  )
+  const summary = useQuery(purchasingService.summary, null, { enabled: plan.allows('purchasing') })
   const suppliers = useQuery(() => suppliersService.options({ status: 'active' }), null)
   const [groups, setGroups] = useState<Suggestion[][]>([])
   const reloadList = list.reload
@@ -45,7 +59,7 @@ export function usePurchaseOrders(receivingOnly: boolean) {
     window.addEventListener('focus', reloadList)
     return () => window.removeEventListener('focus', reloadList)
   }, [receivingOnly, reloadList])
-  const reload = () => reloadTogether(list.reload(), summary.reload())
+  const reload = () => reloadTogether(list.reload(), ...(plan.allows('purchasing') ? [summary.reload()] : []))
   useEffect(() => {
     if (list.data?.page === page && !list.loading) {
       const last = Math.max(1, Math.ceil(list.data.total / PO_PAGE_SIZE))
@@ -59,7 +73,9 @@ export function usePurchaseOrders(receivingOnly: boolean) {
       if (request !== selection.current) return
       setDetail(mode === 'detail' ? order : null)
       if (mode === 'edit') setForm({ mode, order })
-    } catch (e) { toast.error(errorMessage(e)) }
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
   }
   const [picking, setPicking] = useState(false)
   const openCreate = useCallback((supplierId?: string) => {
@@ -69,7 +85,7 @@ export function usePurchaseOrders(receivingOnly: boolean) {
   }, [])
   const reviewOrders = (orders: Suggestion[][]) => {
     setPicking(false)
-    if (orders.length === 1) setForm({mode:'create', supplierId:orders[0][0].supplierId, items:orders[0]})
+    if (orders.length === 1) setForm({ mode: 'create', supplierId: orders[0][0].supplierId, items: orders[0] })
     else setGroups(orders)
   }
   const setTab = useCallback((t: PurchaseTab) => {
@@ -103,7 +119,7 @@ export function usePurchaseOrders(receivingOnly: boolean) {
 
   const bindDeliveryNote = async (id: string, supplierDocNo: string) => {
     const updated = await purchasingService.bindDeliveryNote(id, supplierDocNo)
-    setDetail((current) => current?.id === updated.id ? updated : current)
+    setDetail((current) => (current?.id === updated.id ? updated : current))
     list.reload()
     toast.success('Đã lưu số phiếu giao')
   }
@@ -111,7 +127,7 @@ export function usePurchaseOrders(receivingOnly: boolean) {
   const placeOrder = async (order: PurchaseOrderRow) => {
     try {
       const updated = await purchasingService.placeOrder(order.id)
-      setDetail((d) => d?.id === updated.id ? updated : d)
+      setDetail((d) => (d?.id === updated.id ? updated : d))
       reload()
       toast.success(`Đã gửi đơn ${order.code} cho nhà cung cấp`)
     } catch {
@@ -133,10 +149,24 @@ export function usePurchaseOrders(receivingOnly: boolean) {
   }
 
   return {
-    summary: summary.data, counts: list.data?.tabCounts ?? { open: 0, all: 0, draft: 0, partial: 0, ordered: 0, completed: 0, cancelled: 0 },
-    paged: list.data?.items ?? [], total: list.data?.total ?? 0, loading: list.loading, error: list.error ?? summary.error ?? suppliers.error,
-    page, setPage, tab, setTab, keyword, setKeyword, reload, suppliers: suppliers.data ?? [],
-    groups, picking, reviewOrders, closePicker: () => setPicking(false),
+    summary: summary.data,
+    counts: list.data?.tabCounts ?? { open: 0, all: 0, draft: 0, partial: 0, ordered: 0, completed: 0, cancelled: 0 },
+    paged: list.data?.items ?? [],
+    total: list.data?.total ?? 0,
+    loading: list.loading,
+    error: list.error ?? summary.error ?? suppliers.error,
+    page,
+    setPage,
+    tab,
+    setTab,
+    keyword,
+    setKeyword,
+    reload,
+    suppliers: suppliers.data ?? [],
+    groups,
+    picking,
+    reviewOrders,
+    closePicker: () => setPicking(false),
     closeGroups: (completed = false) => {
       setGroups([])
       if (completed) {
@@ -149,16 +179,44 @@ export function usePurchaseOrders(receivingOnly: boolean) {
       reload()
     },
     savedGroup: (id: string) => setGroups((rows) => rows.filter((group) => group[0].supplierId !== id)),
-    editGroup: (items: Suggestion[]) => { setGroups([]); setForm({ mode: 'create', supplierId: items[0].supplierId, items }) },
-    overdue, from, to,
-    setOverdue: (v: boolean) => { setOverdue(v); setPage(1) },
-    setFrom: (v?: Date) => { setFrom(v); setPage(1) }, setTo: (v?: Date) => { setTo(v); setPage(1) },
-    form, openCreate, openEdit: (o: PurchaseOrderRow) => openOrder(o, 'edit'), closeForm: () => !saving && setForm(null), submitForm, saving,
-    detail, openDetail: (o: PurchaseOrderRow) => openOrder(o, 'detail'), closeDetail: () => { selection.current++; setDetail(null) },
-    bindDeliveryNote, placeOrder, cancelTarget, requestCancel: setCancelTarget, closeCancel: () => setCancelTarget(null), confirmCancel,
+    editGroup: (items: Suggestion[]) => {
+      setGroups([])
+      setForm({ mode: 'create', supplierId: items[0].supplierId, items })
+    },
+    overdue,
+    from,
+    to,
+    setOverdue: (v: boolean) => {
+      setOverdue(v)
+      setPage(1)
+    },
+    setFrom: (v?: Date) => {
+      setFrom(v)
+      setPage(1)
+    },
+    setTo: (v?: Date) => {
+      setTo(v)
+      setPage(1)
+    },
+    form,
+    openCreate,
+    openEdit: (o: PurchaseOrderRow) => openOrder(o, 'edit'),
+    closeForm: () => !saving && setForm(null),
+    submitForm,
+    saving,
+    detail,
+    openDetail: (o: PurchaseOrderRow) => openOrder(o, 'detail'),
+    closeDetail: () => {
+      selection.current++
+      setDetail(null)
+    },
+    bindDeliveryNote,
+    placeOrder,
+    cancelTarget,
+    requestCancel: setCancelTarget,
+    closeCancel: () => setCancelTarget(null),
+    confirmCancel,
     receivingOnly,
-    startReceiving: (order: PurchaseOrderRow) => navigate(order.status === 'receiving'
-      ? `${PATHS.receiving}/${encodeURIComponent(order.id)}`
-      : PATHS.receiving),
+    startReceiving: (order: PurchaseOrderRow) => navigate(order.status === 'receiving' ? `${PATHS.receiving}/${encodeURIComponent(order.id)}` : PATHS.receiving),
   }
 }

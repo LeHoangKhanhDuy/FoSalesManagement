@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { useVoucherOptions } from '@/modules/sales/hooks/useVoucherOptions'
 import { useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
@@ -20,17 +21,20 @@ const initState = (): InvoiceState => {
 }
 
 export function useInvoices(promotions: Promotion[], products: Product[], memberOf: (tier: Customer['tier']) => { tier: string; label: string; discountPercent: number } | null) {
+  const plan = usePlan()
   const [state, setState] = useLocalStorage<InvoiceState>(invoiceStorageKey(authStore.get()!.draftId ?? authStore.get()!.user.id), initState)
+  const promotionsEnabled = plan.allows('promotions')
   const invoices = useMemo(() => {
     const catalog = new Map(products.map((product) => [product.id, product]))
     return state.invoices.map((invoice) => ({
       ...invoice,
+      voucher: promotionsEnabled ? invoice.voucher : null,
       items: invoice.items.map((item) => {
         const product = catalog.get(item.productId)
         return product ? { ...item, ...productToCartItem(product), quantity: item.quantity } : item
       }),
     }))
-  }, [state.invoices, products])
+  }, [state.invoices, products, promotionsEnabled])
   const current = invoices.find((i) => i.id === state.activeId) ?? invoices[0] ?? createInvoice(1)
   const offers = useVoucherOptions(current)
   const automatic = current.skipAuto ? null : offers.automatic
@@ -93,29 +97,17 @@ export function useInvoices(promotions: Promotion[], products: Product[], member
       }
       updateActive((inv) => ({
         ...inv,
-        items:
-          quantity <= 0
-            ? inv.items.filter((i) => i.productId !== productId)
-            : inv.items.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
+        items: quantity <= 0 ? inv.items.filter((i) => i.productId !== productId) : inv.items.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
       }))
     },
     [active.items, updateActive],
   )
 
-  const removeItem = useCallback(
-    (productId: string) => updateActive((inv) => ({ ...inv, items: inv.items.filter((i) => i.productId !== productId) })),
-    [updateActive],
-  )
+  const removeItem = useCallback((productId: string) => updateActive((inv) => ({ ...inv, items: inv.items.filter((i) => i.productId !== productId) })), [updateActive])
 
-  const clearItems = useCallback(
-    () => updateActive((inv) => ({ ...inv, items: [], skipAuto: false, voucher: null, note: '' })),
-    [updateActive],
-  )
+  const clearItems = useCallback(() => updateActive((inv) => ({ ...inv, items: [], skipAuto: false, voucher: null, note: '' })), [updateActive])
 
-  const setCustomer = useCallback(
-    (customer: Customer | null) => updateActive((inv) => ({ ...inv, customer, voucher: null, skipAuto: false })),
-    [updateActive],
-  )
+  const setCustomer = useCallback((customer: Customer | null) => updateActive((inv) => ({ ...inv, customer, voucher: null, skipAuto: false })), [updateActive])
   const setVoucher = useCallback((voucher: Voucher | null) => updateActive((inv) => ({ ...inv, voucher, skipAuto: !voucher })), [updateActive])
   const setNote = useCallback((note: string) => updateActive((inv) => ({ ...inv, note })), [updateActive])
 

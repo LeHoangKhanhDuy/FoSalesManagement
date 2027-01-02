@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import type { ReactNode } from 'react'
 import { Cake, Ellipsis, Eye, Lock, LockOpen, Pencil, Star, Trash2, Users } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
@@ -26,6 +27,7 @@ const COLUMNS = ['Khách hàng', 'Hạng thành viên', 'Điểm', 'Tổng chi t
 const Td = ({ children, className }: { children: ReactNode; className?: string }) => <td className={cn('px-4 py-3 align-middle', className)}>{children}</td>
 
 export function CustomerTable({ customers, settings, loading, hasActiveFilters, onView, onEdit, onPoints, onToggleBlock, onDelete }: Props) {
+  const plan = usePlan()
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[1040px] text-sm">
@@ -102,14 +104,17 @@ export function CustomerTable({ customers, settings, loading, hasActiveFilters, 
                         <Dropdown
                           align="end"
                           trigger={
-                            <button className="grid size-8 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Thao tác khác">
+                            <button
+                              className="grid size-8 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                              aria-label="Thao tác khác"
+                            >
                               <Ellipsis className="size-4" />
                             </button>
                           }
                         >
                           <DropdownItem icon={Eye} label="Xem chi tiết" onClick={() => onView(c)} />
                           <DropdownItem icon={Pencil} label="Chỉnh sửa" onClick={() => onEdit(c)} />
-                          <DropdownItem icon={Star} label="Điều chỉnh điểm" onClick={() => onPoints(c)} />
+                          {plan.allows('membership') && <DropdownItem icon={Star} label="Điều chỉnh điểm" onClick={() => onPoints(c)} />}
                           <DropdownItem icon={blocked ? LockOpen : Lock} label={blocked ? 'Mở khóa' : 'Khóa khách hàng'} onClick={() => onToggleBlock(c)} />
                           <DropdownSeparator />
                           <DropdownItem icon={Trash2} label="Xóa" danger onClick={() => onDelete(c)} />
@@ -122,7 +127,12 @@ export function CustomerTable({ customers, settings, loading, hasActiveFilters, 
         </tbody>
       </table>
       {!loading && customers.length === 0 && (
-        <EmptyState icon={<Users />} title={hasActiveFilters ? 'Không tìm thấy khách hàng' : 'Chưa có khách hàng'} description={hasActiveFilters ? 'Thử đổi từ khóa hoặc bộ lọc khác.' : 'Thêm khách hàng để tích điểm và chăm sóc thành viên.'} className="py-14" />
+        <EmptyState
+          icon={<Users />}
+          title={hasActiveFilters ? 'Không tìm thấy khách hàng' : 'Chưa có khách hàng'}
+          description={hasActiveFilters ? 'Thử đổi từ khóa hoặc bộ lọc khác.' : 'Thêm khách hàng để tích điểm và chăm sóc thành viên.'}
+          className="py-14"
+        />
       )}
     </div>
   )

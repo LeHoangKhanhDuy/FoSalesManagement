@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { toast } from 'sonner'
@@ -20,8 +21,9 @@ const limit = 15
 const maxLines = 200
 
 export function OrderProductPicker({ onClose, onContinue }: Props) {
+  const plan = usePlan()
   const [keyword, setKeyword] = useState('')
-  const [all, setAll] = useState(false)
+  const [all, setAll] = useState(!plan.allows('suggestions'))
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(new Map<string, Suggestion>())
   const [review, setReview] = useState(false)
@@ -64,10 +66,7 @@ export function OrderProductPicker({ onClose, onContinue }: Props) {
     try {
       const batchSize = 100
       const filters = { keyword: term, scope: all ? 'all' : 'low', limit: batchSize }
-      const first =
-        query.data && query.data.total <= limit && page === 1
-          ? query.data
-          : await purchasingService.orderProducts({ ...filters, page: 1 })
+      const first = query.data && query.data.total <= limit && page === 1 ? query.data : await purchasingService.orderProducts({ ...filters, page: 1 })
       for (let index = 1; index <= Math.ceil(first.total / batchSize); index++) {
         const batch = index === 1 ? first : await purchasingService.orderProducts({ ...filters, page: index })
         for (const item of batch.items) {
@@ -118,19 +117,20 @@ export function OrderProductPicker({ onClose, onContinue }: Props) {
         {!review && (
           <div className="space-y-3">
             <div className="flex gap-2">
-              {['Sắp hết hàng', 'Tất cả sản phẩm'].map((label, index) => (
-                <Button
-                  key={label}
-                  size="sm"
-                  variant={all === !!index ? undefined : 'outline'}
-                  onClick={() => {
-                    setAll(!!index)
-                    setPage(1)
-                  }}
-                >
-                  {label}
-                </Button>
-              ))}
+              {plan.allows('suggestions') &&
+                ['Sắp hết hàng', 'Tất cả sản phẩm'].map((label, index) => (
+                  <Button
+                    key={label}
+                    size="sm"
+                    variant={all === !!index ? undefined : 'outline'}
+                    onClick={() => {
+                      setAll(!!index)
+                      setPage(1)
+                    }}
+                  >
+                    {label}
+                  </Button>
+                ))}
             </div>
             <Input
               autoFocus
@@ -158,31 +158,20 @@ export function OrderProductPicker({ onClose, onContinue }: Props) {
                 <Button size="sm" variant="outline" loading={selecting} onClick={canClear ? clearSelection : selectAll}>
                   {canClear ? 'Bỏ chọn' : 'Chọn tất cả'}
                 </Button>
-                <span className="text-xs text-slate-500">
-                  {review ? `${selected.size} sản phẩm` : 'Áp dụng cho mọi trang theo bộ lọc'}
-                </span>
+                <span className="text-xs text-slate-500">{review ? `${selected.size} sản phẩm` : 'Áp dụng cho mọi trang theo bộ lọc'}</span>
               </div>
             )}
-            {!rows.length && (
-              <p className="py-6 text-center text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>
-            )}
+            {!rows.length && <p className="py-6 text-center text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}
             <div className="divide-y divide-slate-100">
               {rows.map((item) => {
                 const checked = selected.has(item.productId)
-                const disabled =
-                  !item.supplierId || (!checked && (groups.get(item.supplierId)?.length ?? 0) >= maxLines)
+                const disabled = !item.supplierId || (!checked && (groups.get(item.supplierId)?.length ?? 0) >= maxLines)
                 return (
                   <label
                     key={item.productId}
                     className="flex cursor-pointer items-center gap-3 rounded-lg p-3 text-sm hover:bg-slate-50 has-checked:bg-primary-50 has-disabled:cursor-not-allowed"
                   >
-                    <input
-                      type="checkbox"
-                      className="size-4 shrink-0 accent-primary-600"
-                      checked={checked}
-                      disabled={disabled}
-                      onChange={() => toggle(item)}
-                    />
+                    <input type="checkbox" className="size-4 shrink-0 accent-primary-600" checked={checked} disabled={disabled} onChange={() => toggle(item)} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-slate-900">{item.name}</span>
                       <span className="block text-xs text-slate-500">
@@ -195,9 +184,7 @@ export function OrderProductPicker({ onClose, onContinue }: Props) {
                     </span>
                     {item.supplierId && (
                       <span className="text-right text-xs text-slate-500">
-                        <span className="block text-sm font-semibold text-slate-900">
-                          {formatCurrency(item.unitCost)}
-                        </span>
+                        <span className="block text-sm font-semibold text-slate-900">{formatCurrency(item.unitCost)}</span>
                         {disabled ? `Tối đa ${maxLines} dòng/đơn` : 'Đặt ' + item.orderedQty + ' ' + item.unit}
                       </span>
                     )}
@@ -206,14 +193,7 @@ export function OrderProductPicker({ onClose, onContinue }: Props) {
               })}
             </div>
             {!review && (query.data?.total ?? 0) > limit && (
-              <Pagination
-                className="mt-3"
-                page={page}
-                pageSize={limit}
-                total={query.data?.total ?? 0}
-                onPageChange={setPage}
-                unit="sản phẩm"
-              />
+              <Pagination className="mt-3" page={page} pageSize={limit} total={query.data?.total ?? 0} onPageChange={setPage} unit="sản phẩm" />
             )}
           </div>
         )}

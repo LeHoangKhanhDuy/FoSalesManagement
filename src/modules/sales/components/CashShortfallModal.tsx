@@ -18,7 +18,7 @@ export function CashShortfallModal({ due, tendered, onBack, onPayRest }: CashSho
           <CircleAlert className="size-8 text-amber-500" />
         </div>
         <h2 className="mt-4 text-lg font-bold text-slate-900">Khách đưa chưa đủ tiền</h2>
-        <p className="mt-1 text-sm text-slate-500">Thanh toán phần còn lại bằng chuyển khoản, thẻ hoặc ví điện tử?</p>
+        <p className="mt-1 text-sm text-slate-500">Thanh toán phần còn lại bằng phương thức khác?</p>
       </div>
 
       <dl className="mt-5 space-y-2 rounded-lg bg-slate-50 p-4 text-sm">

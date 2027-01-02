@@ -1,3 +1,6 @@
+import { usePlan } from '@/hooks/usePlan'
+import { useQuery } from '@/hooks/useQuery'
+import { paymentService } from '@/modules/stores/services/payment.service'
 import { ExternalLink, MapPinned, Send, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
@@ -14,6 +17,10 @@ export function Directions({ origin, address }: { origin: string; address: strin
   )
 }
 export function DeliverySummary({ page }: { page: DeliveryPageState }) {
+  const plan = usePlan()
+  const config = useQuery(paymentService.get, null)
+  const allowed = (['cash', 'transfer'] as const).filter((item) => config.data?.paymentMethods.includes(item))
+  const valid = allowed.includes(page.draft.payment)
   const { settings, route, cart, draft, patch, save, saving, manager, setTab } = page
   const setup = settings.data,
     rate = route.data?.rate ?? setup?.rate,
@@ -98,12 +105,20 @@ export function DeliverySummary({ page }: { page: DeliveryPageState }) {
         />
         <div className="space-y-3 p-5 text-sm">
           <div className="flex gap-2">
-            {(['cash', 'transfer'] as const).map((payment) => (
+            {allowed.map((payment) => (
               <Button variant={draft.payment === payment ? 'soft' : 'outline'} key={payment} onClick={() => patch({ payment })}>
                 {PAYMENTS[payment]}
               </Button>
             ))}
           </div>
+          {config.error && (
+            <Button variant="outline" onClick={config.reload}>
+              Tải lại phương thức thanh toán
+            </Button>
+          )}
+          {config.data && !valid && (
+            <p className="text-amber-700">{allowed.length ? 'Vui lòng chọn phương thức thanh toán.' : 'Gói chưa hỗ trợ tiền mặt hoặc chuyển khoản để giao hàng.'}</p>
+          )}
           {cart.data?.stockWarnings.map((w) => (
             <p className="text-amber-700" key={w.productId}>
               {page.catalog.get(w.productId)?.name ?? 'Sản phẩm'} | Tồn kho chỉ còn {w.available}
@@ -132,10 +147,16 @@ export function DeliverySummary({ page }: { page: DeliveryPageState }) {
             Khách cần trả<span className="text-xl text-primary-600">{t && map ? formatCurrency(t.total + map.fee) : '—'}</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled={saving} onClick={() => save(false)}>
+            <Button variant="outline" disabled={saving || !valid} onClick={() => save(false)}>
               Lưu nháp
             </Button>
-            <Button className="flex-1" leftIcon={<Send className="size-4" />} disabled={!t || !map} loading={saving} onClick={() => save(true)}>
+            <Button
+              className="flex-1"
+              leftIcon={<Send className="size-4" />}
+              disabled={!plan.canCreate('monthlyOrderLimit') || !t || !map || !valid}
+              loading={saving}
+              onClick={() => save(true)}
+            >
               Tạo đơn & giao tài xế
             </Button>
           </div>

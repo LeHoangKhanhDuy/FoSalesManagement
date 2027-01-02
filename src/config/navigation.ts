@@ -1,3 +1,4 @@
+import { allowsPage } from '@/config/plan'
 import {
   Clock3,
   Bot,
@@ -23,9 +24,21 @@ import { PATHS } from '@/routes/paths'
 import type { UserRole } from '@/modules/auth/types/auth.types'
 import type { NavGroup } from '@/types/navigation'
 
-const cashierPages = new Set<string>([PATHS.home, PATHS.pos, PATHS.customerDisplay, PATHS.orders, PATHS.returns, PATHS.delivery, PATHS.receiving, PATHS.shifts, PATHS.ai, PATHS.profile])
+const cashierPages = new Set<string>([
+  PATHS.home,
+  PATHS.pos,
+  PATHS.customerDisplay,
+  PATHS.orders,
+  PATHS.returns,
+  PATHS.delivery,
+  PATHS.receiving,
+  PATHS.shifts,
+  PATHS.ai,
+  PATHS.profile,
+])
 
-export function canAccessPage(role: UserRole | undefined, path: string) {
+export function canAccessPage(role: UserRole | undefined, path: string, disabled?: readonly string[]) {
+  if (!allowsPage(path, disabled)) return false
   if (role === 'admin' || role === 'manager') return true
   if (role !== 'cashier') return false
   const normalized = path.toLowerCase().replace(/\/+$/, '') || '/'
@@ -95,9 +108,9 @@ export const findNavItem = (pathname: string) => {
   return null
 }
 
-export function navigationFor(role?: UserRole) {
-  return NAVIGATION.map(group => ({
+export function navigationFor(role?: UserRole, disabled?: readonly string[]) {
+  return NAVIGATION.map((group) => ({
     ...group,
-    items: group.items.filter(item => canAccessPage(role, item.path) && (!item.roles || (role && item.roles.includes(role)))),
-  })).filter(group => group.items.length > 0)
+    items: group.items.filter((item) => canAccessPage(role, item.path, disabled) && (!item.roles || (role && item.roles.includes(role)))),
+  })).filter((group) => group.items.length > 0)
 }

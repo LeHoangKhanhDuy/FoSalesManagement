@@ -1,3 +1,4 @@
+import { PlanFeature } from '@/components/common/PlanFeature'
 import { RefreshButton } from '@/components/common/RefreshButton'
 import { Download, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -27,9 +28,11 @@ export default function SuppliersPage() {
         </div>
         <div className="flex items-center gap-2">
           <RefreshButton onRefresh={page.reload} loading={page.reloading} />
-          <Button variant="outline" leftIcon={<Download className="size-4" />} loading={page.exporting} onClick={page.exportCsv}>
-            Xuất Excel
-          </Button>
+          <PlanFeature name="export">
+            <Button variant="outline" leftIcon={<Download className="size-4" />} loading={page.exporting} onClick={page.exportCsv}>
+              Xuất Excel
+            </Button>
+          </PlanFeature>
           <Button leftIcon={<Plus className="size-4" />} onClick={actions.openCreate}>
             Thêm nhà cung cấp
           </Button>
@@ -39,7 +42,14 @@ export default function SuppliersPage() {
       <SupplierStats stats={page.stats} loading={page.statsLoading} onShowDebt={page.showDebt} />
 
       <Card className="overflow-hidden">
-        <SupplierFilters filters={page.filters} categories={page.categories} counts={page.counts} onChange={page.updateFilter} onReset={page.resetFilters} hasActiveFilters={page.hasActiveFilters} />
+        <SupplierFilters
+          filters={page.filters}
+          categories={page.categories}
+          counts={page.counts}
+          onChange={page.updateFilter}
+          onReset={page.resetFilters}
+          hasActiveFilters={page.hasActiveFilters}
+        />
         <SupplierTable
           suppliers={page.items}
           loading={page.loading}
@@ -57,14 +67,41 @@ export default function SuppliersPage() {
           startIndex={(page.page - 1) * SUPPLIER_PAGE_SIZE}
         />
         {!page.loading && page.total > 0 && (
-          <Pagination page={page.page} pageSize={SUPPLIER_PAGE_SIZE} total={page.total} onPageChange={page.setPage} unit="nhà cung cấp" className="border-t border-slate-100 px-4 py-3" />
+          <Pagination
+            page={page.page}
+            pageSize={SUPPLIER_PAGE_SIZE}
+            total={page.total}
+            onPageChange={page.setPage}
+            unit="nhà cung cấp"
+            className="border-t border-slate-100 px-4 py-3"
+          />
         )}
       </Card>
 
       <SupplierFormDrawer state={actions.form} serverError={actions.serverError} saving={actions.saving} onClose={actions.closeForm} onSubmit={actions.submitForm} />
-      <SupplierDetailDrawer supplier={page.detail} categories={page.categories} onCatalogChange={page.reloadCatalog} onClose={page.closeDetail} onEdit={actions.openEdit} onPay={actions.openPay} onOrder={page.createOrder} />
-      <SupplierPaymentModal supplier={actions.payTarget} summary={actions.payTarget?.summary} paying={actions.paying} onClose={actions.closePay} onConfirm={actions.submitPayment} />
-      <SuspendSupplierModal supplier={actions.suspendTarget} summary={actions.suspendTarget?.summary} saving={actions.suspending} onClose={actions.closeSuspend} onConfirm={actions.confirmSuspend} />
+      <SupplierDetailDrawer
+        supplier={page.detail}
+        categories={page.categories}
+        onCatalogChange={page.reloadCatalog}
+        onClose={page.closeDetail}
+        onEdit={actions.openEdit}
+        onPay={actions.openPay}
+        onOrder={page.createOrder}
+      />
+      <SupplierPaymentModal
+        supplier={actions.payTarget}
+        summary={actions.payTarget?.summary}
+        paying={actions.paying}
+        onClose={actions.closePay}
+        onConfirm={actions.submitPayment}
+      />
+      <SuspendSupplierModal
+        supplier={actions.suspendTarget}
+        summary={actions.suspendTarget?.summary}
+        saving={actions.suspending}
+        onClose={actions.closeSuspend}
+        onConfirm={actions.confirmSuspend}
+      />
       <DeleteSupplierModal
         supplier={actions.deleteTarget}
         summary={actions.deleteTarget?.summary}

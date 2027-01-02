@@ -1,3 +1,4 @@
+import { PlanFeature } from '@/components/common/PlanFeature'
 import { RefreshButton } from '@/components/common/RefreshButton'
 import { CalendarDays, Download, FileText, Store, Tag } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -100,9 +101,11 @@ export function RevenueToolbar({ admin, filters }: { admin: boolean; filters: Re
       />
       <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
         <RefreshButton onRefresh={reload} loading={loading} showLabel className="h-11" />
-        <Button className="h-11" variant="outline" disabled={!ready} onClick={exportReport} leftIcon={<Download className="size-4" />}>
-          Xuất Excel
-        </Button>
+        <PlanFeature name="export">
+          <Button className="h-11" variant="outline" disabled={!ready} onClick={exportReport} leftIcon={<Download className="size-4" />}>
+            Xuất Excel
+          </Button>
+        </PlanFeature>
         <Button className="h-11" disabled={!ready} onClick={() => window.print()} leftIcon={<FileText className="size-4" />}>
           Tạo báo cáo
         </Button>

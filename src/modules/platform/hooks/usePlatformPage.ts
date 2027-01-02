@@ -8,7 +8,6 @@ import type { Branch, Company, Entity, Plan, PlanAction, Section } from '@/modul
 
 const normalize = (value: string) => removeAccents(value.trim()).toLowerCase()
 
-
 export function usePlatformPage() {
   const [section, setSection] = useState<Section>('overview')
   const [records, setRecords] = useState<Entity[]>([])
@@ -18,7 +17,7 @@ export function usePlatformPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
-  const reload = () => setRevision(value => value + 1)
+  const reload = () => setRevision((value) => value + 1)
 
   useEffect(() => {
     let active = true
@@ -30,9 +29,15 @@ export function usePlatformPage() {
         setRecords(data)
         setPlans(catalog)
       })
-      .catch(() => { if (active) setError('Không thể tải dữ liệu quản trị.') })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+      .catch(() => {
+        if (active) setError('Không thể tải dữ liệu quản trị.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [revision])
 
   const [selected, select] = useState<Entity>()
@@ -45,7 +50,7 @@ export function usePlatformPage() {
   const keyword = normalize(useDebounce(query))
   const companies = records.filter((item): item is Company => item.kind === 'company')
   const stores = records.filter((item): item is Branch => item.kind === 'branch')
-  const byId = new Map(companies.map(company => [company.id, company]))
+  const byId = new Map(companies.map((company) => [company.id, company]))
   const today = todayVN()
   const status = (item: Entity) => {
     const company = item.kind === 'company' ? item : byId.get(item.companyId)
@@ -57,15 +62,12 @@ export function usePlatformPage() {
   const branches = section === 'stores'
   const subscriptions = section === 'subscriptions'
   const source: Entity[] = branches ? stores : companies
-  const filteredPlans = plans.filter(plan => normalize(plan.name).includes(keyword) &&
-    (!filter || filter === planStatus(plan)))
+  const filteredPlans = plans.filter((plan) => normalize(plan.name).includes(keyword) && (!filter || filter === planStatus(plan)))
 
-  const filtered = source.filter(item => {
+  const filtered = source.filter((item) => {
     if (filter && status(item) !== filter) return false
     if (item.kind === 'branch' && owner && item.companyId !== owner) return false
-    const extra = item.kind === 'branch'
-      ? [item.code, item.address, byId.get(item.companyId)?.name]
-      : [item.email, item.plan]
+    const extra = item.kind === 'branch' ? [item.code, item.address, byId.get(item.companyId)?.name] : [item.email, item.plan]
     return normalize([item.name, ...extra].join(' ')).includes(keyword)
   })
   const pageSize = 10
@@ -95,9 +97,21 @@ export function usePlatformPage() {
     try {
       if (target.kind === 'configure') {
         if (!text('name')) return 'Vui lòng nhập tên gói.'
-        await platformApi.savePlan({
-          name: text('name'), price: Number(text('price')), billingCycle: text('billingCycle') as Plan['billingCycle'], active: form.has('active'),
-        }, target.plan?.id)
+        await platformApi.savePlan(
+          {
+            disabledFeatures: form.getAll('disabledFeatures') as Plan['disabledFeatures'],
+            storeLimit: form.get('storeLimit') ? Number(form.get('storeLimit')) : null,
+            staffLimit: form.get('staffLimit') ? Number(form.get('staffLimit')) : null,
+            productLimit: form.get('productLimit') ? Number(form.get('productLimit')) : null,
+            monthlyOrderLimit: form.get('monthlyOrderLimit') ? Number(form.get('monthlyOrderLimit')) : null,
+            paymentMethods: form.getAll('paymentMethods') as Plan['paymentMethods'],
+            name: text('name'),
+            price: Number(text('price')),
+            billingCycle: text('billingCycle') as Plan['billingCycle'],
+            active: form.has('active'),
+          },
+          target.plan?.id,
+        )
       } else if (target.kind === 'cancel') {
         await platformApi.cancel(target.company.id)
       } else {
@@ -131,7 +145,7 @@ export function usePlatformPage() {
       const result = await platformApi.save(item, admin, logo)
       const saved = { ...item, ...result }
       const { id } = saved
-      setRecords(prev => item.id ? prev.map(row => row.id === id ? saved : row) : [saved, ...prev])
+      setRecords((prev) => (item.id ? prev.map((row) => (row.id === id ? saved : row)) : [saved, ...prev]))
       if (!item.id) navigate(item.kind === 'branch' ? 'stores' : 'companies')
       else if (item.kind === 'company') setDrawerOpen(false)
       else open(saved)
@@ -145,15 +159,55 @@ export function usePlatformPage() {
   }
 
   return {
-    today, plans, action, setAction, submitAction, planRows: filteredPlans.slice(start, start + pageSize),
-    section, navigate, companies, stores, byId, status, branches, subscriptions, selected, open,
-    loading, saving, error, reload, editing, create, save, drawerOpen, query, filter, owner,
-    close: () => { if (!saving) setDrawerOpen(false) },
+    today,
+    plans,
+    action,
+    setAction,
+    submitAction,
+    planRows: filteredPlans.slice(start, start + pageSize),
+    section,
+    navigate,
+    companies,
+    stores,
+    byId,
+    status,
+    branches,
+    subscriptions,
+    selected,
+    open,
+    loading,
+    saving,
+    error,
+    reload,
+    editing,
+    create,
+    save,
+    drawerOpen,
+    query,
+    filter,
+    owner,
+    close: () => {
+      if (!saving) setDrawerOpen(false)
+    },
     onExited: () => select(undefined),
-    search: (value: string) => { setQuery(value); setPage(1) },
-    changeStatus: (value: string) => { setFilter(value); setPage(1) },
-    changeOwner: (value: string) => { setOwner(value); setPage(1) },
-    page: current, pageSize, setPage, start, total, rows: filtered.slice(start, start + pageSize),
+    search: (value: string) => {
+      setQuery(value)
+      setPage(1)
+    },
+    changeStatus: (value: string) => {
+      setFilter(value)
+      setPage(1)
+    },
+    changeOwner: (value: string) => {
+      setOwner(value)
+      setPage(1)
+    },
+    page: current,
+    pageSize,
+    setPage,
+    start,
+    total,
+    rows: filtered.slice(start, start + pageSize),
   }
 }
 

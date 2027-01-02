@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import type { ReactNode } from 'react'
 import { Ban, ClipboardList, Ellipsis, Eye, Pencil, ScanBarcode, Send } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
@@ -25,14 +26,15 @@ const Td = ({ children, className }: { children: ReactNode; className?: string }
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
 
 function PrimaryAction({ order, onPlace, onReceive }: Pick<PurchaseOrderTableProps, 'onPlace' | 'onReceive'> & { order: PurchaseOrderRow }) {
+  const plan = usePlan()
   const base = 'flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition'
-  if (order.status === 'draft')
+  if (plan.allows('purchasing') && order.status === 'draft')
     return (
       <button onClick={() => onPlace(order)} className={cn(base, 'border border-slate-200 text-slate-600 hover:border-primary-300 hover:text-primary-700')}>
         <Send className="size-3.5" /> Gửi NCC
       </button>
     )
-  if (order.status === 'receiving')
+  if (plan.allows('receiving') && order.status === 'receiving')
     return (
       <button onClick={() => onReceive(order)} className={cn(base, 'bg-primary-600 text-white shadow-primary hover:bg-primary-700')}>
         <ScanBarcode className="size-3.5" /> {order.receivingStep === 'check-in' ? 'Nhận hàng' : 'Tiếp tục'}
@@ -42,6 +44,7 @@ function PrimaryAction({ order, onPlace, onReceive }: Pick<PurchaseOrderTablePro
 }
 
 export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, onReceive, onCancel }: PurchaseOrderTableProps) {
+  const plan = usePlan()
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[1080px] text-sm">
@@ -108,11 +111,7 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
                     <Td>
                       <div className="flex items-center justify-center gap-1" onClick={(e) => e.stopPropagation()}>
                         {o.status === 'completed' ? (
-                          <button
-                            type="button"
-                            onClick={() => onView(o)}
-                            className="flex items-center cursor-pointer"
-                          >
+                          <button type="button" onClick={() => onView(o)} className="flex items-center cursor-pointer">
                             <Eye className="size-4" />
                           </button>
                         ) : (
@@ -130,8 +129,8 @@ export function PurchaseOrderTable({ orders, loading, onView, onEdit, onPlace, o
                               }
                             >
                               <DropdownItem icon={Eye} label="Xem chi tiết" onClick={() => onView(o)} />
-                              {o.status === 'draft' && <DropdownItem icon={Pencil} label="Chỉnh sửa" onClick={() => onEdit(o)} />}
-                              {['draft', 'ordered'].includes(o.status) && (
+                              {plan.allows('purchasing') && o.status === 'draft' && <DropdownItem icon={Pencil} label="Chỉnh sửa" onClick={() => onEdit(o)} />}
+                              {plan.allows('purchasing') && ['draft', 'ordered'].includes(o.status) && (
                                 <>
                                   <DropdownSeparator />
                                   <DropdownItem icon={Ban} label="Hủy đơn" danger onClick={() => onCancel(o)} />

@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useDebounce } from '@/hooks/useDebounce'
@@ -19,6 +20,7 @@ export const describeStockWarnings = (warnings: StockWarning[], items: Invoice['
     .join(', ')
 
 export function useCheckout(invoice: Invoice, onCreated: (order: OrderDetail) => void) {
+  const promotionsEnabled = usePlan().allows('promotions')
   const [redeemPoints, setRedeemPoints] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [order, setOrder] = useState<OrderDetail | null>(null)
@@ -31,10 +33,10 @@ export function useCheckout(invoice: Invoice, onCreated: (order: OrderDetail) =>
     () => ({
       items: invoice.items.map(({ productId, quantity }) => ({ productId, quantity })),
       customerId: invoice.customer?.id,
-      voucherCode: invoice.voucher?.code,
+      voucherCode: promotionsEnabled ? invoice.voucher?.code : undefined,
       redeemPoints: points > 0 ? points : undefined,
     }),
-    [invoice.items, invoice.customer?.id, invoice.voucher?.code, points],
+    [invoice.items, invoice.customer?.id, invoice.voucher?.code, points, promotionsEnabled],
   )
 
   // Prices invalidate the quote locally. The server always calculates the actual amount.
@@ -49,10 +51,7 @@ export function useCheckout(invoice: Invoice, onCreated: (order: OrderDetail) =>
     if (!quote.data || syncing || submitting) return
     setSubmitting(true)
     try {
-      const result = await ordersService.create(
-        { ...request, payments, note: invoice.note.trim() || undefined, expectedTotal: quote.data.totals.total },
-        key.current,
-      )
+      const result = await ordersService.create({ ...request, payments, note: invoice.note.trim() || undefined, expectedTotal: quote.data.totals.total }, key.current)
       setOrder(result)
       created.current(result)
       if (result.status !== 'pending') playCheckout()

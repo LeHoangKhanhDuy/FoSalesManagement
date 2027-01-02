@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { AlarmClock, Building2, PauseCircle, Mail, MapPin, Phone, StickyNote, CreditCard } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
@@ -31,6 +32,7 @@ const TABS: { value: SupplierDetailTab; label: string }[] = [
 ]
 
 export function SupplierDetailDrawer({ supplier: open, onCatalogChange, categories, onClose, onEdit, onPay, onOrder }: Props) {
+  const plan = usePlan()
   const supplier = useLastValue(open)
   const detail = useSupplierDetail(open?.id ?? null, open ? `${open.updatedAt ?? ''}:${open.summary.debt}:${open.summary.paid}` : '')
   if (!supplier) return null
@@ -73,7 +75,7 @@ export function SupplierDetailDrawer({ supplier: open, onCatalogChange, categori
             Sửa
           </Button>
           <div className="ml-auto flex gap-2">
-            {supplier.status === 'active' && (
+            {plan.allows('purchasing') && supplier.status === 'active' && (
               <Button variant="outline" onClick={() => onOrder(supplier)}>
                 Tạo đơn đặt hàng
               </Button>
@@ -144,7 +146,10 @@ export function SupplierDetailDrawer({ supplier: open, onCatalogChange, categori
             key={t.value}
             type="button"
             onClick={() => detail.setTab(t.value)}
-            className={cn('h-8 cursor-pointer rounded-md px-3 text-xs font-semibold transition', detail.tab === t.value ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500 hover:text-slate-800')}
+            className={cn(
+              'h-8 cursor-pointer rounded-md px-3 text-xs font-semibold transition',
+              detail.tab === t.value ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500 hover:text-slate-800',
+            )}
           >
             {t.label}
           </button>

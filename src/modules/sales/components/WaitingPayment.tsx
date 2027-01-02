@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { QRCodeSVG } from 'qrcode.react'
 import { toast } from 'sonner'
 import { RetryButton } from '@/components/common/RetryButton'
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function WaitingPayment({ order, qr, qrError, onRetry, onPaid, onClose }: Props) {
+  const plan = usePlan()
   const payment = order.payments.find((p) => p.status === 'pending')
   const { busy, message, review, check } = useQrStatus(order.id, payment?.id, async (isActive) => {
     const result = await ordersService.get(order.id)
@@ -79,9 +81,11 @@ export function WaitingPayment({ order, qr, qrError, onRetry, onPaid, onClose }:
           </p>
         )}
         <div className="flex flex-wrap justify-center gap-2">
-          <Button variant="outline" onClick={openCustomerDisplay}>
-            Màn hình khách
-          </Button>
+          {plan.allows('display') && (
+            <Button variant="outline" onClick={openCustomerDisplay}>
+              Màn hình khách
+            </Button>
+          )}
           <Button variant="outline" disabled={busy} onClick={check}>
             Kiểm tra giao dịch
           </Button>

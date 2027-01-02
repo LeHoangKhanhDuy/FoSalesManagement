@@ -1,3 +1,5 @@
+import { PlanFeature } from '@/components/common/PlanFeature'
+import { usePlan } from '@/hooks/usePlan'
 import { RefreshButton } from '@/components/common/RefreshButton'
 import { Download, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -16,6 +18,7 @@ import { useCustomersPage } from '@/modules/customers/hooks/useCustomersPage'
 import { CUSTOMER_PAGE_SIZE } from '@/modules/customers/utils/customers.utils'
 
 export default function CustomersPage() {
+  const plan = usePlan()
   const page = useCustomersPage()
   const views = [
     { value: 'customers' as const, label: 'Danh sách khách hàng' },
@@ -31,9 +34,11 @@ export default function CustomersPage() {
         </div>
         <div className="flex items-center gap-2">
           <RefreshButton onRefresh={page.reload} loading={page.loading} />
-          <Button variant="outline" leftIcon={<Download className="size-4" />} onClick={page.exportCsv}>
-            Xuất Excel
-          </Button>
+          <PlanFeature name="export">
+            <Button variant="outline" leftIcon={<Download className="size-4" />} onClick={page.exportCsv}>
+              Xuất Excel
+            </Button>
+          </PlanFeature>
           <Button leftIcon={<Plus className="size-4" />} onClick={page.openCreate}>
             Thêm khách hàng
           </Button>
@@ -45,22 +50,24 @@ export default function CustomersPage() {
 
       <Card className="overflow-hidden">
         <div className="flex gap-1 px-4">
-          {views.map(({ value, label }) => {
-            const active = page.view === value
-            return (
-              <button
-                key={value}
-                onClick={() => page.setView(value)}
-                className={cn(
-                  'relative flex h-12 cursor-pointer items-center gap-2 px-3 text-sm font-semibold transition',
-                  active ? 'text-primary-700' : 'text-slate-500 hover:text-slate-800',
-                )}
-              >
-                {label}
-                {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary-600" />}
-              </button>
-            )
-          })}
+          {views
+            .filter((view) => view.value === 'customers' || plan.allows('membership'))
+            .map(({ value, label }) => {
+              const active = page.view === value
+              return (
+                <button
+                  key={value}
+                  onClick={() => page.setView(value)}
+                  className={cn(
+                    'relative flex h-12 cursor-pointer items-center gap-2 px-3 text-sm font-semibold transition',
+                    active ? 'text-primary-700' : 'text-slate-500 hover:text-slate-800',
+                  )}
+                >
+                  {label}
+                  {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary-600" />}
+                </button>
+              )
+            })}
         </div>
         {page.view === 'customers' ? (
           <>

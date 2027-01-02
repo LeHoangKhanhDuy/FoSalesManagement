@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { RefreshButton } from '@/components/common/RefreshButton'
 import { Boxes, FileText, History, Truck, type LucideIcon } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
@@ -21,6 +22,7 @@ const TABS: { value: InventoryTab; label: string; icon: LucideIcon }[] = [
 ]
 
 export default function InventoryPage() {
+  const plan = usePlan()
   const {
     tab,
     setTab,
@@ -66,25 +68,27 @@ export default function InventoryPage() {
 
       <Card className="overflow-hidden">
         <div className="flex gap-1 overflow-x-auto whitespace-nowrap px-4">
-          {TABS.map(({ value, label, icon: Icon }) => {
-            const active = tab === value
-            return (
-              <button
-                key={value}
-                onClick={() => setTab(value)}
-                className={cn(
-                  'relative flex h-12 cursor-pointer items-center gap-2 px-3 text-sm font-semibold transition',
-                  active ? 'text-primary-700' : 'text-slate-500 hover:text-slate-800',
-                )}
-              >
-                <Icon className="size-4" /> {label}
-                {value === 'ordering' && (purchasing.summary?.open ?? 0) > 0 && (
-                  <span className="rounded-full bg-amber-100 px-2 text-[11px] leading-5 text-amber-700">{(purchasing.summary?.open ?? 0)}</span>
-                )}
-                {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary-600" />}
-              </button>
-            )
-          })}
+          {TABS.filter(({ value }) => (value === 'ordering' ? plan.allows('purchasing') : value === 'purchasing' || value === 'receipts' ? plan.allows('receiving') : true)).map(
+            ({ value, label, icon: Icon }) => {
+              const active = tab === value
+              return (
+                <button
+                  key={value}
+                  onClick={() => setTab(value)}
+                  className={cn(
+                    'relative flex h-12 cursor-pointer items-center gap-2 px-3 text-sm font-semibold transition',
+                    active ? 'text-primary-700' : 'text-slate-500 hover:text-slate-800',
+                  )}
+                >
+                  <Icon className="size-4" /> {label}
+                  {value === 'ordering' && (purchasing.summary?.open ?? 0) > 0 && (
+                    <span className="rounded-full bg-amber-100 px-2 text-[11px] leading-5 text-amber-700">{purchasing.summary?.open ?? 0}</span>
+                  )}
+                  {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary-600" />}
+                </button>
+              )
+            },
+          )}
         </div>
 
         {tab === 'stock' ? (

@@ -21,9 +21,7 @@ type RequestOptions = Omit<RequestInit, 'body'> & {
 }
 
 const CSRF_COOKIE = 'fs_csrf'
-const csrfKey = API_BASE_URL && new URL(API_BASE_URL).origin !== window.location.origin
-  ? 'fosales_csrf:' + API_BASE_URL
-  : null
+const csrfKey = API_BASE_URL && new URL(API_BASE_URL).origin !== window.location.origin ? 'fosales_csrf:' + API_BASE_URL : null
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 const ACCESS_AT_KEY = 'fosales_access_at'
 const ACCESS_TTL_MS = 15 * 60_000
@@ -197,8 +195,12 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const data = await parse(res)
   if (!res.ok) {
     const message = (data as { message?: string } | undefined)?.message ?? res.statusText
-    throw new HttpError(res.status, message, data)
+    const error = new HttpError(res.status, message, data)
+    if (error.code === 'PLAN_PAYMENT_DISABLED' || error.code === 'FEATURE_DISABLED' || error.code === 'PLAN_LIMIT') window.dispatchEvent(new Event('plan:refresh'))
+    throw error
   }
+  if (options.method === 'POST' && /^\/api\/(stores(\/[^/]+\/staff)?|products(\/bulk-delete)?|orders|deliveries(\/dispatch)?)$/.test(path))
+    window.dispatchEvent(new Event('plan:usage'))
   rememberCsrf(data)
   if (ISSUES_ACCESS.has(path)) markAccessIssued()
   return data as T
@@ -212,7 +214,6 @@ export const http = {
   delete: <T>(path: string, options?: RequestOptions) => request<T>(path, { ...options, method: 'DELETE' }),
 }
 
-export const errorMessage = (error: unknown, fallback = 'Không kết nối được máy chủ, vui lòng thử lại') =>
-  error instanceof HttpError ? error.message : fallback
+export const errorMessage = (error: unknown, fallback = 'Không kết nối được máy chủ, vui lòng thử lại') => (error instanceof HttpError ? error.message : fallback)
 
 export const sleep = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms))

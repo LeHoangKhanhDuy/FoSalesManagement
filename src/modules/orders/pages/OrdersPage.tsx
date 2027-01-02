@@ -1,3 +1,4 @@
+import { PlanFeature } from '@/components/common/PlanFeature'
 import { RefreshButton } from '@/components/common/RefreshButton'
 import { useCallback } from 'react'
 import { Download } from 'lucide-react'
@@ -25,9 +26,11 @@ export default function OrdersPage() {
         </div>
         <div className="flex items-center gap-2">
           <RefreshButton onRefresh={reload} loading={list.loading || list.refreshing} />
-          <Button variant="outline" leftIcon={<Download className="size-4" />} loading={exporting} onClick={exportCsv}>
-            Xuất Excel
-          </Button>
+          <PlanFeature name="export">
+            <Button variant="outline" leftIcon={<Download className="size-4" />} loading={exporting} onClick={exportCsv}>
+              Xuất Excel
+            </Button>
+          </PlanFeature>
         </div>
       </div>
 

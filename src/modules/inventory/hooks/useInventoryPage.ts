@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -28,10 +29,15 @@ const fetchStats = () => inventoryService.stats()
 const fetchCategories = () => categoryService.list()
 
 export function useInventoryPage() {
+  const plan = usePlan()
   const location = useLocation()
   const navigate = useNavigate()
   const navState = location.state as InventoryNavState | null
-  const [tab, setTab] = useState<InventoryTab>(navState?.tab ?? 'stock')
+  const [tab, setTab] = useState<InventoryTab>(
+    (navState?.tab === 'ordering' && !plan.allows('purchasing')) || ((navState?.tab === 'receipts' || navState?.tab === 'purchasing') && !plan.allows('receiving'))
+      ? 'stock'
+      : (navState?.tab ?? 'stock'),
+  )
   const [detailId, setDetailId] = useState<string | null>(null)
 
   const stats = useQuery(fetchStats, null, { errorText: 'Không tải được thống kê tồn kho' })
@@ -61,7 +67,7 @@ export function useInventoryPage() {
   const { reload: reloadStock } = stock
 
   const purchasing = usePurchaseOrders(tab === 'purchasing')
-  const presetSupplier = navState?.supplierId
+  const presetSupplier = plan.allows('purchasing') ? navState?.supplierId : undefined
   const { loading: poLoading, openCreate } = purchasing
   useEffect(() => {
     if (!presetSupplier || poLoading) return
@@ -70,10 +76,7 @@ export function useInventoryPage() {
     navigate(location.pathname, { replace: true, state: null })
   }, [presetSupplier, poLoading, openCreate, navigate, location.pathname])
 
-  const detailItem = useMemo(
-    () => detail.detail?.item ?? stock.items.find((i) => i.id === detailId) ?? null,
-    [detail.detail, stock.items, detailId],
-  )
+  const detailItem = useMemo(() => detail.detail?.item ?? stock.items.find((i) => i.id === detailId) ?? null, [detail.detail, stock.items, detailId])
 
   const saveMinStock = async (productId: string, minStock: number) => {
     try {

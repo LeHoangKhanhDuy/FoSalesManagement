@@ -1,6 +1,11 @@
+import type { Feature, Resource } from '@/config/plan'
 export type UserRole = 'super_admin' | 'admin' | 'manager' | 'cashier'
 
 export interface AuthUser {
+  limitedResources?: Resource[]
+  qrEnabled?: boolean
+  disabledFeatures?: Feature[]
+  reachedLimits?: Resource[]
   id: string
   username: string
   phone: string

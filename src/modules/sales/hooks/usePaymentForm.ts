@@ -5,12 +5,13 @@ export type NonCashMethod = 'transfer' | 'card' | 'ewallet'
 export type PaymentChoice = 'cash' | NonCashMethod
 export type PaymentFormStatus = 'ready' | 'empty' | 'shortfall'
 
-export function usePaymentForm(due: number) {
-  const [method, setMethodState] = useState<PaymentChoice>('cash')
+export function usePaymentForm(due: number, allowed: PaymentChoice[]) {
+  const [selected, setMethodState] = useState<PaymentChoice>('cash')
   const [tendered, setTendered] = useState(0)
   const [cashPart, setCashPart] = useState<number | null>(null)
   const [reference, setReference] = useState('')
 
+  const method = allowed.includes(selected) ? selected : allowed[0] ?? 'cash'
   const split = cashPart !== null && cashPart > 0 && cashPart < due
   const nonCashMethod: NonCashMethod | null = method === 'cash' ? null : method
 
@@ -68,7 +69,7 @@ export function usePaymentForm(due: number) {
     cashPart: cashPart ?? 0,
     payRestWithOther: () => {
       setCashPart(tendered)
-      setMethodState('transfer')
+      setMethodState(allowed.find((item) => item !== 'cash') ?? 'cash')
       resetNonCash()
     },
     editCash: () => {

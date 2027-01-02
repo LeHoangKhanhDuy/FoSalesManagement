@@ -1,3 +1,4 @@
+import { PlanFeature } from '@/components/common/PlanFeature'
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, CalendarDays, CircleAlert, Download, Filter, LoaderCircle, PackageSearch, RotateCcw, Search, X } from 'lucide-react'
 import { RetryButton } from '@/components/common/RetryButton'
 import type { ReactNode } from 'react'
@@ -17,12 +18,28 @@ type History = ReturnType<typeof useMovementHistory>
 
 const COLUMNS = ['Thời gian', 'Loại', 'Sản phẩm', 'Thay đổi', 'Tồn kho', 'Chứng từ / Lý do', 'Người thực hiện']
 
-const Td = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <td className={cn('px-4 py-3 align-middle', className)}>{children}</td>
-)
+const Td = ({ children, className }: { children: ReactNode; className?: string }) => <td className={cn('px-4 py-3 align-middle', className)}>{children}</td>
 
 export function MovementHistory({ history }: { history: History }) {
-  const { filters, updateFilter, setRangePreset, setCustomRange, resetFilters, hasActiveFilters, items, total, summary, page, setPage, loading, refreshing, error, reload, exporting, exportCsv } = history
+  const {
+    filters,
+    updateFilter,
+    setRangePreset,
+    setCustomRange,
+    resetFilters,
+    hasActiveFilters,
+    items,
+    total,
+    summary,
+    page,
+    setPage,
+    loading,
+    refreshing,
+    error,
+    reload,
+    exporting,
+    exportCsv,
+  } = history
   const rangeLabel = filters.range === 'custom' ? 'Tùy chọn' : (MOVEMENT_RANGE_OPTIONS.find((o) => o.value === filters.range)?.label ?? '')
   const typeLabel = filters.type === 'all' ? 'Loại' : (MOVEMENT_TYPE_OPTIONS.find((o) => o.value === filters.type)?.label ?? '')
 
@@ -43,21 +60,58 @@ export function MovementHistory({ history }: { history: History }) {
             )
           }
         />
-        <FilterDropdown icon={Filter} label={typeLabel} title="Loại biến động" value={filters.type} options={MOVEMENT_TYPE_OPTIONS} onChange={(v) => updateFilter('type', v)} active={filters.type !== 'all'} />
-        <FilterDropdown icon={CalendarDays} label={rangeLabel} title="Thời gian" value={filters.range} options={MOVEMENT_RANGE_OPTIONS} onChange={setRangePreset} active={filters.range !== '30d'} />
+        <FilterDropdown
+          icon={Filter}
+          label={typeLabel}
+          title="Loại biến động"
+          value={filters.type}
+          options={MOVEMENT_TYPE_OPTIONS}
+          onChange={(v) => updateFilter('type', v)}
+          active={filters.type !== 'all'}
+        />
+        <FilterDropdown
+          icon={CalendarDays}
+          label={rangeLabel}
+          title="Thời gian"
+          value={filters.range}
+          options={MOVEMENT_RANGE_OPTIONS}
+          onChange={setRangePreset}
+          active={filters.range !== '30d'}
+        />
         <div className={cn('flex h-11 items-center gap-1 rounded-lg border bg-white pr-1 pl-3', filters.range === 'custom' ? 'border-primary-300' : 'border-slate-200')}>
           <span className="text-xs font-semibold text-slate-400">Từ</span>
           <div className="w-[128px]">
-            <DatePicker value={filters.dateFrom} onChange={(d) => setCustomRange(d, filters.dateTo)} maxDate={filters.dateTo} disableFuture placeholder="dd/mm/yyyy" align="start" side="auto" className="h-9 border-transparent px-2 hover:border-transparent hover:bg-slate-50" />
+            <DatePicker
+              value={filters.dateFrom}
+              onChange={(d) => setCustomRange(d, filters.dateTo)}
+              maxDate={filters.dateTo}
+              disableFuture
+              placeholder="dd/mm/yyyy"
+              align="start"
+              side="auto"
+              className="h-9 border-transparent px-2 hover:border-transparent hover:bg-slate-50"
+            />
           </div>
           <ArrowRight className="size-3.5 shrink-0 text-slate-300" />
           <span className="pl-1 text-xs font-semibold text-slate-400">Đến</span>
           <div className="w-[128px]">
-            <DatePicker value={filters.dateTo} onChange={(d) => setCustomRange(filters.dateFrom, d)} minDate={filters.dateFrom} disableFuture placeholder="dd/mm/yyyy" align="end" side="auto" className="h-9 border-transparent px-2 hover:border-transparent hover:bg-slate-50" />
+            <DatePicker
+              value={filters.dateTo}
+              onChange={(d) => setCustomRange(filters.dateFrom, d)}
+              minDate={filters.dateFrom}
+              disableFuture
+              placeholder="dd/mm/yyyy"
+              align="end"
+              side="auto"
+              className="h-9 border-transparent px-2 hover:border-transparent hover:bg-slate-50"
+            />
           </div>
         </div>
         {hasActiveFilters && (
-          <button onClick={resetFilters} className="flex h-11 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800">
+          <button
+            onClick={resetFilters}
+            className="flex h-11 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+          >
             <RotateCcw className="size-4" /> Đặt lại
           </button>
         )}
@@ -73,13 +127,15 @@ export function MovementHistory({ history }: { history: History }) {
         <span className="flex items-center gap-1.5 text-slate-500">
           <ArrowUpRight className="size-4 text-rose-500" /> Tổng xuất <span className="font-bold text-rose-500">−{formatNumber(summary.outQty)}</span>
         </span>
-        <button
-          onClick={exportCsv}
-          disabled={exporting}
-          className="ml-auto flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-primary-300 hover:text-primary-700 disabled:cursor-wait disabled:opacity-60"
-        >
-          {exporting ? <LoaderCircle className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} Xuất Excel
-        </button>
+        <PlanFeature name="export">
+          <button
+            onClick={exportCsv}
+            disabled={exporting}
+            className="ml-auto flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-primary-300 hover:text-primary-700 disabled:cursor-wait disabled:opacity-60"
+          >
+            {exporting ? <LoaderCircle className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} Xuất Excel
+          </button>
+        </PlanFeature>
       </div>
 
       <div className="overflow-x-auto">

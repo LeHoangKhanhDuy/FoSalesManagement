@@ -11,12 +11,13 @@ function useChannelId(id: string) {
 }
 
 export function useBroadcastPayment(payload: string, amount: number, paid: boolean, enabled = true) {
+  const { user } = useAuth()
+  const active = enabled && !user?.disabledFeatures?.includes('display')
   const channel = useChannelId(terminalId)
   useEffect(() => {
-    if (!enabled || !('BroadcastChannel' in window)) return
+    if (!active || !('BroadcastChannel' in window)) return
     const bus = new BroadcastChannel(channel)
-    const state: Screen = paid ? { kind: 'paid', until: Date.now() + 3000 }
-      : payload ? { kind: 'qr', payload, amount } : idle
+    const state: Screen = paid ? { kind: 'paid', until: Date.now() + 3000 } : payload ? { kind: 'qr', payload, amount } : idle
     const send = () => bus.postMessage(state)
     const clear = () => bus.postMessage(idle)
     bus.onmessage = send
@@ -29,7 +30,7 @@ export function useBroadcastPayment(payload: string, amount: number, paid: boole
       if (!paid) clear()
       bus.close()
     }
-  }, [channel, payload, amount, paid, enabled])
+  }, [channel, payload, amount, paid, active])
 }
 
 export function useCustomerDisplay() {

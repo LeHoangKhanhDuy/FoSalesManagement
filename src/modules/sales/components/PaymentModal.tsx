@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { memo, useCallback, useState } from 'react'
 import { Banknote, CreditCard, Pencil, QrCode, Smartphone, type LucideIcon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -43,16 +44,21 @@ export const PaymentModal = memo(function PaymentModal(props: PaymentModalProps)
 })
 
 function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint }: PaymentModalProps) {
+  const plan = usePlan()
   const checkout = useCheckout(invoice, onCreated)
   const due = checkout.quote?.totals.due ?? 0
-  const form = usePaymentForm(due)
+  const config = useQuery(paymentService.get, null)
+  const available = METHODS.filter((item) => config.data?.paymentMethods.includes(item.value))
+  const form = usePaymentForm(
+    due,
+    available.map((item) => item.value),
+  )
   const { submitting, order } = checkout
   const [shortfallOpen, setShortfallOpen] = useState(false)
   const handleClose = useCallback(() => {
     if (!submitting) onClose()
   }, [submitting, onClose])
 
-  const config = useQuery(paymentService.get, null, { enabled: form.pending && !order })
   const settings = config.data?.sepayReady && config.data.paymentSettings
   const pending = order?.status === 'pending'
   const qr = useQuery(
@@ -80,16 +86,17 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
   if (order) return <PaymentSuccess order={order} printing={printingId === order.id} onPrint={() => onPrint(order.id)} onClose={onClose} />
 
   const stockWarning = checkout.quote?.stockWarnings.length ? describeStockWarnings(checkout.quote.stockWarnings, invoice.items) : undefined
-  const canSubmit = !!checkout.quote && !checkout.syncing && !stockWarning && (!form.pending || (!!settings && !config.loading && !config.error))
+  const canSubmit = (!due || available.length > 0) && !!checkout.quote && !checkout.syncing && !stockWarning && (!form.pending || (!!settings && !config.loading && !config.error))
   const submit = () => {
     if (!canSubmit || submitting) return
     if (form.status === 'empty') return toast.info('Nhập số tiền khách đưa')
+    if (form.status === 'shortfall' && available.length === 1) return toast.info('Vui lòng nhận đủ tiền mặt')
     if (form.status === 'shortfall') return setShortfallOpen(true)
-    if (form.pending) openCustomerDisplay()
+    if (form.pending && plan.allows('display')) openCustomerDisplay()
     checkout.submit(form.payments)
   }
   const method = form.nonCashMethod
-  const methods = form.split ? METHODS.filter((m) => m.value !== 'cash') : METHODS
+  const methods = form.split ? available.filter((m) => m.value !== 'cash') : available
 
   if (shortfallOpen)
     return (
@@ -160,7 +167,7 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
           )}
 
           <p className="mt-5 mb-2 text-sm font-semibold text-slate-800">{form.split ? 'Thanh toán phần còn lại bằng' : 'Phương thức thanh toán'}</p>
-          <div className={cn('grid gap-2', form.split ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4')}>
+          <div className={cn('grid gap-2', ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-2 sm:grid-cols-4'][methods.length])}>
             {methods.map(({ value, label, icon: Icon }) => (
               <button
                 key={value}
@@ -177,7 +184,12 @@ function PaymentModalContent({ invoice, printingId, onClose, onCreated, onPrint 
             ))}
           </div>
 
-          {form.method === 'cash' && (
+          {config.error && (
+            <Button variant="outline" onClick={config.reload}>
+              Tải lại phương thức thanh toán
+            </Button>
+          )}
+          {available.length > 0 && form.method === 'cash' && (
             <div className="mt-5">
               <CashTendered label="Tiền khách đưa" value={form.tendered} target={due} onChange={form.setTendered} onEnter={submit} />
               <div

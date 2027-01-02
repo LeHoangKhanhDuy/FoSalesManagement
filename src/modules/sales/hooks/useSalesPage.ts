@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner'
@@ -11,6 +12,7 @@ import type { OrderDetail } from '@/modules/orders/types/orders.types'
 import type { Product } from '@/modules/sales/types/sales.types'
 
 export function useSalesPage() {
+  const plan = usePlan()
   const searchRef = useRef<HTMLInputElement>(null)
   const [view, setView] = useState<ViewMode>('grid')
   const [paymentOpen, setPaymentOpen] = useState(false)
@@ -49,15 +51,16 @@ export function useSalesPage() {
     toast.success(`Đã thêm ${product.name}`, { duration: 1200 })
   }
 
+  const canOrder = plan.canCreate('monthlyOrderLimit')
   const hasItems = active.items.length > 0
   const openPayment = useCallback(() => {
-    if (invoice.offers.loading || invoice.offers.validating) return
+    if (!canOrder || invoice.offers.loading || invoice.offers.validating) return
     if (!hasItems) {
       toast.info('Giỏ hàng đang trống')
       return
     }
     setPaymentOpen(true)
-  }, [hasItems, invoice.offers.loading, invoice.offers.validating])
+  }, [canOrder, hasItems, invoice.offers.loading, invoice.offers.validating])
 
   const { decreaseStock } = productState
   const handleOrderCreated = useCallback(

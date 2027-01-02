@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { reloadTogether } from '@/lib/reloadTogether'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@/hooks/useQuery'
@@ -12,6 +13,7 @@ export type CustomerPageTab = 'customers' | 'membership'
 export type CustomerFormState = { mode: 'create' } | { mode: 'edit'; customer: CustomerWithStats } | null
 
 export function useCustomersPage() {
+  const plan = usePlan()
   const [view, setView] = useState<CustomerPageTab>('customers')
   const [filters, setFilters] = useState<CustomerFilters>(DEFAULT_CUSTOMER_FILTERS)
   const [page, setPage] = useState(1)
@@ -27,7 +29,7 @@ export function useCustomersPage() {
   const params = { ...filters, keyword, page, pageSize: CUSTOMER_PAGE_SIZE }
   const list = useQuery(customersService.list, view === 'membership' ? { ...DEFAULT_CUSTOMER_FILTERS, page: 1, pageSize: 1 } : params)
   const summary = useQuery(customersService.stats, null)
-  const membership = useQuery(customersService.getMembership, null)
+  const membership = useQuery(customersService.getMembership, null, { enabled: plan.allows('membership') })
   const settings = membership.data
   const customers = list.data?.items ?? []
   const total = list.data?.total ?? 0
@@ -35,7 +37,7 @@ export function useCustomersPage() {
   const stats = summary.data ?? { total: 0, active30: 0, returning: 0, new30: 0, points: 0, birthday: 0 }
   const detailQuery = useQuery(customersService.detail, detailId ?? '', { enabled: !!detailId })
   const attempt = useRef({ signature: '', key: '' })
-  const reload = () => reloadTogether(list.reload(), summary.reload(), membership.reload(), ...(detailId ? [detailQuery.reload()] : []))
+  const reload = () => reloadTogether(list.reload(), summary.reload(), ...(plan.allows('membership') ? [membership.reload()] : []), ...(detailId ? [detailQuery.reload()] : []))
   useEffect(() => {
     const last = Math.max(1, Math.ceil(total / CUSTOMER_PAGE_SIZE))
     if (view === 'customers' && list.data && !list.loading && page > last) setPage(last)
@@ -127,7 +129,9 @@ export function useCustomersPage() {
         if (!batch.items.length || rows.length >= batch.total) break
       }
       exportCustomersCsv(rows, settings)
-    } catch { toast.error('Xuất danh sách thất bại') }
+    } catch {
+      toast.error('Xuất danh sách thất bại')
+    }
   }
 
   return {

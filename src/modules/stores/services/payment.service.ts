@@ -9,6 +9,7 @@ export interface PaymentSettings {
 }
 
 interface StorePayment {
+  paymentMethods: string[]
   sepayReady: boolean
   name: string
   paymentSettings: PaymentSettings | null

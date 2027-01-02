@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Plus, Users } from 'lucide-react'
 import { RefreshButton } from '@/components/common/RefreshButton'
@@ -19,6 +20,7 @@ export default function StoreAdministrationPage() {
 }
 
 function Administration({ admin, home, storeId }: { admin: boolean; home: string; storeId?: string }) {
+  const plan = usePlan()
   const page = useStoreAdministration(admin, home, storeId)
   const stores = page.stores.data ?? []
   const error = page.stores.error ?? page.staff.error
@@ -29,26 +31,53 @@ function Administration({ admin, home, storeId }: { admin: boolean; home: string
         <h1 className="text-[22px] font-bold tracking-tight text-slate-900 uppercase">{storeId ? 'Nhân viên cửa hàng' : 'Danh sách cửa hàng'}</h1>
         <div className="flex items-center gap-2">
           <RefreshButton onRefresh={page.reload} loading={page.stores.loading || page.staff.loading} />
-          {storeId && <Link className="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-primary-600" to={PATHS.storeAdministration}><ArrowLeft className="size-4" />Danh sách cửa hàng</Link>}
-          {admin && !storeId && <Button leftIcon={<Plus className="size-4" />} onClick={() => page.setEditor({ kind: 'store' })}>Thêm cửa hàng</Button>}
+          {storeId && (
+            <Link className="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-primary-600" to={PATHS.storeAdministration}>
+              <ArrowLeft className="size-4" />
+              Danh sách cửa hàng
+            </Link>
+          )}
+          {admin && !storeId && plan.canCreate('storeLimit') && plan.canCreate('staffLimit') && (
+            <Button leftIcon={<Plus className="size-4" />} onClick={() => page.setEditor({ kind: 'store' })}>
+              Thêm cửa hàng
+            </Button>
+          )}
         </div>
       </header>
       {error ? (
-        <EmptyState icon={<Users />} title="Không tải được dữ liệu" description={error}
-          action={<Button variant="outline" onClick={page.reload}>Thử lại</Button>} />
+        <EmptyState
+          icon={<Users />}
+          title="Không tải được dữ liệu"
+          description={error}
+          action={
+            <Button variant="outline" onClick={page.reload}>
+              Thử lại
+            </Button>
+          }
+        />
       ) : page.stores.loading && !page.stores.data ? (
-        <p role="status" className="p-4 text-sm text-slate-500">Đang tải cửa hàng…</p>
+        <p role="status" className="p-4 text-sm text-slate-500">
+          Đang tải cửa hàng…
+        </p>
       ) : storeId ? (
-        page.store ? <StoreTeam store={page.store} members={page.staff.data ?? []}
-          admin={admin} loading={page.staff.loading || !page.staff.data} onEdit={page.setEditor} />
-          : <EmptyState icon={<Users />} title="Không tìm thấy cửa hàng" />
+        page.store ? (
+          <StoreTeam store={page.store} members={page.staff.data ?? []} admin={admin} loading={page.staff.loading || !page.staff.data} onEdit={page.setEditor} />
+        ) : (
+          <EmptyState icon={<Users />} title="Không tìm thấy cửa hàng" />
+        )
       ) : (
-        <Card className="overflow-hidden">
-          {stores.length ? <StoreTable stores={stores} /> : <EmptyState icon={<Users />} title="Chưa có cửa hàng" />}
-        </Card>
+        <Card className="overflow-hidden">{stores.length ? <StoreTable stores={stores} /> : <EmptyState icon={<Users />} title="Chưa có cửa hàng" />}</Card>
       )}
-      {page.editor && <StoreAdministrationForm editor={page.editor} stores={stores} admin={admin}
-        saving={page.saving} onClose={() => !page.saving && page.setEditor(null)} onSubmit={page.save} />}
+      {page.editor && (
+        <StoreAdministrationForm
+          editor={page.editor}
+          stores={stores}
+          admin={admin}
+          saving={page.saving}
+          onClose={() => !page.saving && page.setEditor(null)}
+          onSubmit={page.save}
+        />
+      )}
     </section>
   )
 }

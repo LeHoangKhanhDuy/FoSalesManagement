@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { Cake, Mail, MapPin, Phone, StickyNote, UserRound } from 'lucide-react'
 import { Pagination } from '@/components/ui/Pagination'
 import { Button } from '@/components/ui/Button'
@@ -23,6 +24,7 @@ interface Props {
 const GENDER = { male: 'Nam', female: 'Nữ', other: 'Khác' }
 
 export function CustomerDetailDrawer({ customer: open, settings, onClose, onEdit, onPoints }: Props) {
+  const plan = usePlan()
   const c = useLastValue(open)
   const detail = useCustomerDetail(open)
   if (!c) return null
@@ -30,7 +32,10 @@ export function CustomerDetailDrawer({ customer: open, settings, onClose, onEdit
   const info = [
     { icon: Phone, value: formatPhone(c.phone), href: `tel:${c.phone}` },
     c.email && { icon: Mail, value: c.email, href: `mailto:${c.email}` },
-    { icon: Cake, value: c.birthday ? `${formatBirthday(c.birthday)}${age !== null ? ` (${age} tuổi)` : ''}${isBirthdayMonth(c) ? ' | Sinh nhật tháng này' : ''}` : 'Chưa có ngày sinh' },
+    {
+      icon: Cake,
+      value: c.birthday ? `${formatBirthday(c.birthday)}${age !== null ? ` (${age} tuổi)` : ''}${isBirthdayMonth(c) ? ' | Sinh nhật tháng này' : ''}` : 'Chưa có ngày sinh',
+    },
     c.gender && { icon: UserRound, value: GENDER[c.gender] },
     c.address && { icon: MapPin, value: c.address },
     c.note && { icon: StickyNote, value: c.note },
@@ -61,9 +66,11 @@ export function CustomerDetailDrawer({ customer: open, settings, onClose, onEdit
       className="max-w-[620px]"
       footer={
         <>
-          <Button variant="outline" onClick={() => onPoints(c)}>
-            Điều chỉnh điểm
-          </Button>
+          {plan.allows('membership') && (
+            <Button variant="outline" onClick={() => onPoints(c)}>
+              Điều chỉnh điểm
+            </Button>
+          )}
           <Button className="ml-auto" onClick={() => onEdit(c)}>
             Sửa thông tin
           </Button>
@@ -103,14 +110,26 @@ export function CustomerDetailDrawer({ customer: open, settings, onClose, onEdit
       </ul>
 
       <div className="mt-5 mb-3 inline-flex rounded-lg bg-slate-100 p-1">
-        {tabs.map(([v, l]) => (
-          <button key={v} type="button" onClick={() => detail.setTab(v)} className={cn('h-8 cursor-pointer rounded-md px-3 text-xs font-semibold transition', detail.tab === v ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500 hover:text-slate-800')}>
-            {l}
-          </button>
-        ))}
+        {tabs
+          .filter(([key]) => key !== 'points' || plan.allows('membership'))
+          .map(([v, l]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => detail.setTab(v)}
+              className={cn(
+                'h-8 cursor-pointer rounded-md px-3 text-xs font-semibold transition',
+                detail.tab === v ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500 hover:text-slate-800',
+              )}
+            >
+              {l}
+            </button>
+          ))}
       </div>
 
-      {detail.error ? <p role="alert">{detail.error}</p> : detail.loading ? (
+      {detail.error ? (
+        <p role="alert">{detail.error}</p>
+      ) : detail.loading ? (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="h-14 animate-pulse rounded-lg bg-slate-50" />

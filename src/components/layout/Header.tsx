@@ -44,11 +44,7 @@ export function Header({ onOpenMenu, store, storeLoading }: Props) {
 
   return (
     <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center gap-3 border-b border-slate-100 bg-white/85 px-4 backdrop-blur-md lg:px-6">
-      <button
-        onClick={onOpenMenu}
-        className="grid size-10 cursor-pointer place-items-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"
-        aria-label="Mở menu"
-      >
+      <button onClick={onOpenMenu} className="grid size-10 cursor-pointer place-items-center rounded-lg border border-slate-200 text-slate-600 lg:hidden" aria-label="Mở menu">
         <Menu className="size-5" />
       </button>
 
@@ -58,7 +54,9 @@ export function Header({ onOpenMenu, store, storeLoading }: Props) {
         aria-label="Xem thông tin cửa hàng"
         className="flex h-12 enabled:cursor-pointer disabled:cursor-default items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 shadow-soft hover:border-slate-300"
       >
-        <span className="grid size-8 place-items-center rounded-lg bg-primary-50 text-primary-600"><Store className="size-[18px]" /></span>
+        <span className="grid size-8 place-items-center rounded-lg bg-primary-50 text-primary-600">
+          <Store className="size-[18px]" />
+        </span>
         <span className="hidden text-left leading-tight sm:block">
           <span className="block text-[13px] font-bold text-slate-900">{store?.name ?? (storeLoading ? 'Đang tải cửa hàng…' : 'Thông tin cửa hàng')}</span>
           <span className="block text-[10px] font-semibold tracking-wide text-slate-400">{store?.code}</span>
@@ -68,11 +66,7 @@ export function Header({ onOpenMenu, store, storeLoading }: Props) {
       <div className="mx-auto hidden w-full max-w-md md:block">
         <label className="flex h-11 items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3.5 transition focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-100">
           <Search className="size-[18px] text-slate-400" />
-          <input
-            ref={searchRef}
-            placeholder="Tìm kiếm đơn hàng, sản phẩm, khách hàng..."
-            className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
-          />
+          <input ref={searchRef} placeholder="Tìm kiếm đơn hàng, sản phẩm, khách hàng..." className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400" />
           <Kbd>Ctrl K</Kbd>
         </label>
       </div>
@@ -91,9 +85,7 @@ export function Header({ onOpenMenu, store, storeLoading }: Props) {
             onClick={() => setUserOpen((v) => !v)}
             className="flex h-12 cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-white pr-3 pl-1.5 shadow-soft transition hover:border-slate-300"
           >
-            <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 text-xs font-bold text-white">
-              {initials}
-            </span>
+            <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 text-xs font-bold text-white">{initials}</span>
             <span className="hidden text-left leading-tight sm:block">
               <span className="block text-[13px] font-bold text-slate-900">{user?.name}</span>
               <span className="block text-[11px] text-slate-400">{roleLabel}</span>
@@ -112,18 +104,20 @@ export function Header({ onOpenMenu, store, storeLoading }: Props) {
               {[
                 { icon: UserRound, label: 'Hồ sơ của tôi', path: PATHS.profile },
                 { icon: Settings, label: 'Cài đặt cửa hàng', path: PATHS.settings },
-              ].filter(item => canAccessPage(user?.role, item.path)).map(({ icon: Icon, label, path }) => (
-                <button
-                  key={label}
-                  onClick={() => {
-                    setUserOpen(false)
-                    navigate(path)
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                >
-                  <Icon className="size-4 text-slate-400" /> {label}
-                </button>
-              ))}
+              ]
+                .filter((item) => canAccessPage(user?.role, item.path, user?.disabledFeatures))
+                .map(({ icon: Icon, label, path }) => (
+                  <button
+                    key={label}
+                    onClick={() => {
+                      setUserOpen(false)
+                      navigate(path)
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                  >
+                    <Icon className="size-4 text-slate-400" /> {label}
+                  </button>
+                ))}
               <div className="my-1 h-px bg-slate-100" />
               <button
                 onClick={handleLogout}

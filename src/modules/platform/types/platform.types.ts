@@ -1,6 +1,8 @@
+import type { PlanRules } from '@/config/plan'
 export type Section = 'overview' | 'companies' | 'stores' | 'subscriptions'
 
-export interface Plan {
+export interface Plan extends PlanRules {
+  paymentMethods: ('cash' | 'transfer' | 'card' | 'ewallet')[]
   id: string
   name: string
   price: number | null
@@ -9,9 +11,7 @@ export interface Plan {
   _count: { companies: number }
 }
 
-export type PlanAction =
-  | { kind: 'configure'; plan?: Plan }
-  | { kind: 'renew' | 'cancel'; company: Company }
+export type PlanAction = { kind: 'configure'; plan?: Plan } | { kind: 'renew' | 'cancel'; company: Company }
 
 export interface Company {
   adminUser?: { username: string; phone: string } | null

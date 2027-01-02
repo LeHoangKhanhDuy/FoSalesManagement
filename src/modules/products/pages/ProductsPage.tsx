@@ -1,3 +1,5 @@
+import { PlanFeature } from '@/components/common/PlanFeature'
+import { usePlan } from '@/hooks/usePlan'
 import { RefreshButton } from '@/components/common/RefreshButton'
 import { Download, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -10,8 +12,8 @@ import { ProductStats } from '@/modules/products/components/ProductStats'
 import { useProductsPage } from '@/modules/products/hooks/useProductsPage'
 
 export default function ProductsPage() {
-  const { filters, updateFilter, resetFilters, hasActiveFilters, page, setPage, list, stats, catalog, selection, actions, exporting, exportCsv, reload } =
-    useProductsPage()
+  const plan = usePlan()
+  const { filters, updateFilter, resetFilters, hasActiveFilters, page, setPage, list, stats, catalog, selection, actions, exporting, exportCsv, reload } = useProductsPage()
 
   return (
     <div className="flex flex-col gap-4">
@@ -22,12 +24,16 @@ export default function ProductsPage() {
         </div>
         <div className="flex items-center gap-2">
           <RefreshButton onRefresh={reload} loading={list.loading} />
-          <Button variant="outline" leftIcon={<Download className="size-4" />} loading={exporting} onClick={exportCsv}>
-            Xuất Excel
-          </Button>
-          <Button leftIcon={<Plus className="size-4" />} onClick={actions.openCreate}>
-            Thêm sản phẩm
-          </Button>
+          <PlanFeature name="export">
+            <Button variant="outline" leftIcon={<Download className="size-4" />} loading={exporting} onClick={exportCsv}>
+              Xuất Excel
+            </Button>
+          </PlanFeature>
+          {plan.canCreate('productLimit') && (
+            <Button leftIcon={<Plus className="size-4" />} onClick={actions.openCreate}>
+              Thêm sản phẩm
+            </Button>
+          )}
         </div>
       </div>
 

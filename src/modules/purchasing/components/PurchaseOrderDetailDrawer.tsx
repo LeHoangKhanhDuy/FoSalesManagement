@@ -1,3 +1,4 @@
+import { usePlan } from '@/hooks/usePlan'
 import { PrintPurchaseButton } from '@/modules/purchasing/components/print/PrintPurchaseButton'
 import { useState } from 'react'
 import { errorMessage } from '@/lib/http'
@@ -33,31 +34,54 @@ function DeliveryNoteForm({ order, onSave }: { order: PurchaseOrder; onSave: Pro
     return <p className="text-sm text-slate-700">{order.supplierDocNo || 'Chưa gắn số phiếu giao'}</p>
   }
   return (
-    <form onSubmit={async (event) => {
-      event.preventDefault()
-      if (saving || !code || code === order.supplierDocNo) return
-      setSaving(true)
-      setError('')
-      try { await onSave(order.id, code) }
-      catch (e) { setError(errorMessage(e)) }
-      finally { setSaving(false) }
-    }}>
+    <form
+      onSubmit={async (event) => {
+        event.preventDefault()
+        if (saving || !code || code === order.supplierDocNo) return
+        setSaving(true)
+        setError('')
+        try {
+          await onSave(order.id, code)
+        } catch (e) {
+          setError(errorMessage(e))
+        } finally {
+          setSaving(false)
+        }
+      }}
+    >
       <div className="flex items-center gap-2">
-        <input aria-label="Số phiếu giao" className={inputClass(error)} maxLength={50} value={value} disabled={saving}
-          placeholder="Nhập số phiếu giao" onChange={(event) => { setValue(event.target.value); setError('') }} />
-        <Button type="submit" loading={saving} disabled={!code || code === order.supplierDocNo}>Lưu</Button>
+        <input
+          aria-label="Số phiếu giao"
+          className={inputClass(error)}
+          maxLength={50}
+          value={value}
+          disabled={saving}
+          placeholder="Nhập số phiếu giao"
+          onChange={(event) => {
+            setValue(event.target.value)
+            setError('')
+          }}
+        />
+        <Button type="submit" loading={saving} disabled={!code || code === order.supplierDocNo}>
+          Lưu
+        </Button>
       </div>
-      {error && <p role="alert" className="mt-1 text-xs text-rose-600">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-1 text-xs text-rose-600">
+          {error}
+        </p>
+      )}
     </form>
   )
 }
 
 export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, onPlace, onReceive, onCancel, onBindDeliveryNote }: Props) {
+  const plan = usePlan()
   const order = useLastValue(openOrder)
   if (!order) return null
   const status = PO_STATUS[order.status]
   const totals = calcPoTotals(order.items, order.discount)
-  const canReceive = order.status === 'receiving'
+  const canReceive = plan.allows('receiving') && order.status === 'receiving'
 
   return (
     <Drawer
@@ -74,13 +98,13 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
       footer={
         <>
           {(!['draft', 'cancelled'].includes(order.status) || order.receipts.length > 0) && <PrintPurchaseButton order={order} />}
-          {['draft', 'ordered'].includes(order.status) && (
+          {plan.allows('purchasing') && ['draft', 'ordered'].includes(order.status) && (
             <Button variant="danger" leftIcon={<Ban className="size-4" />} onClick={() => onCancel(order)}>
               Hủy đơn
             </Button>
           )}
           <div className="ml-auto flex flex-wrap gap-2">
-            {order.status === 'draft' && (
+            {plan.allows('purchasing') && order.status === 'draft' && (
               <>
                 <Button variant="outline" leftIcon={<Pencil className="size-4" />} onClick={() => onEdit(order)}>
                   Sửa
@@ -106,7 +130,8 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
       )}
       {isOverdue(order) && (
         <p className="mb-5 flex gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" /> Đã quá ngày giao dự kiến ({new Date(order.expectedDate).toLocaleDateString('vi-VN')}). Liên hệ nhà cung cấp để xác nhận.
+          <CircleAlert className="mt-0.5 size-4 shrink-0" /> Đã quá ngày giao dự kiến ({new Date(order.expectedDate).toLocaleDateString('vi-VN')}). Liên hệ nhà cung cấp để xác
+          nhận.
         </p>
       )}
 
@@ -124,7 +149,7 @@ export function PurchaseOrderDetailDrawer({ order: openOrder, onClose, onEdit, o
       </div>
 
       <FormSection title="Số phiếu giao">
-        <DeliveryNoteForm key={order.id + (order.supplierDocNo ?? '')} order={order} onSave={onBindDeliveryNote} />
+        {plan.allows('purchasing') ? <DeliveryNoteForm key={order.id + (order.supplierDocNo ?? '')} order={order} onSave={onBindDeliveryNote} /> : order.supplierDocNo}
       </FormSection>
 
       <FormSection title="Sản phẩm">
