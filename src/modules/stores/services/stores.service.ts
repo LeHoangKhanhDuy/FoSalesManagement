@@ -11,6 +11,7 @@ export interface StoreSettings {
   allowNegativeStock: boolean
   cashFloat: number | null
   returnDays: number
+  vatRate: number
 }
 
 export interface CurrentStore extends StoreSettings {

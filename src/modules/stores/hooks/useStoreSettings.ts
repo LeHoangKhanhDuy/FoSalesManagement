@@ -45,6 +45,9 @@ export function useStoreSettings() {
       if (cashFloat !== null && cashFloat % 1000 !== 0) return toast.error('Mức tiền giữ trong két phải là bội số của 1.000đ')
       if (cashFloat !== store.cashFloat) changes.cashFloat = cashFloat
       const returnDays = Number(form.get('returnDays'))
+      const vat = text('vatRate').replace(',', '.')
+      if (!/^\d{1,2}(?:\.\d{1,2})?$/.test(vat)) return toast.error('VAT phải từ 0 đến 99,99%, tối đa 2 chữ số thập phân')
+      if (Number(vat) !== store.vatRate) changes.vatRate = Number(vat)
       const allowNegativeStock = form.has('allowNegativeStock')
       if (returnDays !== store.returnDays) changes.returnDays = returnDays
       if (allowNegativeStock !== store.allowNegativeStock) changes.allowNegativeStock = allowNegativeStock

@@ -2,6 +2,8 @@ import { usePlan } from '@/hooks/usePlan'
 import { VoucherPicker } from '@/modules/sales/components/VoucherPicker'
 import type { useVoucherOptions } from '@/modules/sales/hooks/useVoucherOptions'
 import { memo, useCallback } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import type { StoreContext } from '@/modules/stores/hooks/useStoreSettings'
 import { NotebookPen, ShoppingBasket, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -34,6 +36,7 @@ interface CartPanelProps {
 
 export const CartPanel = memo(function CartPanel(props: CartPanelProps) {
   const plan = usePlan()
+  const { store } = useOutletContext<StoreContext>()
   const { active, totals, pricing, onVoucherChange } = props
   const autoPromos = pricing.applied.filter((p) => p.kind === 'product' || p.kind === 'order')
   const voucher = active.voucher ?? null
@@ -147,7 +150,9 @@ export const CartPanel = memo(function CartPanel(props: CartPanelProps) {
           <div className="flex items-end justify-between border-t border-slate-100 pt-3">
             <dt>
               <span className="block font-bold text-slate-900">Khách cần trả</span>
-              <span className="text-[11px] text-slate-400">Đã bao gồm VAT</span>
+              <span className="text-[11px] text-slate-400">
+                Đã bao gồm VAT{store?.vatRate != null && ` ${store.vatRate.toLocaleString('vi-VN')}%`}
+              </span>
             </dt>
             <dd className="text-2xl font-extrabold tracking-tight text-primary-600">{formatCurrency(totals.total)}</dd>
           </div>

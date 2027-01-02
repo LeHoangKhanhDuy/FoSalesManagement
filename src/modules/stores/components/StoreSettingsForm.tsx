@@ -86,7 +86,23 @@ export function StoreSettingsForm({ store, canEdit, canEditCode, saving, submit,
           <input type="number" name="returnDays" aria-label="Số ngày cho phép trả hàng" className={inputClass()}
             defaultValue={store.returnDays} min={0} max={365} step={1} required disabled={!canEdit} />
         </Field>
-        <label className="flex items-center gap-2 text-sm text-slate-700 sm:mt-5">
+        <Field label="Thuế suất VAT" required>
+          <div className="relative">
+            <input
+              name="vatRate"
+              aria-label="Thuế suất VAT"
+              aria-describedby="vat-hint"
+              inputMode="decimal"
+              className={cn(inputClass(), 'pr-9')}
+              defaultValue={store.vatRate.toLocaleString('vi-VN')}
+              required
+              disabled={!canEdit}
+            />
+            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-slate-500">%</span>
+          </div>
+          <p id="vat-hint" className="mt-1 text-xs text-slate-500">Chỉ áp dụng cho đơn tạo sau khi lưu.</p>
+        </Field>
+        <label className="flex items-center gap-2 text-sm text-slate-700 sm:col-span-2">
           <Switch checked={allowNegativeStock} onChange={setAllowNegativeStock} disabled={!canEdit || saving} label="Cho phép bán âm kho" />
           Cho phép bán âm kho
         </label>
